@@ -1,4 +1,4 @@
-.PHONY: up down migrate seed test backend frontend
+.PHONY: up down migrate seed test test-e2e backend frontend
 
 up:
 	docker compose up -d
@@ -14,6 +14,9 @@ seed:
 
 test:
 	cd backend && uv run pytest -v
+
+test-e2e:
+	cd frontend && npm run test:e2e
 
 backend:
 	cd backend && uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000

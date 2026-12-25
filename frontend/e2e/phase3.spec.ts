@@ -81,6 +81,11 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     await expect(inspector.getByText("KE-NBO-R001-A")).toBeVisible();
     await inspector.getByRole("button", { name: "Close inspector" }).click();
 
+    // Toggle Candidate Pins off to verify layer toggle works and cleanly isolate the Graveyard pin
+    const candidateLayerCheckbox = page.getByRole("checkbox", { name: /Candidate Pins/i });
+    await candidateLayerCheckbox.uncheck();
+    await expect(page.getByRole("button", { name: /Candidate KE-NBO-R001-A/i })).toHaveCount(0);
+
     // Click Graveyard marker to verify Graveyard inspector & rejection details
     await page.getByRole("button", { name: /Graveyard Lot KE-NBO-R001-D/i }).click();
     await expect(inspector).toBeVisible();
@@ -89,6 +94,8 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     await expect(inspector.getByText("ROAD_RESERVE")).toBeVisible();
     await expect(inspector.getByRole("button", { name: "Reopen from Graveyard" })).toBeVisible();
     await inspector.getByRole("button", { name: "Close inspector" }).click();
+    await candidateLayerCheckbox.check();
+    await expect(page.getByRole("button", { name: /Candidate KE-NBO-R001-A/i })).toBeVisible();
 
     // 3. Search Rings Page & Side-by-Side Ring Comparator
     await page.getByRole("link", { name: "Search Rings" }).click();
@@ -103,11 +110,11 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     await expect(
       page.getByRole("heading", { name: "Candidate Decision Comparator" })
     ).toBeVisible();
-    await expect(page.getByText("3-Year Site Cost Delta")).toBeVisible();
-    await expect(page.getByText("Top Score")).toBeVisible();
-    await expect(page.getByText("Lowest 3-Yr Cost")).toBeVisible();
-    await expect(page.getByText("Rider Demand & Access")).toBeVisible();
-    await expect(page.getByText("Ecosystem Partner Viability")).toBeVisible();
+    await expect(page.getByText("3-Year Site Cost Delta", { exact: true })).toBeVisible();
+    await expect(page.getByText("Top Score", { exact: true })).toBeVisible();
+    await expect(page.getByText("Lowest 3-Yr Cost", { exact: true })).toBeVisible();
+    await expect(page.getByText("Rider Demand & Access", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ecosystem Partner Viability", { exact: true })).toBeVisible();
 
     // Expand 14-Criterion Matrix
     await page.getByRole("button", { name: /Detailed 14-Criterion Score Matrix/i }).click();
@@ -116,13 +123,13 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     // 4. Candidates Pipeline & Candidate Detail Workspace
     await page.getByRole("link", { name: "Candidates Pipeline" }).click();
     await expect(page.getByRole("heading", { name: "Active Candidates Pipeline" })).toBeVisible();
-    await expect(page.getByText("KE-NBO-R001-A")).toBeVisible();
-    await expect(page.getByText("KE-NBO-R001-B")).toBeVisible();
-    await expect(page.getByText("KE-NBO-R001-C")).toBeVisible();
+    await expect(page.getByRole("link", { name: "KE-NBO-R001-A" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "KE-NBO-R001-B" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "KE-NBO-R001-C" })).toBeVisible();
 
     // Toggle Funnel board view and back to Table
     await page.getByRole("button", { name: "Funnel" }).click();
-    await expect(page.getByText("4A Site Lock")).toBeVisible();
+    await expect(page.locator("span", { hasText: /^4A Site Lock$/ }).first()).toBeVisible();
     await page.getByRole("button", { name: "Table" }).click();
 
     // Open KE-NBO-R001-A Workspace
