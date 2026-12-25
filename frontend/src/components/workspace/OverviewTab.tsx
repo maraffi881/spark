@@ -109,7 +109,7 @@ export function OverviewTab({
                   {formatCurrency(breakdown.rent_36m_local, breakdown.currency_code)}
                 </p>
                 <p className="text-[10px] text-slate-500">
-                  {breakdown.rent_source === "LEASE" ? "Lease terms" : "Asking rent"}
+                  {breakdown.rent_source === "LEASE_CONTRACT" ? "Lease terms" : "Asking rent"}
                   {breakdown.rent_free_grace_months > 0
                     ? ` · ${breakdown.rent_free_grace_months}m free`
                     : ""}

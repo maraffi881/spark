@@ -10,6 +10,12 @@ export interface RoleCapabilities {
   canEditScoresAndKnockouts: boolean;
   canWaiveKnockout: boolean;
   canRejectOrReopen: boolean;
+  canEditTss: boolean;
+  canEditContracts: boolean;
+  canEditPermits: boolean;
+  canUploadMedia: boolean;
+  canDeleteMedia: boolean;
+  canGraduateNtp: boolean;
   canTransitionTo: (target: CandidateStage) => boolean;
 }
 
@@ -38,6 +44,12 @@ export function getCapabilities(role: UserRole | undefined | null): RoleCapabili
       canEditScoresAndKnockouts: false,
       canWaiveKnockout: false,
       canRejectOrReopen: false,
+      canEditTss: false,
+      canEditContracts: false,
+      canEditPermits: false,
+      canUploadMedia: false,
+      canDeleteMedia: false,
+      canGraduateNtp: false,
       canTransitionTo: () => false,
     };
   }
@@ -46,6 +58,18 @@ export function getCapabilities(role: UserRole | undefined | null): RoleCapabili
   const canWritePipeline = role === "ADMIN" || role === "ACQUISITION_MGR";
   const canDropCandidate = role === "ADMIN" || role === "ACQUISITION_MGR" || role === "FIELD_SCOUT";
   const canEditScoresAndKnockouts =
+    role === "ADMIN" || role === "ACQUISITION_MGR" || role === "ENGINEER" || role === "LEGAL";
+  const canEditTss = role === "ADMIN" || role === "ENGINEER";
+  const canEditContracts = role === "ADMIN" || role === "LEGAL" || role === "ACQUISITION_MGR";
+  const canEditPermits =
+    role === "ADMIN" || role === "LEGAL" || role === "ACQUISITION_MGR" || role === "ENGINEER";
+  const canUploadMedia =
+    role === "ADMIN" ||
+    role === "ACQUISITION_MGR" ||
+    role === "FIELD_SCOUT" ||
+    role === "ENGINEER" ||
+    role === "LEGAL";
+  const canDeleteMedia =
     role === "ADMIN" || role === "ACQUISITION_MGR" || role === "ENGINEER" || role === "LEGAL";
 
   return {
@@ -58,6 +82,12 @@ export function getCapabilities(role: UserRole | undefined | null): RoleCapabili
     canEditScoresAndKnockouts,
     canWaiveKnockout: isAdmin,
     canRejectOrReopen: canWritePipeline,
+    canEditTss,
+    canEditContracts,
+    canEditPermits,
+    canUploadMedia,
+    canDeleteMedia,
+    canGraduateNtp: isAdmin,
     canTransitionTo: (target: CandidateStage) => STAGE_TRANSITION_ROLES[target].includes(role),
   };
 }

@@ -4,10 +4,15 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckSquare,
+  ClipboardCheck,
   ClipboardList,
+  FileSignature,
+  FolderOpen,
   GitCompare,
   LayoutDashboard,
   MapPin,
+  Rocket,
+  Wrench,
 } from "lucide-react";
 import { api } from "../lib/api";
 import { formatCurrency, formatShortDate, toNum } from "../lib/domain";
@@ -15,10 +20,16 @@ import type {
   AuditLogOut,
   CandidateKnockoutsResponse,
   CandidateScoresResponse,
+  ContractLeaseResponse,
+  HandoffReadinessResponse,
+  InventoryHandoffSnapshotResponse,
   OrganizationResponse,
+  PermitUtilityTaskResponse,
   RubricVersionOut,
   SearchRingResponse,
   SiteCandidateResponse,
+  SiteMediaResponse,
+  TechnicalSiteSurveyResponse,
 } from "../types/api";
 import {
   CompletenessBar,
@@ -29,13 +40,27 @@ import {
 import { ErrorBanner, LoadingBlock } from "../components/common/EmptyErrorState";
 import { RejectModal } from "../components/common/RejectModal";
 import { ReopenModal } from "../components/common/ReopenModal";
+import { ContractsTab } from "../components/workspace/ContractsTab";
+import { DocumentVaultTab } from "../components/workspace/DocumentVaultTab";
+import { HandoffTab } from "../components/workspace/HandoffTab";
 import { KnockoutsTab } from "../components/workspace/KnockoutsTab";
 import { OverviewTab } from "../components/workspace/OverviewTab";
+import { PermitsTab } from "../components/workspace/PermitsTab";
 import { RingComparator } from "../components/workspace/RingComparator";
 import { RubricTab } from "../components/workspace/RubricTab";
 import { StageStepper } from "../components/workspace/StageStepper";
+import { TssTab } from "../components/workspace/TssTab";
 
-type WorkspaceTab = "knockouts" | "rubric" | "compare" | "overview";
+type WorkspaceTab =
+  | "knockouts"
+  | "rubric"
+  | "compare"
+  | "tss"
+  | "contracts"
+  | "permits"
+  | "vault"
+  | "handoff"
+  | "overview";
 
 export function CandidateDetailPage() {
   const { candidateId } = useParams<{ candidateId: string }>();
@@ -47,7 +72,14 @@ export function CandidateDetailPage() {
   const [rubric, setRubric] = useState<RubricVersionOut | null>(null);
   const [scores, setScores] = useState<CandidateScoresResponse | null>(null);
   const [landlord, setLandlord] = useState<OrganizationResponse | null>(null);
+  const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogOut[]>([]);
+  const [tss, setTss] = useState<TechnicalSiteSurveyResponse | null>(null);
+  const [contracts, setContracts] = useState<ContractLeaseResponse[]>([]);
+  const [permits, setPermits] = useState<PermitUtilityTaskResponse[]>([]);
+  const [media, setMedia] = useState<SiteMediaResponse[]>([]);
+  const [readiness, setReadiness] = useState<HandoffReadinessResponse | null>(null);
+  const [snapshot, setSnapshot] = useState<InventoryHandoffSnapshotResponse | null>(null);
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("rubric");
   const [loading, setLoading] = useState(true);
@@ -62,13 +94,34 @@ export function CandidateDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const [cand, ko, activeRubric, candScores, ringsList, logs] = await Promise.all([
+      const [
+        cand,
+        ko,
+        activeRubric,
+        candScores,
+        ringsList,
+        logs,
+        orgsList,
+        tssData,
+        contractsList,
+        permitsList,
+        mediaList,
+        readinessData,
+        snapshotData,
+      ] = await Promise.all([
         api.getCandidate(candidateId),
         api.getKnockouts(candidateId),
         api.getActiveRubric(),
         api.getCandidateScores(candidateId),
         api.listSearchRings(),
         api.listAuditLogs({ entity_type: "site_candidate", entity_id: candidateId, limit: 25 }),
+        api.listOrganizations(),
+        api.getTss(candidateId),
+        api.listContracts(candidateId),
+        api.listPermits(candidateId),
+        api.listCandidateMedia(candidateId),
+        api.getHandoffReadiness(candidateId),
+        api.getHandoffSnapshot(candidateId),
       ]);
       setCandidate(cand);
       setKnockouts(ko);
@@ -76,14 +129,19 @@ export function CandidateDetailPage() {
       setScores(candScores);
       setAllRings(ringsList);
       setAuditLogs(logs);
+      setOrganizations(orgsList);
+      setTss(tssData);
+      setContracts(contractsList);
+      setPermits(permitsList);
+      setMedia(mediaList);
+      setReadiness(readinessData);
+      setSnapshot(snapshotData);
       setRing(ringsList.find((r) => r.id === cand.search_ring_id) ?? null);
-
-      if (cand.landlord_org_id) {
-        const orgs = await api.listOrganizations();
-        setLandlord(orgs.find((o) => o.id === cand.landlord_org_id) ?? null);
-      } else {
-        setLandlord(null);
-      }
+      setLandlord(
+        cand.landlord_org_id
+          ? orgsList.find((o) => o.id === cand.landlord_org_id) ?? null
+          : null
+      );
 
       // Default to Knockouts tab if knockouts are still pending or failed
       if (ko.knockout_status !== "PASSED") {
@@ -286,6 +344,42 @@ export function CandidateDetailPage() {
               badge: ring ? `${ring.candidate_count} lots` : undefined,
             },
             {
+              id: "tss" as WorkspaceTab,
+              label: "TSS",
+              icon: Wrench,
+              badge: tss ? tss.tss_status : undefined,
+            },
+            {
+              id: "contracts" as WorkspaceTab,
+              label: "Contracts & KYC",
+              icon: FileSignature,
+              badge: contracts.length > 0 ? String(contracts.length) : undefined,
+            },
+            {
+              id: "permits" as WorkspaceTab,
+              label: "Permits",
+              icon: ClipboardCheck,
+              badge: permits.length > 0
+                ? `${permits.filter((p) => p.is_mandatory_for_ntp && p.status === "APPROVED").length}/${permits.filter((p) => p.is_mandatory_for_ntp).length}`
+                : undefined,
+            },
+            {
+              id: "vault" as WorkspaceTab,
+              label: "Documents",
+              icon: FolderOpen,
+              badge: media.length > 0 ? String(media.length) : undefined,
+            },
+            {
+              id: "handoff" as WorkspaceTab,
+              label: "NTP & Handoff",
+              icon: Rocket,
+              badge: snapshot
+                ? "LOCKED"
+                : readiness?.ready_for_ntp
+                  ? "READY"
+                  : undefined,
+            },
+            {
               id: "overview" as WorkspaceTab,
               label: "Economics & Overview",
               icon: LayoutDashboard,
@@ -368,6 +462,56 @@ export function CandidateDetailPage() {
             ringCode={ring?.ring_code}
             ringName={ring?.name}
             highlightCandidateId={candidate.id}
+          />
+        )}
+
+        {activeTab === "tss" && (
+          <TssTab
+            candidate={candidate}
+            tss={tss}
+            media={media}
+            onSaved={async () => {
+              await loadWorkspace();
+            }}
+            onMediaChanged={loadWorkspace}
+          />
+        )}
+
+        {activeTab === "contracts" && (
+          <ContractsTab
+            candidate={candidate}
+            contracts={contracts}
+            landlord={landlord}
+            organizations={organizations}
+            media={media}
+            onChanged={loadWorkspace}
+          />
+        )}
+
+        {activeTab === "permits" && (
+          <PermitsTab
+            candidate={candidate}
+            permits={permits}
+            media={media}
+            onChanged={loadWorkspace}
+          />
+        )}
+
+        {activeTab === "vault" && (
+          <DocumentVaultTab
+            candidateId={candidate.id}
+            media={media}
+            readOnly={candidate.stage === "GRADUATED_TO_INVENTORY"}
+            onChanged={loadWorkspace}
+          />
+        )}
+
+        {activeTab === "handoff" && (
+          <HandoffTab
+            candidate={candidate}
+            readiness={readiness}
+            snapshot={snapshot}
+            onGraduated={loadWorkspace}
           />
         )}
 

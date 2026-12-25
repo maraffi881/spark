@@ -401,3 +401,91 @@ export function maskLandlordPii(
   if (isViewer) return fallbackLabel;
   return value;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 4 Labels & Display Metadata
+// ---------------------------------------------------------------------------
+
+export const MEDIA_TAG_META: Record<
+  import("../types/api").MediaTag,
+  { label: string; group: "DOC" | "PHOTO" }
+> = {
+  TITLE_DOC: { label: "Title / Ardhisasa Doc", group: "DOC" },
+  LEASE_PDF: { label: "LOI / Lease PDF", group: "DOC" },
+  PERMIT_PDF: { label: "Permit / Certificate", group: "DOC" },
+  TSS_DRAWING: { label: "TSS Drawing / CAD", group: "DOC" },
+  OTHER: { label: "Other Document", group: "DOC" },
+  STREET_ACCESS: { label: "Street Access Photo", group: "PHOTO" },
+  LOT_INTERIOR: { label: "Lot Interior Photo", group: "PHOTO" },
+  SKY_VIEW_SHADING: { label: "Sky View / Shading", group: "PHOTO" },
+  TRANSFORMER_POLE: { label: "Transformer / Pole", group: "PHOTO" },
+  NEIGHBORS: { label: "Neighboring Buildings", group: "PHOTO" },
+};
+
+export const SOIL_TYPE_LABELS: Record<import("../types/api").SoilType, string> = {
+  PAVED: "Paved / Asphalt / Concrete",
+  COMPACTED_MURRAM: "Compacted Murram / Gravel",
+  RED_SOIL: "Red Soil (Nairobi Standard)",
+  ROCKY: "Rocky / Outcrop",
+  BLACK_COTTON: "Black Cotton Soil (High Civil Risk)",
+};
+
+export const TSS_STATUS_LABELS: Record<import("../types/api").TssStatus, string> = {
+  SCHEDULED: "Scheduled",
+  IN_PROGRESS: "In Progress",
+  SUBMITTED: "Submitted for Review",
+  APPROVED: "Approved",
+  FAILED_TECHNICAL: "Failed Technical",
+};
+
+export const CONTRACT_TYPE_LABELS: Record<import("../types/api").ContractType, string> = {
+  LOI: "Letter of Intent (LOI)",
+  CONDITIONAL_LEASE: "Conditional Lease",
+  FULL_LEASE: "Full Active Lease",
+  HOST_SITE_REV_SHARE: "Host-Site Rev Share",
+};
+
+export const CONTRACT_STATUS_LABELS: Record<import("../types/api").ContractStatus, string> = {
+  DRAFT: "Draft",
+  IN_NEGOTIATION: "In Negotiation",
+  SIGNED_CONDITIONAL: "Signed (Conditional)",
+  ACTIVE: "Active",
+  EXPIRED: "Expired",
+  TERMINATED: "Terminated",
+};
+
+export const CLAUSE_WARNING_LABELS: Record<string, string> = {
+  MISSING_PERMIT_ESCAPE_CLAUSE: "Missing Permit / KPLC Escape Clause",
+  MISSING_ECOSYSTEM_SUBLETTING: "Missing Ecosystem Sub-Letting Clause",
+  MISSING_EQUIPMENT_REMOVAL_RIGHT: "Missing Equipment Removal Right",
+};
+
+export const PERMIT_CATEGORY_LABELS: Record<import("../types/api").PermitCategory, string> = {
+  DSO_GRID_INTERCONNECTION: "KPLC Grid Interconnection (DSO)",
+  ENERGY_REGULATOR_EPRA: "EPRA EV Charging Authorization",
+  ENVIRONMENTAL_NEMA: "NEMA Environmental / SPR Approval",
+  COUNTY_ZONING_CHANGE_OF_USER: "County Zoning / Change of User",
+  COUNTY_BUILDING_CANOPY: "County Building & Canopy Plan",
+  COUNTY_SBP: "County Single Business Permit (SBP)",
+  PUBLIC_HEALTH_CAFE_SHOWER: "Public Health (Café / Shower)",
+  FIRE_SAFETY_BATTERY: "Fire Safety (Lithium Charging)",
+  WAYLEAVE_TRENCHING: "Wayleave / Trenching Permit",
+};
+
+export const PERMIT_STATUS_LABELS: Record<import("../types/api").PermitStatus, string> = {
+  NOT_STARTED: "Not Started",
+  DOCS_PREPARING: "Docs Preparing",
+  SUBMITTED: "Submitted",
+  INSPECTION_SCHEDULED: "Inspection Scheduled",
+  QUOTED_AWAITING_PAYMENT: "Quoted — Awaiting Payment",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
+  BLOCKED: "Blocked",
+};
+
+export function formatBytes(bytes: number | null | undefined): string {
+  if (!bytes || bytes <= 0) return "—";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}

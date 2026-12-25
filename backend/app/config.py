@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     storage_backend: Literal["local", "s3"] = "local"
     media_local_root: str = "../data/media"
+    media_max_upload_bytes: int = 25 * 1024 * 1024  # 25 MB
 
     s3_bucket: str = "spark-media"
     s3_region: str = "auto"

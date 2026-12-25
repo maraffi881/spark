@@ -1,7 +1,7 @@
 # SPARK Site Planner — Implementation Progress
 
-**Current Status:** Phase 3 Complete (Desktop Web App, Interactive MapLibre GL GIS Map, Candidate Scoring Workspace, Ring Comparator & Read-Only Investor Summary)  
-**Next Up:** Phase 4 — Contracts, Landlord KYC/Ardhisasa, Regulatory & Utility Permits, Document Vault & Stage 4B Inventory Handoff (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
+**Current Status:** Phase 4 Complete (Document Vault, TSS, Contracts/Landlord KYC, Kenya Permits Checklist & Stage 4B NTP Immutable Inventory Handoff)  
+**Next Up:** Phase 5 — Offline-First Mobile PWA (`/scout`) & Auto-Enrichment (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
 
 ---
 
@@ -29,21 +29,22 @@ SPARK/
 │   │   ├── main.py                 # FastAPI app + CORS + lifespan
 │   │   ├── seed.py                 # Idempotent Nairobi demo & v1.0-kenya rubric seed script
 │   │   ├── models/                 # enums.py + site_planner.py (all 18 tables + GIST indexes)
-│   │   ├── schemas/                # auth.py + domain.py (Pydantic v2 request/response models)
-│   │   ├── services/               # audit.py, spatial.py, scoring.py, stage_gate.py
+│   │   ├── schemas/                # auth.py + domain.py + phase4.py (Pydantic v2 request/response models)
+│   │   ├── services/               # audit.py, spatial.py, scoring.py, stage_gate.py, handoff.py
 │   │   └── routers/                # health, auth, organizations, demand_leads, search_rings,
-│   │                               # candidates, rubrics, map_geojson, audit_logs
-│   └── tests/                      # pytest-asyncio integration & unit tests (14 passing)
+│   │                               # candidates, rubrics, map_geojson, audit_logs,
+│   │                               # media, tss, contracts, permits, handoff
+│   └── tests/                      # pytest-asyncio integration & unit tests (18 passing)
 └── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + MapLibre GL JS
     ├── package.json
     ├── vite.config.ts
     └── src/
-        ├── App.tsx                 # Role-aware router + /scout PWA placeholder
+        ├── App.tsx                 # Role-aware router + /scout PWA placeholder + /handoff-print view
         ├── types/api.ts            # Typed OpenAPI domain & GeoJSON interfaces
         ├── lib/                    # api.ts, domain.ts (geodesic math, scoring preview, PII masking), permissions.ts
         ├── context/AuthContext.tsx # jwt_dev / tailscale auth + instant dev role switcher
-        ├── components/             # layout/, common/, map/ (GisMap, Inspector, CreateDrawer), workspace/ (StageStepper, KnockoutsTab, RubricTab, RingComparator, OverviewTab)
-        └── pages/                  # MapViewPage, SearchRingsPage, RingComparePage, CandidatesPage, CandidateDetailPage, GraveyardPage, InvestorSummaryPage, ScoutPlaceholderPage
+        ├── components/             # layout/, common/, map/ (GisMap, Inspector, CreateDrawer), workspace/ (StageStepper, KnockoutsTab, RubricTab, RingComparator, TssTab, ContractsTab, PermitsTab, DocumentVaultTab, HandoffTab, OverviewTab)
+        └── pages/                  # MapViewPage, SearchRingsPage, RingComparePage, CandidatesPage, CandidateDetailPage, HandoffPrintPage, GraveyardPage, InvestorSummaryPage, ScoutPlaceholderPage
 ```
 
 ---
@@ -167,3 +168,32 @@ npm run dev
   - **Overview & Economics Tab (`OverviewTab.tsx`):** Editable site rent/CapEx inputs triggering server 3-Year Cost Delta recalculation, auto-enrichment display, PII-masked Landlord profile, and immutable audit log trail.
 - [x] Built **Graveyard Page** (`GraveyardPage.tsx`) with reason-code filters and **Reopen Lot** modal (`ReopenModal.tsx`), and **Investor Summary Page** (`InvestorSummaryPage.tsx`) with KPI cards, embedded Pipeline Coverage Map, tier mix chart, and PII-masked finalists table.
 - [x] Verified clean TypeScript + Vite production build (`npm run build` → 0 errors) and added headless **Playwright E2E test suite** (`frontend/playwright.config.ts`, `frontend/e2e/phase3.spec.ts`, `npm run test:e2e` / `make test-e2e`) verifying all Phase 3 screens, MapLibre GIS layers, Search Ring Comparator, 7-rule Knockouts, 100-Point Rubric live score preview, Graveyard, Investor Summary, and `VIEWER` RBAC/PII masking against the live FastAPI + PostGIS backend (`2 passed in 19.3s`, 0 console/API errors).
+
+---
+
+## Phase 4 Completed Checklist & API Reference
+
+- [x] **Document Vault (`site_media` via `StorageBackend`):** Implemented authenticated streaming upload/list/download/delete endpoints (`POST/GET /api/v1/candidates/{id}/media`, `GET/DELETE /api/v1/media/{id}`) with MIME allowlist (`JPEG`, `PNG`, `WebP`, `HEIC`, `PDF`, `DXF`, `DWG`, audio, text), 25 MB size limit, filename sanitization, and `media_tag` filtering (`TITLE_DOC`, `LEASE_PDF`, `PERMIT_PDF`, `TSS_DRAWING`, plus scout photo tags). Built reusable frontend `DocumentVaultTab.tsx` using Bearer-authenticated blob fetches for zero presigned-URL CORS/Tailscale issues.
+- [x] **Technical Site Survey (TSS) Module:** Full CRUD API (`/api/v1/candidates/{id}/tss`) + `TssTab.tsx` for Engineers/Admins covering KPLC transformer ID, 3-phase tie-in distance, headroom (kVA), soil type (with Black Cotton soil warning banner), drainage plan, planned bays/solar kWp/BESS kWh, ecosystem stall m² breakdown (`cafe`, `repair`, `shower`, `restroom`), and binding CapEx fields that automatically sync and refresh the server-side **3-Year Cost Delta**.
+- [x] **Contracts & Landlord KYC Module:** Full CRUD API (`/api/v1/candidates/{id}/contracts`) + `ContractsTab.tsx` for Legal/Acquisition/Admins covering Landlord org & KYC status updates, Ardhisasa title verification toggle/date, `LOI → Conditional Lease → Active Lease` lifecycle, monthly rent, rent-free grace period, escalation rules (auto-refreshing 3-Year Cost Delta), linked vault documents, and **prominent warning badges** (server-computed `clause_warnings` + UI alert pills) when `has_permit_escape_clause`, `permits_subletting_ecosystem`, or `has_equipment_removal_right` are unchecked.
+- [x] **Regulatory & Utility (DSO) Permits Checklist:** Full CRUD API (`/api/v1/candidates/{id}/permits`) + idempotent `POST .../provision-kenya-checklist` endpoint provisioning the 8 Kenya starter tracks (**KPLC Grid Interconnection**, **EPRA**, **NEMA**, **County Zoning/Change of User**, **County Building/Canopy**, **County SBP**, **Public Health Café/Shower**, **Fire Safety Lithium Charging**) + `PermitsTab.tsx` tracking status, ref #, quoted fee, due/expiry date, blockers, and certificate vault attachments.
+- [x] **Stage 4B Ready-to-Build (NTP) & Immutable Inventory Handoff:** Single-source-of-truth gate evaluator (`app/services/handoff.py`), `GET .../handoff-readiness`, `POST .../graduate-ntp` (Admin-only, enforces Knockouts + 100% Rubric Score + TSS Approved + Ardhisasa Verified + Lease Signed + all mandatory permits Approved), immutable `inventory_handoff_snapshots` with SHA-256 `integrity_sha256` and auto-sequenced `inventory_site_id` (e.g., `SPARK-KE-NBO-002`), `operational_sites_mirror` insert (`BUILDING`), optional sibling move to `RESERVE_BACKUP`, ring transition to `FULFILLED`, **Download JSON** (`GET .../handoff-snapshot/json`), and **Printable Handoff Summary PDF/View** (`HandoffPrintPage.tsx` at `/candidates/:candidateId/handoff-print`).
+- [x] Fixed `OverviewTab.tsx` rent-source label check to match backend `LEASE_CONTRACT`.
+- [x] Verified `ruff check app tests` (`All checks passed!`), `pytest -v` (**18 passed in 9.80s**, covering all Phase 1–4 API, RBAC, cost-delta, gate enforcement & immutability tests), `npm run build` (0 TypeScript errors), and Playwright E2E (`frontend/e2e/phase3.spec.ts` + `frontend/e2e/phase4.spec.ts` → **3 passed in 25.0s**, 0 console/API errors).
+
+### Phase 4 Backend Endpoints (`/api/v1/...`)
+
+| Endpoint | Method(s) | Auth / Role Guard | Purpose |
+| :--- | :--- | :--- | :--- |
+| `/api/v1/candidates/{id}/media` | `GET`, `POST` | Read: All / Upload: Non-Viewer | List & upload tagged files via `StorageBackend` (25 MB max, MIME validated) |
+| `/api/v1/media/{id}` | `GET`, `DELETE` | Read: All / Delete: Admin, Acq, Eng, Legal | Authenticated streaming download/inline view & safe delete |
+| `/api/v1/candidates/{id}/tss` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Read: All / Write: Admin, Engineer | Full TSS CRUD; auto-syncs binding civil/grid CapEx → 3-Yr Cost Delta |
+| `/api/v1/candidates/{id}/contracts` | `GET`, `POST` | Read: All / Write: Admin, Legal, Acq Mgr | List & create LOI/Conditional/Full leases with clause warnings & cost refresh |
+| `/api/v1/candidates/{id}/contracts/{cid}` | `PATCH`, `DELETE` | Admin, Legal, Acq Mgr | Update/delete lease terms, Ardhisasa verification & clauses |
+| `/api/v1/candidates/{id}/permits` | `GET`, `POST` | Read: All / Write: Admin, Legal, Acq, Eng | List & create regulatory/DSO permit tasks |
+| `/api/v1/candidates/{id}/permits/{pid}` | `PATCH`, `DELETE` | Admin, Legal, Acq, Eng | Update status/ref/fee/blocker/certificate or delete permit |
+| `/api/v1/candidates/{id}/permits/provision-kenya-checklist` | `POST` | Admin, Legal, Acq, Eng | Idempotently provision 8 Kenya starter permit tracks |
+| `/api/v1/candidates/{id}/handoff-readiness` | `GET` | All authenticated | Live Stage 4B NTP gate checklist + suggested `inventory_site_id` + siblings |
+| `/api/v1/candidates/{id}/graduate-ntp` | `POST` | Admin only | Enforce gates, emit immutable snapshot, insert mirror row, move siblings |
+| `/api/v1/candidates/{id}/handoff-snapshot` | `GET` | All authenticated | Fetch immutable `inventory_handoff_snapshots` record |
+| `/api/v1/candidates/{id}/handoff-snapshot/json` | `GET` | All authenticated | Download snapshot payload JSON attachment |

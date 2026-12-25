@@ -5,16 +5,28 @@ import type {
   CandidateStage,
   CandidateTransitionResponse,
   CannibalizationCheckOut,
+  ContractLeasePayload,
+  ContractLeaseResponse,
   CostDeltaBreakdownOut,
   DecisionTier,
   DemandLeadResponse,
+  GraduateNtpResponse,
+  HandoffReadinessResponse,
+  HandoffSyncStatus,
   HealthResponse,
+  InventoryHandoffSnapshotResponse,
   KnockoutCheckResult,
   KnockoutRuleCode,
   KnockoutStatus,
+  KycStatus,
   MapGeoJsonResponse,
   MapLayerName,
+  MediaTag,
   OrganizationResponse,
+  OrganizationType,
+  PermitUtilityTaskPayload,
+  PermitUtilityTaskResponse,
+  ProvisionChecklistResponse,
   RubricVersionOut,
   SearchRingCreate,
   SearchRingResponse,
@@ -22,6 +34,9 @@ import type {
   SiteCandidateCreate,
   SiteCandidateResponse,
   SiteCandidateUpdate,
+  SiteMediaResponse,
+  TechnicalSiteSurveyPayload,
+  TechnicalSiteSurveyResponse,
   TokenResponse,
   UserResponse,
 } from "../types/api";
@@ -296,4 +311,195 @@ export const api = {
   // Audit logs
   listAuditLogs: (params?: { entity_type?: string; entity_id?: string; limit?: number }) =>
     request<AuditLogOut[]>(`/api/v1/audit-logs${buildQuery(params ?? {})}`),
+
+  // Organizations CRUD (for Landlord KYC updates)
+  createOrganization: (payload: {
+    name: string;
+    org_type: OrganizationType;
+    country_code?: string;
+    primary_contact_name?: string | null;
+    primary_phone_e164?: string | null;
+    primary_email?: string | null;
+    tax_or_reg_id?: string | null;
+    kyc_status?: KycStatus;
+    notes?: string | null;
+  }) =>
+    request<OrganizationResponse>("/api/v1/organizations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateOrganization: (
+    orgId: string,
+    payload: {
+      name?: string;
+      org_type?: OrganizationType;
+      primary_contact_name?: string | null;
+      primary_phone_e164?: string | null;
+      primary_email?: string | null;
+      tax_or_reg_id?: string | null;
+      kyc_status?: KycStatus;
+      notes?: string | null;
+    }
+  ) =>
+    request<OrganizationResponse>(`/api/v1/organizations/${orgId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  // Document Vault / Site Media
+  listCandidateMedia: (candidateId: string, mediaTag?: MediaTag) =>
+    request<SiteMediaResponse[]>(
+      `/api/v1/candidates/${candidateId}/media${buildQuery({ media_tag: mediaTag })}`
+    ),
+
+  uploadCandidateMedia: (
+    candidateId: string,
+    file: File,
+    mediaTag: MediaTag,
+    opts?: { capturedAt?: string; exifLat?: number; exifLng?: number }
+  ) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("media_tag", mediaTag);
+    if (opts?.capturedAt) form.append("captured_at", opts.capturedAt);
+    if (opts?.exifLat !== undefined) form.append("exif_lat", String(opts.exifLat));
+    if (opts?.exifLng !== undefined) form.append("exif_lng", String(opts.exifLng));
+    return request<SiteMediaResponse>(`/api/v1/candidates/${candidateId}/media`, {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  fetchMediaBlob: async (mediaId: string, download = false): Promise<Blob> => {
+    const headers = new Headers();
+    const token = getStoredToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const res = await fetch(
+      `${API_BASE}/api/v1/media/${mediaId}${download ? "?download=true" : ""}`,
+      { headers }
+    );
+    if (!res.ok) {
+      throw new ApiError(`Failed to load media (${res.status})`, res.status);
+    }
+    return res.blob();
+  },
+
+  deleteMedia: (mediaId: string) =>
+    request<void>(`/api/v1/media/${mediaId}`, {
+      method: "DELETE",
+    }),
+
+  // Technical Site Survey (TSS)
+  getTss: (candidateId: string) =>
+    request<TechnicalSiteSurveyResponse | null>(`/api/v1/candidates/${candidateId}/tss`),
+
+  upsertTss: (candidateId: string, payload: TechnicalSiteSurveyPayload) =>
+    request<TechnicalSiteSurveyResponse>(`/api/v1/candidates/${candidateId}/tss`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteTss: (candidateId: string) =>
+    request<void>(`/api/v1/candidates/${candidateId}/tss`, {
+      method: "DELETE",
+    }),
+
+  // Contracts & Leases
+  listContracts: (candidateId: string) =>
+    request<ContractLeaseResponse[]>(`/api/v1/candidates/${candidateId}/contracts`),
+
+  createContract: (candidateId: string, payload: ContractLeasePayload) =>
+    request<ContractLeaseResponse>(`/api/v1/candidates/${candidateId}/contracts`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateContract: (
+    candidateId: string,
+    contractId: string,
+    payload: ContractLeasePayload
+  ) =>
+    request<ContractLeaseResponse>(
+      `/api/v1/candidates/${candidateId}/contracts/${contractId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  deleteContract: (candidateId: string, contractId: string) =>
+    request<void>(`/api/v1/candidates/${candidateId}/contracts/${contractId}`, {
+      method: "DELETE",
+    }),
+
+  // Regulatory & Utility (DSO) Permits
+  listPermits: (candidateId: string) =>
+    request<PermitUtilityTaskResponse[]>(`/api/v1/candidates/${candidateId}/permits`),
+
+  createPermit: (candidateId: string, payload: PermitUtilityTaskPayload) =>
+    request<PermitUtilityTaskResponse>(`/api/v1/candidates/${candidateId}/permits`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updatePermit: (
+    candidateId: string,
+    permitId: string,
+    payload: PermitUtilityTaskPayload
+  ) =>
+    request<PermitUtilityTaskResponse>(
+      `/api/v1/candidates/${candidateId}/permits/${permitId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    ),
+
+  deletePermit: (candidateId: string, permitId: string) =>
+    request<void>(`/api/v1/candidates/${candidateId}/permits/${permitId}`, {
+      method: "DELETE",
+    }),
+
+  provisionKenyaPermits: (candidateId: string) =>
+    request<ProvisionChecklistResponse>(
+      `/api/v1/candidates/${candidateId}/permits/provision-kenya-checklist`,
+      { method: "POST" }
+    ),
+
+  // Stage 4B NTP Readiness & Immutable Inventory Handoff
+  getHandoffReadiness: (candidateId: string) =>
+    request<HandoffReadinessResponse>(`/api/v1/candidates/${candidateId}/handoff-readiness`),
+
+  graduateNtp: (
+    candidateId: string,
+    payload: {
+      inventory_site_id?: string | null;
+      move_siblings_to_reserve?: boolean;
+      notes?: string | null;
+      sync_status?: HandoffSyncStatus;
+    }
+  ) =>
+    request<GraduateNtpResponse>(`/api/v1/candidates/${candidateId}/graduate-ntp`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getHandoffSnapshot: (candidateId: string) =>
+    request<InventoryHandoffSnapshotResponse | null>(
+      `/api/v1/candidates/${candidateId}/handoff-snapshot`
+    ),
+
+  fetchHandoffSnapshotJsonBlob: async (candidateId: string): Promise<Blob> => {
+    const headers = new Headers();
+    const token = getStoredToken();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    const res = await fetch(`${API_BASE}/api/v1/candidates/${candidateId}/handoff-snapshot/json`, {
+      headers,
+    });
+    if (!res.ok) {
+      throw new ApiError(`Failed to download snapshot JSON (${res.status})`, res.status);
+    }
+    return res.blob();
+  },
 };

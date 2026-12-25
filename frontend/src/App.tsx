@@ -5,6 +5,7 @@ import { LoginScreen } from "./components/layout/LoginScreen";
 import { CandidateDetailPage } from "./pages/CandidateDetailPage";
 import { CandidatesPage } from "./pages/CandidatesPage";
 import { GraveyardPage } from "./pages/GraveyardPage";
+import { HandoffPrintPage } from "./pages/HandoffPrintPage";
 import { InvestorSummaryPage } from "./pages/InvestorSummaryPage";
 import { MapViewPage } from "./pages/MapViewPage";
 import { RingComparePage } from "./pages/RingComparePage";
@@ -30,18 +31,26 @@ function AuthenticatedRouter() {
   }
 
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<MapViewPage />} />
-        <Route path="/rings" element={<SearchRingsPage />} />
-        <Route path="/rings/:ringId/compare" element={<RingComparePage />} />
-        <Route path="/candidates" element={<CandidatesPage />} />
-        <Route path="/candidates/:candidateId" element={<CandidateDetailPage />} />
-        <Route path="/graveyard" element={<GraveyardPage />} />
-        <Route path="/investor" element={<InvestorSummaryPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
+    <Routes>
+      <Route path="/candidates/:candidateId/handoff-print" element={<HandoffPrintPage />} />
+      <Route
+        path="/*"
+        element={
+          <AppShell>
+            <Routes>
+              <Route path="/" element={<MapViewPage />} />
+              <Route path="/rings" element={<SearchRingsPage />} />
+              <Route path="/rings/:ringId/compare" element={<RingComparePage />} />
+              <Route path="/candidates" element={<CandidatesPage />} />
+              <Route path="/candidates/:candidateId" element={<CandidateDetailPage />} />
+              <Route path="/graveyard" element={<GraveyardPage />} />
+              <Route path="/investor" element={<InvestorSummaryPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </AppShell>
+        }
+      />
+    </Routes>
   );
 }
 

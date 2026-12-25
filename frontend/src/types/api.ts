@@ -434,3 +434,288 @@ export interface AuditLogOut {
   after_json: Record<string, unknown> | null;
   created_at: string;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 4: Document Vault, TSS, Contracts, Permits & Inventory Handoff
+// ---------------------------------------------------------------------------
+
+export type MediaTag =
+  | "STREET_ACCESS"
+  | "LOT_INTERIOR"
+  | "SKY_VIEW_SHADING"
+  | "TRANSFORMER_POLE"
+  | "NEIGHBORS"
+  | "TSS_DRAWING"
+  | "TITLE_DOC"
+  | "LEASE_PDF"
+  | "PERMIT_PDF"
+  | "OTHER";
+
+export interface SiteMediaResponse {
+  id: string;
+  candidate_id: string;
+  submission_id: string | null;
+  media_tag: MediaTag;
+  filename: string;
+  storage_key: string;
+  mime_type: string;
+  size_bytes: number | null;
+  download_url: string;
+  exif_lat: number | null;
+  exif_lng: number | null;
+  captured_at: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+}
+
+export type SoilType =
+  | "PAVED"
+  | "COMPACTED_MURRAM"
+  | "RED_SOIL"
+  | "ROCKY"
+  | "BLACK_COTTON";
+
+export type TssStatus =
+  | "SCHEDULED"
+  | "IN_PROGRESS"
+  | "SUBMITTED"
+  | "APPROVED"
+  | "FAILED_TECHNICAL";
+
+export interface EcosystemStallsBreakdown {
+  cafe_sqm?: number | null;
+  repair_sqm?: number | null;
+  shower_sqm?: number | null;
+  restroom_sqm?: number | null;
+  shower_restroom_sqm?: number | null;
+  notes?: string | null;
+}
+
+export interface TechnicalSiteSurveyPayload {
+  survey_date?: string | null;
+  kplc_transformer_id?: string | null;
+  distance_to_3phase_m?: number | null;
+  transformer_headroom_kva?: number | null;
+  soil_type?: SoilType | null;
+  drainage_plan?: string | null;
+  planned_charging_bays?: number | null;
+  planned_solar_kwp?: number | null;
+  planned_bess_kwh?: number | null;
+  ecosystem_stalls_json?: EcosystemStallsBreakdown | null;
+  binding_capex_civil?: number | null;
+  binding_capex_grid?: number | null;
+  binding_capex_solar_power?: number | null;
+  apply_solar_capex_to_delta?: boolean;
+  currency_code?: string;
+  tss_status?: TssStatus;
+}
+
+export interface TechnicalSiteSurveyResponse {
+  id: string;
+  candidate_id: string;
+  engineer_id: string | null;
+  survey_date: string | null;
+  kplc_transformer_id: string | null;
+  distance_to_3phase_m: number | null;
+  transformer_headroom_kva: string | number | null;
+  soil_type: SoilType | null;
+  drainage_plan: string | null;
+  planned_charging_bays: number | null;
+  planned_solar_kwp: string | number | null;
+  planned_bess_kwh: string | number | null;
+  ecosystem_stalls_json: EcosystemStallsBreakdown | null;
+  binding_capex_civil: string | number | null;
+  binding_capex_grid: string | number | null;
+  binding_capex_solar_power: string | number | null;
+  currency_code: string;
+  tss_status: TssStatus;
+  approved_by: string | null;
+  approved_at: string | null;
+  cost_delta_breakdown: CostDeltaBreakdownOut | null;
+}
+
+export type ContractType =
+  | "LOI"
+  | "CONDITIONAL_LEASE"
+  | "FULL_LEASE"
+  | "HOST_SITE_REV_SHARE";
+
+export type ContractStatus =
+  | "DRAFT"
+  | "IN_NEGOTIATION"
+  | "SIGNED_CONDITIONAL"
+  | "ACTIVE"
+  | "EXPIRED"
+  | "TERMINATED";
+
+export interface ContractLeasePayload {
+  landlord_org_id?: string | null;
+  contract_type?: ContractType;
+  status?: ContractStatus;
+  ardhisasa_title_verified?: boolean;
+  title_search_date?: string | null;
+  monthly_base_rent?: number | null;
+  revenue_share_pct?: number | null;
+  security_deposit?: number | null;
+  currency_code?: string;
+  term_months?: number | null;
+  rent_free_grace_months?: number;
+  escalation_pct?: number | null;
+  escalation_interval_months?: number | null;
+  has_permit_escape_clause?: boolean;
+  permits_subletting_ecosystem?: boolean;
+  has_equipment_removal_right?: boolean;
+  signed_date?: string | null;
+  commencement_date?: string | null;
+  expiry_date?: string | null;
+  document_media_id?: string | null;
+}
+
+export interface ContractLeaseResponse {
+  id: string;
+  candidate_id: string;
+  landlord_org_id: string | null;
+  landlord_org_name: string | null;
+  landlord_kyc_status: KycStatus | null;
+  contract_type: ContractType;
+  status: ContractStatus;
+  ardhisasa_title_verified: boolean;
+  title_search_date: string | null;
+  monthly_base_rent: string | number | null;
+  revenue_share_pct: string | number | null;
+  security_deposit: string | number | null;
+  currency_code: string;
+  term_months: number | null;
+  rent_free_grace_months: number | null;
+  escalation_pct: string | number | null;
+  escalation_interval_months: number | null;
+  has_permit_escape_clause: boolean;
+  permits_subletting_ecosystem: boolean;
+  has_equipment_removal_right: boolean;
+  signed_date: string | null;
+  commencement_date: string | null;
+  expiry_date: string | null;
+  document_media_id: string | null;
+  clause_warnings: string[];
+  cost_delta_breakdown: CostDeltaBreakdownOut | null;
+}
+
+export type PermitCategory =
+  | "DSO_GRID_INTERCONNECTION"
+  | "ENERGY_REGULATOR_EPRA"
+  | "ENVIRONMENTAL_NEMA"
+  | "COUNTY_ZONING_CHANGE_OF_USER"
+  | "COUNTY_BUILDING_CANOPY"
+  | "COUNTY_SBP"
+  | "PUBLIC_HEALTH_CAFE_SHOWER"
+  | "FIRE_SAFETY_BATTERY"
+  | "WAYLEAVE_TRENCHING";
+
+export type PermitStatus =
+  | "NOT_STARTED"
+  | "DOCS_PREPARING"
+  | "SUBMITTED"
+  | "INSPECTION_SCHEDULED"
+  | "QUOTED_AWAITING_PAYMENT"
+  | "APPROVED"
+  | "REJECTED"
+  | "BLOCKED";
+
+export interface PermitUtilityTaskPayload {
+  category?: PermitCategory;
+  authority_name?: string;
+  reference_number?: string | null;
+  status?: PermitStatus;
+  is_mandatory_for_ntp?: boolean;
+  quoted_fee_amount?: number | null;
+  currency_code?: string;
+  submitted_at?: string | null;
+  due_or_expiry_date?: string | null;
+  approved_at?: string | null;
+  owner_user_id?: string | null;
+  blocker_notes?: string | null;
+  certificate_media_id?: string | null;
+}
+
+export interface PermitUtilityTaskResponse {
+  id: string;
+  candidate_id: string;
+  category: PermitCategory;
+  authority_name: string;
+  reference_number: string | null;
+  status: PermitStatus;
+  is_mandatory_for_ntp: boolean;
+  quoted_fee_amount: string | number | null;
+  currency_code: string;
+  submitted_at: string | null;
+  due_or_expiry_date: string | null;
+  approved_at: string | null;
+  owner_user_id: string | null;
+  blocker_notes: string | null;
+  certificate_media_id: string | null;
+}
+
+export interface ProvisionChecklistResponse {
+  candidate_id: string;
+  created_count: number;
+  skipped_count: number;
+  created_categories: PermitCategory[];
+  permits: PermitUtilityTaskResponse[];
+}
+
+export type HandoffSyncStatus =
+  | "EXPORTED_MANUAL"
+  | "WEBHOOK_PENDING"
+  | "SYNCED"
+  | "SYNC_FAILED";
+
+export interface HandoffGateCheckItem {
+  key: string;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface SiblingCandidateOut {
+  id: string;
+  candidate_code: string;
+  name: string;
+  stage: CandidateStage;
+  decision_tier: string;
+}
+
+export interface HandoffReadinessResponse {
+  candidate_id: string;
+  candidate_code: string;
+  current_stage: CandidateStage;
+  ready_for_ntp: boolean;
+  already_graduated: boolean;
+  suggested_inventory_site_id: string;
+  checks: HandoffGateCheckItem[];
+  gate_failures: string[];
+  mandatory_permits_total: number;
+  mandatory_permits_approved: number;
+  sibling_candidates: SiblingCandidateOut[];
+}
+
+export interface InventoryHandoffSnapshotResponse {
+  id: string;
+  candidate_id: string;
+  inventory_site_id: string;
+  ntp_issued_by: string | null;
+  ntp_issued_at: string;
+  snapshot_payload: Record<string, unknown>;
+  sync_status: HandoffSyncStatus;
+  synced_at: string | null;
+}
+
+export interface GraduateNtpResponse {
+  candidate_id: string;
+  candidate_code: string;
+  inventory_site_id: string;
+  previous_stage: CandidateStage;
+  current_stage: CandidateStage;
+  ring_status: string;
+  siblings_moved_to_reserve: string[];
+  snapshot: InventoryHandoffSnapshotResponse;
+}
