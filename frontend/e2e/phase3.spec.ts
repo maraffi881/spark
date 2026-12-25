@@ -251,7 +251,7 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     await expect(page.getByRole("button", { name: /Save Knockouts/i })).toHaveCount(0);
 
     await page.getByRole("tab", { name: /Economics & Overview/i }).click();
-    await expect(page.getByText("PII Masked")).toBeVisible();
+    await expect(page.getByText("PII Masked", { exact: true })).toBeVisible();
     await expect(page.getByText("Restricted (Investor View)")).toBeVisible();
     await expect(page.getByText("Kasarani Mwiki Commercial Plots Ltd")).toHaveCount(0);
     await expect(page.getByText("LR/12715/4289")).toHaveCount(0);

@@ -55,8 +55,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
               <Zap className="h-4 w-4" />
             </div>
             <div className="leading-tight">
@@ -71,21 +71,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           {/* Desktop Primary Nav */}
-          <nav aria-label="Main navigation" className="ml-4 hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main navigation" className="ml-3 hidden items-center gap-1 lg:flex">
             {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                  `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
                     isActive
                       ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-500/35"
                       : "text-slate-300 hover:bg-slate-900 hover:text-white"
                   }`
                 }
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {label}
               </NavLink>
             ))}
@@ -93,13 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Right Controls: Dev Role Switcher + User + Scout PWA link */}
-        <div className="flex items-center gap-2.5">
-          {capabilities.isViewer && (
-            <span className="hidden rounded border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300 xl:inline-flex">
-              Read-Only Investor
-            </span>
-          )}
-
+        <div className="flex shrink-0 items-center gap-2">
           {authMode === "jwt_dev" && devUsers.length > 0 && user && (
             <div className="flex items-center gap-1.5">
               <Shield className="hidden h-3.5 w-3.5 text-slate-400 sm:block" aria-hidden="true" />

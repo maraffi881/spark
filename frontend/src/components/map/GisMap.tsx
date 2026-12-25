@@ -450,12 +450,14 @@ export function GisMap({
       hoverPopupRef.current = null;
     };
 
-    // 1. Search Ring Center Label Pills
+    // 1. Search Ring Rim Label Pills (placed on north rim so they never collide with interior pins)
     if (visibleLayers.search_rings) {
       for (const f of featuresByLayer.search_rings) {
         const lng = Number(f.properties.center_lng);
         const lat = Number(f.properties.center_lat);
+        const radiusMeters = Number(f.properties.radius_meters ?? 750);
         if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue;
+        const rimLat = lat + radiusMeters / 111320;
         const status = (f.properties.status as SearchRingStatus) ?? "PROPOSED";
         const color = RING_STATUS_COLORS[status]?.stroke ?? "#10b981";
         const isSelected = String(f.properties.entity_id) === selectedEntityId;
@@ -468,7 +470,7 @@ export function GisMap({
         el.style.cssText = `
           display:flex; align-items:center; gap:5px;
           padding:2px 7px; border-radius:4px;
-          background:rgba(9,13,22,0.88);
+          background:rgba(9,13,22,0.92);
           border:1.5px solid ${color};
           color:#f8fafc; font-size:10px; font-weight:700;
           letter-spacing:0.03em; white-space:nowrap; cursor:pointer;
@@ -488,7 +490,9 @@ export function GisMap({
           });
         });
         markersRef.current.push(
-          new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(map)
+          new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -6] })
+            .setLngLat([lng, rimLat])
+            .addTo(map)
         );
       }
     }
