@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
 
     gemini_api_key: str = Field(default="")
+    default_fx_kes_per_usd: float = 129.0
+    graveyard_proximity_meters: int = 50
 
     @property
     def cors_origin_list(self) -> list[str]:
