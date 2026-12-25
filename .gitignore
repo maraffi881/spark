@@ -9,11 +9,14 @@ venv/
 .mypy_cache/
 *.egg-info/
 
-# Node / Vite
+# Node / Vite / Playwright
 node_modules/
 dist/
 .vite/
 *.local
+test-results/
+playwright-report/
+blob-report/
 
 # Environment & Secrets
 .env

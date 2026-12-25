@@ -1,0 +1,422 @@
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  CircleDot,
+  Compass,
+  Layers,
+  Map as MapIcon,
+  MapPin,
+  RefreshCw,
+  Satellite,
+  Skull,
+  Zap,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { api } from "../lib/api";
+import { NAIROBI_CENTER, NAIROBI_DEFAULT_ZOOM } from "../lib/domain";
+import type {
+  MapGeoJsonResponse,
+  MapLayerName,
+  OrganizationResponse,
+  SearchRingResponse,
+} from "../types/api";
+import { ViewerReadOnlyNotice } from "../components/common/Badges";
+import { ErrorBanner } from "../components/common/EmptyErrorState";
+import { GisMap } from "../components/map/GisMap";
+import type { BasemapStyle, MapInteractionMode, MapSelection } from "../components/map/GisMap";
+import { MapCreateDrawer } from "../components/map/MapCreateDrawer";
+import { MapInspectorDrawer } from "../components/map/MapInspectorDrawer";
+
+const LAYER_CONFIG: {
+  key: MapLayerName;
+  label: string;
+  dotColor: string;
+  description: string;
+}[] = [
+  {
+    key: "operational_sites",
+    label: "Live / Building Stations",
+    dotColor: "bg-emerald-500",
+    description: "Operational sites mirror",
+  },
+  {
+    key: "demand_leads",
+    label: "Demand Leads",
+    dotColor: "bg-sky-400",
+    description: "Stages & timed bike counts",
+  },
+  {
+    key: "search_rings",
+    label: "Search Rings",
+    dotColor: "bg-teal-400",
+    description: "True-scale radius zones",
+  },
+  {
+    key: "active_candidates",
+    label: "Candidate Pins",
+    dotColor: "bg-amber-400",
+    description: "Green / Amber / Red / Unscored",
+  },
+  {
+    key: "graveyard_lots",
+    label: "Rejected / Graveyard",
+    dotColor: "bg-rose-500",
+    description: "Hover for rejection reason & date",
+  },
+];
+
+export function MapViewPage() {
+  const { capabilities } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [geojson, setGeojson] = useState<MapGeoJsonResponse | null>(null);
+  const [rings, setRings] = useState<SearchRingResponse[]>([]);
+  const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [basemap, setBasemap] = useState<BasemapStyle>("osm");
+  const [layersOpen, setLayersOpen] = useState(true);
+  const [visibleLayers, setVisibleLayers] = useState<Record<MapLayerName, boolean>>({
+    operational_sites: true,
+    demand_leads: true,
+    search_rings: true,
+    active_candidates: true,
+    graveyard_lots: true,
+  });
+
+  const [mode, setMode] = useState<MapInteractionMode>("view");
+  const [selection, setSelection] = useState<MapSelection | null>(null);
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [newRingRadius, setNewRingRadius] = useState(750);
+  const [newRingBuffer, setNewRingBuffer] = useState(1500);
+  const [focusTarget, setFocusTarget] = useState<{
+    lng: number;
+    lat: number;
+    zoom?: number;
+    key: number;
+  } | null>(null);
+
+  const loadMapData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [geo, ringList, orgList] = await Promise.all([
+        api.getMapGeoJson(),
+        api.listSearchRings(),
+        api.listOrganizations(),
+      ]);
+      setGeojson(geo);
+      setRings(ringList);
+      setOrganizations(orgList);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load GIS layers");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadMapData();
+  }, [loadMapData]);
+
+  // Honor URL focus params (e.g. /?lat=-1.22&lng=36.89&mode=create_ring)
+  useEffect(() => {
+    const lat = Number(searchParams.get("lat"));
+    const lng = Number(searchParams.get("lng"));
+    const requestedMode = searchParams.get("mode");
+    if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
+      setFocusTarget({ lat, lng, zoom: 15, key: Date.now() });
+    }
+    if (requestedMode === "create_ring" && capabilities.canCreateRing) {
+      setMode("create_ring");
+      setSelection(null);
+      setSearchParams({}, { replace: true });
+    } else if (requestedMode === "drop_pin" && capabilities.canDropCandidate) {
+      setMode("drop_pin");
+      setSelection(null);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams, capabilities.canCreateRing, capabilities.canDropCandidate]);
+
+  // Exit create mode automatically if role switches to VIEWER
+  useEffect(() => {
+    if (capabilities.isViewer && mode !== "view") {
+      setMode("view");
+      setPickedCoords(null);
+    }
+  }, [capabilities.isViewer, mode]);
+
+  const toggleLayer = (key: MapLayerName) => {
+    setVisibleLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const enterCreateMode = (nextMode: "drop_pin" | "create_ring") => {
+    if (mode === nextMode) {
+      setMode("view");
+      setPickedCoords(null);
+      return;
+    }
+    setSelection(null);
+    setPickedCoords(null);
+    setMode(nextMode);
+  };
+
+  const counts = geojson?.metadata.counts_by_layer ?? {};
+
+  return (
+    <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-slate-950">
+      {/* Full-bleed MapLibre GL JS Canvas */}
+      <GisMap
+        geojson={geojson}
+        visibleLayers={visibleLayers}
+        basemap={basemap}
+        mode={mode}
+        selectedEntityId={selection?.entityId ?? null}
+        preview={
+          mode !== "view" && pickedCoords
+            ? {
+                mode,
+                lat: pickedCoords.lat,
+                lng: pickedCoords.lng,
+                radiusMeters: newRingRadius,
+                bufferMeters: newRingBuffer,
+              }
+            : null
+        }
+        focusTarget={focusTarget}
+        onSelectFeature={(sel) => {
+          setMode("view");
+          setPickedCoords(null);
+          setSelection(sel);
+        }}
+        onMapClickCoordinate={(coords) => setPickedCoords(coords)}
+      />
+
+      {/* Top-Left Floating Toolbar: Basemap Toggle + Drop Pin / Create Ring + Recenter */}
+      <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 pr-14">
+        {/* Basemap Switcher */}
+        <div
+          className="pointer-events-auto inline-flex overflow-hidden rounded-md border border-slate-700 bg-slate-950/92 shadow-lg backdrop-blur-xs"
+          role="group"
+          aria-label="Basemap style toggle"
+        >
+          <button
+            type="button"
+            onClick={() => setBasemap("osm")}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
+              basemap === "osm"
+                ? "bg-emerald-600 text-white"
+                : "text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <MapIcon className="h-3.5 w-3.5" />
+            OSM
+          </button>
+          <button
+            type="button"
+            onClick={() => setBasemap("satellite")}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
+              basemap === "satellite"
+                ? "bg-emerald-600 text-white"
+                : "text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            <Satellite className="h-3.5 w-3.5" />
+            Satellite
+          </button>
+        </div>
+
+        {/* Mutation Actions (hidden for VIEWER) */}
+        {capabilities.canDropCandidate && (
+          <button
+            type="button"
+            onClick={() => enterCreateMode("drop_pin")}
+            className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-lg transition ${
+              mode === "drop_pin"
+                ? "border-amber-400 bg-amber-500 text-slate-950"
+                : "border-slate-700 bg-slate-950/92 text-slate-100 hover:border-emerald-500/60 hover:text-emerald-300"
+            }`}
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            {mode === "drop_pin" ? "Cancel Pin Drop" : "Drop New Pin"}
+          </button>
+        )}
+
+        {capabilities.canCreateRing && (
+          <button
+            type="button"
+            onClick={() => enterCreateMode("create_ring")}
+            className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-lg transition ${
+              mode === "create_ring"
+                ? "border-emerald-300 bg-emerald-500 text-slate-950"
+                : "border-slate-700 bg-slate-950/92 text-slate-100 hover:border-emerald-500/60 hover:text-emerald-300"
+            }`}
+          >
+            <CircleDot className="h-3.5 w-3.5" />
+            {mode === "create_ring" ? "Cancel Ring" : "Create Ring"}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() =>
+            setFocusTarget({
+              lng: NAIROBI_CENTER[0],
+              lat: NAIROBI_CENTER[1],
+              zoom: NAIROBI_DEFAULT_ZOOM,
+              key: Date.now(),
+            })
+          }
+          title="Recenter on Nairobi"
+          className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-950/92 px-2.5 py-1.5 text-xs font-medium text-slate-200 shadow-lg hover:bg-slate-800"
+        >
+          <Compass className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="hidden sm:inline">Nairobi</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void loadMapData()}
+          title="Refresh GIS layers"
+          aria-label="Refresh GIS layers"
+          className="pointer-events-auto inline-flex items-center rounded-md border border-slate-700 bg-slate-950/92 p-1.5 text-slate-300 shadow-lg hover:bg-slate-800 hover:text-white"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+        </button>
+
+        {capabilities.isViewer && (
+          <div className="pointer-events-auto">
+            <ViewerReadOnlyNotice compact />
+          </div>
+        )}
+      </div>
+
+      {/* Left Floating Layer Toggle & Legend Card */}
+      <div className="absolute left-3 top-16 z-10 w-64 rounded-lg border border-slate-700/90 bg-slate-950/92 shadow-xl backdrop-blur-xs">
+        <button
+          type="button"
+          onClick={() => setLayersOpen((o) => !o)}
+          className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-200"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 text-emerald-400" />
+            GIS Layers
+          </span>
+          <span className="font-mono text-[10px] text-slate-400">
+            {geojson?.metadata.total_features ?? 0} objs {layersOpen ? "▾" : "▸"}
+          </span>
+        </button>
+
+        {layersOpen && (
+          <div className="border-t border-slate-800 px-2.5 py-2">
+            <ul className="space-y-1">
+              {LAYER_CONFIG.map((layer) => {
+                const checked = visibleLayers[layer.key];
+                const count = counts[layer.key] ?? 0;
+                return (
+                  <li key={layer.key}>
+                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded px-1.5 py-1 hover:bg-slate-900">
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleLayer(layer.key)}
+                          className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 accent-emerald-500"
+                        />
+                        <span className={`h-2 w-2 rounded-full ${layer.dotColor}`} />
+                        <span className="text-xs font-medium text-slate-200">{layer.label}</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-400">{count}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Compact Tier Legend */}
+            <div className="mt-2.5 border-t border-slate-800 pt-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                Candidate Tiers & Pins
+              </p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1 text-[10px] text-slate-300">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  Green (≥80)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  Amber (65–79)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                  Red (&lt;65)
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
+                  Unscored
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Skull className="h-3 w-3 text-rose-400" />
+                  Graveyard
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Zap className="h-3 w-3 text-emerald-400" />
+                  Live Station
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Mode Instruction Pill */}
+      {mode !== "view" && (
+        <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full border border-emerald-400/50 bg-slate-950/95 px-4 py-1.5 text-xs font-medium text-emerald-200 shadow-xl">
+          {mode === "drop_pin"
+            ? "Click anywhere on the map to place the new Candidate Pin"
+            : "Click anywhere on the map to place the Search Ring center"}
+        </div>
+      )}
+
+      {/* Error overlay */}
+      {error && (
+        <div className="absolute bottom-4 left-4 z-20 max-w-md">
+          <ErrorBanner message={error} onRetry={() => void loadMapData()} />
+        </div>
+      )}
+
+      {/* Slide-over Inspector Drawer */}
+      {mode === "view" && (
+        <MapInspectorDrawer
+          selection={selection}
+          rings={rings}
+          organizations={organizations}
+          onClose={() => setSelection(null)}
+          onDataChanged={() => void loadMapData()}
+        />
+      )}
+
+      {/* Slide-over Creation Drawer (Drop Pin / Create Ring) */}
+      {mode !== "view" && (
+        <MapCreateDrawer
+          mode={mode}
+          pickedCoords={pickedCoords}
+          geojson={geojson}
+          rings={rings}
+          radiusMeters={newRingRadius}
+          bufferMeters={newRingBuffer}
+          onRadiusChange={setNewRingRadius}
+          onBufferChange={setNewRingBuffer}
+          onClose={() => {
+            setMode("view");
+            setPickedCoords(null);
+          }}
+          onCreated={() => {
+            void loadMapData();
+          }}
+        />
+      )}
+    </div>
+  );
+}

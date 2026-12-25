@@ -1,7 +1,7 @@
 # SPARK Site Planner — Implementation Progress
 
-**Current Status:** Phase 2 Complete (Core Backend API, PostGIS Spatial Engine, Rubric Scoring, 3-Year Cost Delta & Stage-Gate State Machine)  
-**Next Up:** Phase 3 — Desktop Web App, Interactive MapLibre GL Map View & Candidate Scoring Workspace (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
+**Current Status:** Phase 3 Complete (Desktop Web App, Interactive MapLibre GL GIS Map, Candidate Scoring Workspace, Ring Comparator & Read-Only Investor Summary)  
+**Next Up:** Phase 4 — Contracts, Landlord KYC/Ardhisasa, Regulatory & Utility Permits, Document Vault & Stage 4B Inventory Handoff (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
 
 ---
 
@@ -34,10 +34,16 @@ SPARK/
 │   │   └── routers/                # health, auth, organizations, demand_leads, search_rings,
 │   │                               # candidates, rubrics, map_geojson, audit_logs
 │   └── tests/                      # pytest-asyncio integration & unit tests (14 passing)
-└── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + React Router
+└── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + MapLibre GL JS
     ├── package.json
     ├── vite.config.ts
-    └── src/App.tsx                 # Health check shell + /scout PWA placeholder route
+    └── src/
+        ├── App.tsx                 # Role-aware router + /scout PWA placeholder
+        ├── types/api.ts            # Typed OpenAPI domain & GeoJSON interfaces
+        ├── lib/                    # api.ts, domain.ts (geodesic math, scoring preview, PII masking), permissions.ts
+        ├── context/AuthContext.tsx # jwt_dev / tailscale auth + instant dev role switcher
+        ├── components/             # layout/, common/, map/ (GisMap, Inspector, CreateDrawer), workspace/ (StageStepper, KnockoutsTab, RubricTab, RingComparator, OverviewTab)
+        └── pages/                  # MapViewPage, SearchRingsPage, RingComparePage, CandidatesPage, CandidateDetailPage, GraveyardPage, InvestorSummaryPage, ScoutPlaceholderPage
 ```
 
 ---
@@ -144,3 +150,20 @@ npm run dev
 | `/api/v1/candidates/{id}/cost-delta/recalculate` | `POST` | Admin, Acq Mgr | Recalculate & persist 3-Year Cost Delta |
 | `/api/v1/candidates/{id}/transition` | `POST` | Stage-specific RBAC (NTP/Grad: Admin) | Execute audited stage-gate transition with exit-gate validation |
 | `/api/v1/audit-logs` | `GET` | All authenticated | Query immutable `activity_audit_log` entries |
+
+
+---
+
+## Phase 3 Completed Checklist
+
+- [x] Built high-contrast operational desktop app shell (`frontend/src/components/layout/AppShell.tsx` + `LoginScreen.tsx`) with top/responsive navigation across **Map View** (`/`), **Search Rings** (`/rings`), **Candidates Pipeline** (`/candidates`), **Graveyard** (`/graveyard`), **Investor Summary** (`/investor`), and **Ring Comparator** (`/rings/:ringId/compare`), preserving `/scout` PWA placeholder.
+- [x] Implemented `AuthContext` with `AUTH_MODE=jwt_dev` login screen + instant one-click **Dev Role Switcher** (using `/api/auth/dev-users` & `/api/auth/login`), automatic mutation-control hiding and Landlord PII masking for `VIEWER` role (`frontend/src/lib/permissions.ts`).
+- [x] Implemented interactive **MapLibre GL JS** GIS map (`frontend/src/components/map/GisMap.tsx` + `MapViewPage.tsx`) centered on Nairobi with instant **OSM / Satellite** basemap toggle and toggleable layers: Operational Stations (`LIVE`/`BUILDING`), Demand Leads (bike counts & daily riders), true-scale geodesic **Search Rings** color-coded by status, **Candidate Pins** colored by Decision Tier (`Green`/`Amber`/`Red`/`Unscored`), and **Rejected / Graveyard** skull pins with hover tooltips displaying rejection reasons & date.
+- [x] Implemented right-hand slide-over **Map Inspector Drawer** (`MapInspectorDrawer.tsx`) with PostGIS cannibalization & 50 m Graveyard warnings, Admin Ring approval, and **Drop New Pin / Create Ring** mode (`MapCreateDrawer.tsx`) with live client-side + PostGIS server-verified cannibalization and 50 m Graveyard proximity banners.
+- [x] Built **Candidate Detail Workspace** (`CandidateDetailPage.tsx`) featuring the 8-stage stepper (`Draft → Knockouts → Scoring → Shortlisted → LOI → 4A Lock → 4B RTB → Inventory`) with server-gated transitions, Provisional/Final Score badge, completeness progress bar, and Decision Tier pill:
+  - **Knockouts Tab (`KnockoutsTab.tsx`):** 7-rule interactive Pass/Fail/Pending (+ Admin-only `WAIVED_BY_ADMIN`) checklist with mandatory evidence notes validation and one-click "Move to Graveyard" modal (`RejectModal.tsx`).
+  - **100-Point Rubric Tab (`RubricTab.tsx`):** Grouped by Categories A–E with exact weights, `1 / 3 / 5` anchor guidance tooltips/cards, `1–5` selector buttons, evidence notes, and instant live recalculated score preview.
+  - **Search Ring Side-by-Side Comparator (`RingComparator.tsx` / `RingComparePage.tsx`):** Compares 2–5 candidates inside the same Search Ring on Total Score, Category A–E breakdown, expandable 14-criterion matrix, and **3-Year Site Cost Delta (KES & USD)** with baseline cost-delta comparison.
+  - **Overview & Economics Tab (`OverviewTab.tsx`):** Editable site rent/CapEx inputs triggering server 3-Year Cost Delta recalculation, auto-enrichment display, PII-masked Landlord profile, and immutable audit log trail.
+- [x] Built **Graveyard Page** (`GraveyardPage.tsx`) with reason-code filters and **Reopen Lot** modal (`ReopenModal.tsx`), and **Investor Summary Page** (`InvestorSummaryPage.tsx`) with KPI cards, embedded Pipeline Coverage Map, tier mix chart, and PII-masked finalists table.
+- [x] Verified clean TypeScript + Vite production build (`npm run build` → 0 errors) and verified live API/CORS/RBAC integration against the running FastAPI + PostGIS backend with Nairobi seed data.

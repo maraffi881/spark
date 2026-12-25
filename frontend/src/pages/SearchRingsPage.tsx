@@ -1,0 +1,291 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  CheckCircle2,
+  CircleDot,
+  GitCompare,
+  MapPin,
+  Plus,
+  RefreshCw,
+  Users,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { api } from "../lib/api";
+import { formatCurrency, formatDistance } from "../lib/domain";
+import type { DemandLeadResponse, SearchRingResponse, SearchRingStatus } from "../types/api";
+import { RingStatusBadge } from "../components/common/Badges";
+import { EmptyState, ErrorBanner, LoadingBlock } from "../components/common/EmptyErrorState";
+
+export function SearchRingsPage() {
+  const { capabilities } = useAuth();
+  const [rings, setRings] = useState<SearchRingResponse[]>([]);
+  const [leads, setLeads] = useState<DemandLeadResponse[]>([]);
+  const [statusFilter, setStatusFilter] = useState<SearchRingStatus | "ALL">("ALL");
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [ringList, leadList] = await Promise.all([
+        api.listSearchRings(),
+        api.listDemandLeads(),
+      ]);
+      setRings(ringList);
+      setLeads(leadList);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load search rings");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleApprove = async (ringId: string) => {
+    setApprovingId(ringId);
+    setError(null);
+    try {
+      const updated = await api.approveSearchRing(ringId);
+      setRings((prev) => prev.map((r) => (r.id === ringId ? updated : r)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to approve search ring");
+    } finally {
+      setApprovingId(null);
+    }
+  };
+
+  const filteredRings =
+    statusFilter === "ALL" ? rings : rings.filter((r) => r.status === statusFilter);
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 lg:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">
+            Stage 1–2 Discovery
+          </p>
+          <h1 className="mt-0.5 text-xl font-bold text-white">Search Rings & Demand Leads</h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Two-level TowerCo acquisition hierarchy: validate demand clusters, approve non-overlapping
+            Search Rings, then compete 3–5 candidate lots per ring.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+          {capabilities.canCreateRing && (
+            <Link
+              to="/?mode=create_ring"
+              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create Ring on Map
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {error && <ErrorBanner message={error} onRetry={() => void loadData()} />}
+
+      {/* Status Filter Bar */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(
+          ["ALL", "PROPOSED", "APPROVED", "SCOUTING", "SITE_LOCKED", "FULFILLED"] as const
+        ).map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStatusFilter(st)}
+            className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+              statusFilter === st
+                ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
+                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+            }`}
+          >
+            {st === "ALL" ? `All Rings (${rings.length})` : st.replace("_", " ")}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <LoadingBlock rows={4} label="Loading search rings" />
+      ) : filteredRings.length === 0 ? (
+        <EmptyState
+          icon={<CircleDot className="h-8 w-8" />}
+          title="No Search Rings match this filter"
+          description="Create a Search Ring on the GIS Map or adjust the status filter."
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {filteredRings.map((ring) => (
+            <article
+              key={ring.id}
+              className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-900/75 p-4"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-emerald-400">
+                        {ring.ring_code}
+                      </span>
+                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                        P{ring.priority_rank}
+                      </span>
+                    </div>
+                    <h2 className="mt-1 text-base font-semibold text-white">{ring.name}</h2>
+                    <p className="text-xs text-slate-400">
+                      {ring.city_county}, {ring.country_code} · GPS {ring.center_lat.toFixed(4)},{" "}
+                      {ring.center_lng.toFixed(4)}
+                    </p>
+                  </div>
+                  <RingStatusBadge status={ring.status} />
+                </div>
+
+                <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
+                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
+                    <dt className="text-[10px] text-slate-400">Radius</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                      {formatDistance(ring.radius_meters)}
+                    </dd>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
+                    <dt className="text-[10px] text-slate-400">Nearest Live</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-emerald-300">
+                      {formatDistance(ring.nearest_live_site_m)}
+                    </dd>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
+                    <dt className="text-[10px] text-slate-400">Rent Cap</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                      {formatCurrency(ring.target_monthly_rent_cap, ring.currency_code, true)}
+                    </dd>
+                  </div>
+                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
+                    <dt className="text-[10px] text-slate-400">Candidates</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                      {ring.candidate_count} lots
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to={`/?lat=${ring.center_lat}&lng=${ring.center_lng}`}
+                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                    Map
+                  </Link>
+                  <Link
+                    to={`/rings/${ring.id}/compare`}
+                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                  >
+                    <GitCompare className="h-3.5 w-3.5 text-sky-400" />
+                    Compare ({ring.candidate_count})
+                  </Link>
+                  <Link
+                    to={`/candidates?ring=${ring.id}`}
+                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white"
+                  >
+                    View Lots →
+                  </Link>
+                </div>
+
+                {capabilities.canApproveRing && ring.status === "PROPOSED" && (
+                  <button
+                    type="button"
+                    disabled={approvingId === ring.id}
+                    onClick={() => void handleApprove(ring.id)}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {approvingId === ring.id ? "Approving..." : "Approve Ring"}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Demand Leads Section */}
+      <section className="space-y-3 pt-2">
+        <div className="flex items-center gap-2">
+          <Users className="h-4 w-4 text-sky-400" />
+          <h2 className="text-sm font-semibold text-white">
+            Geospatial Demand Leads ({leads.length})
+          </h2>
+        </div>
+
+        <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/60">
+          <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-800 bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-400">
+                <th className="px-4 py-2.5">Demand Cluster</th>
+                <th className="px-4 py-2.5">Source</th>
+                <th className="px-4 py-2.5">Timed Bike Counts (08 / 13 / 18)</th>
+                <th className="px-4 py-2.5">Est. Daily Riders</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5 text-right">Map</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80">
+              {leads.map((lead) => (
+                <tr key={lead.id} className="hover:bg-slate-900/90">
+                  <td className="px-4 py-3">
+                    <div className="font-medium text-white">{lead.title}</div>
+                    {lead.interview_notes && (
+                      <div className="mt-0.5 max-w-md truncate text-[11px] text-slate-400">
+                        {lead.interview_notes}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-sky-300">
+                    {lead.source_type}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-slate-200 tabular-nums">
+                    {lead.bike_count_0800 ?? "—"} / {lead.bike_count_1300 ?? "—"} /{" "}
+                    {lead.bike_count_1800 ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 font-mono font-semibold text-emerald-300 tabular-nums">
+                    {lead.estimated_daily_riders ?? "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                      {lead.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {lead.lat !== null && lead.lng !== null && (
+                      <Link
+                        to={`/?lat=${lead.lat}&lng=${lead.lng}`}
+                        className="text-emerald-400 hover:underline"
+                      >
+                        Locate →
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

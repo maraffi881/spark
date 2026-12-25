@@ -1,0 +1,299 @@
+import type {
+  AuditLogOut,
+  CandidateKnockoutsResponse,
+  CandidateScoresResponse,
+  CandidateStage,
+  CandidateTransitionResponse,
+  CannibalizationCheckOut,
+  CostDeltaBreakdownOut,
+  DecisionTier,
+  DemandLeadResponse,
+  HealthResponse,
+  KnockoutCheckResult,
+  KnockoutRuleCode,
+  KnockoutStatus,
+  MapGeoJsonResponse,
+  MapLayerName,
+  OrganizationResponse,
+  RubricVersionOut,
+  SearchRingCreate,
+  SearchRingResponse,
+  SearchRingStatus,
+  SiteCandidateCreate,
+  SiteCandidateResponse,
+  SiteCandidateUpdate,
+  TokenResponse,
+  UserResponse,
+} from "../types/api";
+
+export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const TOKEN_STORAGE_KEY = "spark_site_planner_token";
+
+export class ApiError extends Error {
+  status: number;
+  gateFailures?: string[];
+  rawDetail?: unknown;
+
+  constructor(message: string, status: number, rawDetail?: unknown, gateFailures?: string[]) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.rawDetail = rawDetail;
+    this.gateFailures = gateFailures;
+  }
+}
+
+export function getStoredToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token: string | null): void {
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { skipAuth?: boolean } = {}
+): Promise<T> {
+  const { skipAuth, headers, ...rest } = options;
+  const reqHeaders = new Headers(headers);
+  if (!reqHeaders.has("Content-Type") && rest.body && !(rest.body instanceof FormData)) {
+    reqHeaders.set("Content-Type", "application/json");
+  }
+  if (!skipAuth) {
+    const token = getStoredToken();
+    if (token) {
+      reqHeaders.set("Authorization", `Bearer ${token}`);
+    }
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...rest,
+    headers: reqHeaders,
+  });
+
+  const text = await res.text();
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    let gateFailures: string[] | undefined;
+    if (data && typeof data === "object" && "detail" in data) {
+      const detail = (data as { detail: unknown }).detail;
+      if (typeof detail === "string") {
+        message = detail;
+      } else if (Array.isArray(detail)) {
+        message = detail
+          .map((d) =>
+            typeof d === "object" && d && "msg" in d ? String((d as { msg: unknown }).msg) : String(d)
+          )
+          .join("; ");
+      } else if (detail && typeof detail === "object") {
+        const obj = detail as { message?: string; gate_failures?: string[]; status?: string };
+        message = obj.message ?? obj.status ?? message;
+        if (Array.isArray(obj.gate_failures)) {
+          gateFailures = obj.gate_failures;
+        }
+      }
+    }
+    throw new ApiError(message, res.status, data, gateFailures);
+  }
+
+  return data as T;
+}
+
+function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      sp.set(key, String(value));
+    }
+  }
+  const qs = sp.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export const api = {
+  health: () => request<HealthResponse>("/api/health", { skipAuth: true }),
+
+  // Auth
+  login: (email: string, password: string) =>
+    request<TokenResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+      skipAuth: true,
+    }),
+  me: () => request<UserResponse>("/api/auth/me"),
+  devUsers: () => request<UserResponse[]>("/api/auth/dev-users", { skipAuth: true }),
+
+  // Map
+  getMapGeoJson: (params?: {
+    layers?: MapLayerName[];
+    city_county?: string;
+    search_ring_id?: string;
+    decision_tier?: DecisionTier;
+    stage?: CandidateStage;
+    ring_status?: SearchRingStatus;
+  }) => {
+    const qs = buildQuery({
+      layers: params?.layers?.length ? params.layers.join(",") : undefined,
+      city_county: params?.city_county,
+      search_ring_id: params?.search_ring_id,
+      decision_tier: params?.decision_tier,
+      stage: params?.stage,
+      ring_status: params?.ring_status,
+    });
+    return request<MapGeoJsonResponse>(`/api/v1/map/geojson${qs}`);
+  },
+
+  // Organizations
+  listOrganizations: (params?: { org_type?: string; q?: string }) =>
+    request<OrganizationResponse[]>(`/api/v1/organizations${buildQuery(params ?? {})}`),
+
+  // Demand Leads
+  listDemandLeads: (params?: { search_ring_id?: string; status?: string }) =>
+    request<DemandLeadResponse[]>(`/api/v1/demand-leads${buildQuery(params ?? {})}`),
+
+  // Search Rings
+  listSearchRings: (params?: { status?: SearchRingStatus; city_county?: string }) =>
+    request<SearchRingResponse[]>(`/api/v1/search-rings${buildQuery(params ?? {})}`),
+  getSearchRing: (ringId: string) => request<SearchRingResponse>(`/api/v1/search-rings/${ringId}`),
+  createSearchRing: (payload: SearchRingCreate) =>
+    request<SearchRingResponse>("/api/v1/search-rings", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  approveSearchRing: (ringId: string) =>
+    request<SearchRingResponse>(`/api/v1/search-rings/${ringId}/approve`, {
+      method: "POST",
+    }),
+  checkRingCannibalization: (ringId: string, bufferMeters?: number) =>
+    request<CannibalizationCheckOut>(
+      `/api/v1/search-rings/${ringId}/cannibalization-check${buildQuery({
+        buffer_meters: bufferMeters,
+      })}`
+    ),
+
+  // Rubric
+  getActiveRubric: () => request<RubricVersionOut>("/api/v1/rubrics/active"),
+
+  // Candidates
+  listCandidates: (params?: {
+    search_ring_id?: string;
+    stage?: CandidateStage;
+    decision_tier?: DecisionTier;
+    knockout_status?: KnockoutStatus;
+    include_graveyard?: boolean;
+  }) => request<SiteCandidateResponse[]>(`/api/v1/candidates${buildQuery(params ?? {})}`),
+
+  getCandidate: (candidateId: string) =>
+    request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}`),
+
+  createCandidate: (payload: SiteCandidateCreate) =>
+    request<SiteCandidateResponse>("/api/v1/candidates", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateCandidate: (candidateId: string, payload: SiteCandidateUpdate) =>
+    request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  // Knockouts
+  getKnockouts: (candidateId: string) =>
+    request<CandidateKnockoutsResponse>(`/api/v1/candidates/${candidateId}/knockouts`),
+
+  upsertKnockouts: (
+    candidateId: string,
+    checks: { rule_code: KnockoutRuleCode; result: KnockoutCheckResult; evidence_note?: string | null }[]
+  ) =>
+    request<CandidateKnockoutsResponse>(`/api/v1/candidates/${candidateId}/knockouts`, {
+      method: "PUT",
+      body: JSON.stringify({ checks }),
+    }),
+
+  // Reject & Reopen
+  rejectCandidate: (
+    candidateId: string,
+    payload: { graveyard_reason_codes: string[]; graveyard_notes: string }
+  ) =>
+    request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}/reject`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  reopenCandidate: (
+    candidateId: string,
+    payload: {
+      reopen_notes: string;
+      target_search_ring_id?: string | null;
+      target_stage?: "DRAFT_INTAKE" | "KNOCKOUT_REVIEW";
+    }
+  ) =>
+    request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}/reopen`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Scores
+  getCandidateScores: (candidateId: string) =>
+    request<CandidateScoresResponse>(`/api/v1/candidates/${candidateId}/scores`),
+
+  upsertCandidateScores: (
+    candidateId: string,
+    scores: {
+      criterion_id?: string;
+      criterion_code?: string;
+      score_1_to_5: number;
+      rationale?: string | null;
+    }[]
+  ) =>
+    request<CandidateScoresResponse>(`/api/v1/candidates/${candidateId}/scores`, {
+      method: "PUT",
+      body: JSON.stringify({ scores }),
+    }),
+
+  // Cost Delta
+  getCostDelta: (candidateId: string) =>
+    request<CostDeltaBreakdownOut>(`/api/v1/candidates/${candidateId}/cost-delta`),
+
+  recalculateCostDelta: (candidateId: string) =>
+    request<CostDeltaBreakdownOut>(`/api/v1/candidates/${candidateId}/cost-delta/recalculate`, {
+      method: "POST",
+    }),
+
+  // Stage-gate transition
+  transitionCandidate: (
+    candidateId: string,
+    payload: { target_stage: CandidateStage; notes?: string; inventory_site_id?: string }
+  ) =>
+    request<CandidateTransitionResponse>(`/api/v1/candidates/${candidateId}/transition`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Audit logs
+  listAuditLogs: (params?: { entity_type?: string; entity_id?: string; limit?: number }) =>
+    request<AuditLogOut[]>(`/api/v1/audit-logs${buildQuery(params ?? {})}`),
+};
