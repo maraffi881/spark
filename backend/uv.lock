@@ -1088,57 +1088,6 @@ wheels = [
 ]
 
 [[package]]
-name = "spark-site-planner-backend"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "asyncpg" },
-    { name = "bcrypt" },
-    { name = "boto3" },
-    { name = "email-validator" },
-    { name = "fastapi" },
-    { name = "geoalchemy2" },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "pyjwt" },
-    { name = "python-multipart" },
-    { name = "shapely" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "httpx" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.14.0" },
-    { name = "asyncpg", specifier = ">=0.30.0" },
-    { name = "bcrypt", specifier = ">=4.2.0" },
-    { name = "boto3", specifier = ">=1.35.0" },
-    { name = "email-validator", specifier = ">=2.2.0" },
-    { name = "fastapi", specifier = ">=0.115.0" },
-    { name = "geoalchemy2", specifier = ">=0.15.2" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27.0" },
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "pydantic-settings", specifier = ">=2.6.0" },
-    { name = "pyjwt", specifier = ">=2.9.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3.0" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24.0" },
-    { name = "python-multipart", specifier = ">=0.0.17" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7.0" },
-    { name = "shapely", specifier = ">=2.0.6" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32.0" },
-]
-
-[[package]]
 name = "sqlalchemy"
 version = "2.1.10"
 source = { registry = "https://pypi.org/simple" }
@@ -1332,6 +1281,57 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/56/9a/84042ba1da4cf9eb43c02e905eb814be9c6cbb35bf1f581b1cad363c52ee/uvloop-0.24.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:021c94e41ec70a78f3d4f473e537291d01e2908fe1f73bd2c242d7bc0c469bf2", size = 4673979 },
     { url = "https://files.pythonhosted.org/packages/f4/93/a0a3bb796c8252814e3f88d035b7ffead38c42cd05b7d9a1f4105f2d0b38/uvloop-0.24.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:4008b001772102029cba6279f94318c4bd749ec45c231addff3d9ae081aa8384", size = 4430330 },
     { url = "https://files.pythonhosted.org/packages/dc/8f/07da1a09ffd2c329ea79a1e97200b332fc35383d93f82dd9d115085751e0/uvloop-0.24.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:08253e5d14f28c275a5ab8c20a7ff4e2f523714dc67cda8dba8152fcb5260a73", size = 4475348 },
+]
+
+[[package]]
+name = "voltbay-site-planner-backend"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "asyncpg" },
+    { name = "bcrypt" },
+    { name = "boto3" },
+    { name = "email-validator" },
+    { name = "fastapi" },
+    { name = "geoalchemy2" },
+    { name = "httpx" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pyjwt" },
+    { name = "python-multipart" },
+    { name = "shapely" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.14.0" },
+    { name = "asyncpg", specifier = ">=0.30.0" },
+    { name = "bcrypt", specifier = ">=4.2.0" },
+    { name = "boto3", specifier = ">=1.35.0" },
+    { name = "email-validator", specifier = ">=2.2.0" },
+    { name = "fastapi", specifier = ">=0.115.0" },
+    { name = "geoalchemy2", specifier = ">=0.15.2" },
+    { name = "httpx", specifier = ">=0.27.0" },
+    { name = "pydantic", specifier = ">=2.9.0" },
+    { name = "pydantic-settings", specifier = ">=2.6.0" },
+    { name = "pyjwt", specifier = ">=2.9.0" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3.0" },
+    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.24.0" },
+    { name = "python-multipart", specifier = ">=0.0.17" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.7.0" },
+    { name = "shapely", specifier = ">=2.0.6" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.36" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.32.0" },
 ]
 
 [[package]]
