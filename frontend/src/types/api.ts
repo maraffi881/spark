@@ -719,3 +719,108 @@ export interface GraduateNtpResponse {
   siblings_moved_to_reserve: string[];
   snapshot: InventoryHandoffSnapshotResponse;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 5: Mobile Scout PWA Intake, Voice AI Extraction & GIS Auto-Enrichment
+// ---------------------------------------------------------------------------
+
+export type SubmissionChannel = "MOBILE_PWA" | "WEB_MANUAL";
+export type SubmissionReviewStatus = "RAW" | "NEEDS_FOLLOWUP" | "VERIFIED" | "DISCARDED";
+
+export interface ScoutPhotoMetadataIn {
+  media_tag: MediaTag;
+  captured_at?: string | null;
+  exif_lat?: number | null;
+  exif_lng?: number | null;
+}
+
+export interface ScoutSubmissionCreatePayload {
+  client_local_id: string;
+  search_ring_id?: string | null;
+  candidate_id?: string | null;
+  name?: string | null;
+  address_description?: string | null;
+  lat: number;
+  lng: number;
+  gps_accuracy_m?: number | null;
+  captured_offline_at?: string | null;
+  channel?: SubmissionChannel;
+  landlord_name?: string | null;
+  landlord_phone?: string | null;
+  asking_rent_kes?: number | null;
+  estimated_sqm?: number | null;
+  quick_notes?: string | null;
+  knockout_flags?: Record<string, boolean>;
+  transcript_hint?: string | null;
+  photo_metadata?: ScoutPhotoMetadataIn[];
+}
+
+export interface AiExtractedPayload {
+  landlord_name?: string | null;
+  landlord_phone?: string | null;
+  asking_rent_kes?: number | null;
+  estimated_sqm?: number | null;
+  observations?: string | null;
+  risk_flags?: string[];
+  language_detected?: string;
+  confidence?: number;
+  provider?: string;
+  missing_or_low_confidence?: string[];
+  error_note?: string | null;
+  applied_by?: string | null;
+  applied_at?: string | null;
+  scout_quick_fields?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface ScoutSubmissionResponse {
+  id: string;
+  client_local_id: string;
+  candidate_id: string | null;
+  candidate_code: string | null;
+  candidate_name: string | null;
+  channel: SubmissionChannel;
+  submitted_by: string;
+  submitted_by_name: string | null;
+  lat: number | null;
+  lng: number | null;
+  gps_accuracy_m: string | number | null;
+  captured_offline_at: string | null;
+  voice_note_url: string | null;
+  voice_media_id: string | null;
+  voice_transcript: string | null;
+  ai_extracted_payload: AiExtractedPayload | null;
+  missing_items: string[];
+  review_status: SubmissionReviewStatus;
+  synced_at: string;
+  created_at: string;
+  media: SiteMediaResponse[];
+}
+
+export interface ScoutSubmissionIngestResponse {
+  idempotent_replay: boolean;
+  submission: ScoutSubmissionResponse;
+  candidate: SiteCandidateResponse;
+  graveyard_warnings: GraveyardProximityHitOut[];
+}
+
+export interface ApplyAiDraftRequest {
+  name?: string | null;
+  address_description?: string | null;
+  landlord_name?: string | null;
+  landlord_phone?: string | null;
+  asking_rent_kes?: number | null;
+  estimated_sqm?: number | null;
+  observations?: string | null;
+  risk_flags?: string[];
+  apply_risk_flags_to_knockouts?: boolean;
+  advance_to_knockout_review?: boolean;
+}
+
+export interface ApplyAiDraftResponse {
+  submission: ScoutSubmissionResponse;
+  candidate: SiteCandidateResponse;
+  landlord_org_id: string | null;
+  landlord_org_created: boolean;
+  knockouts_flagged: string[];
+}

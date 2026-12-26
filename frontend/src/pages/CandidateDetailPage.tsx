@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -11,7 +11,9 @@ import {
   GitCompare,
   LayoutDashboard,
   MapPin,
+  Mic,
   Rocket,
+  Sparkles,
   Wrench,
 } from "lucide-react";
 import { api } from "../lib/api";
@@ -26,6 +28,7 @@ import type {
   OrganizationResponse,
   PermitUtilityTaskResponse,
   RubricVersionOut,
+  ScoutSubmissionResponse,
   SearchRingResponse,
   SiteCandidateResponse,
   SiteMediaResponse,
@@ -48,10 +51,12 @@ import { OverviewTab } from "../components/workspace/OverviewTab";
 import { PermitsTab } from "../components/workspace/PermitsTab";
 import { RingComparator } from "../components/workspace/RingComparator";
 import { RubricTab } from "../components/workspace/RubricTab";
+import { ScoutAiDraftPanel } from "../components/workspace/ScoutAiDraftPanel";
 import { StageStepper } from "../components/workspace/StageStepper";
 import { TssTab } from "../components/workspace/TssTab";
 
 type WorkspaceTab =
+  | "scout_ai"
   | "knockouts"
   | "rubric"
   | "compare"
@@ -78,12 +83,14 @@ export function CandidateDetailPage() {
   const [contracts, setContracts] = useState<ContractLeaseResponse[]>([]);
   const [permits, setPermits] = useState<PermitUtilityTaskResponse[]>([]);
   const [media, setMedia] = useState<SiteMediaResponse[]>([]);
+  const [submissions, setSubmissions] = useState<ScoutSubmissionResponse[]>([]);
   const [readiness, setReadiness] = useState<HandoffReadinessResponse | null>(null);
   const [snapshot, setSnapshot] = useState<InventoryHandoffSnapshotResponse | null>(null);
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("rubric");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const loadedCandidateIdRef = useRef<string | null>(null);
 
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectDefaultCodes, setRejectDefaultCodes] = useState<string[]>([]);
@@ -91,7 +98,10 @@ export function CandidateDetailPage() {
 
   const loadWorkspace = useCallback(async () => {
     if (!candidateId) return;
-    setLoading(true);
+    const isInitialLoad = loadedCandidateIdRef.current !== candidateId;
+    if (isInitialLoad) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const [
@@ -106,6 +116,7 @@ export function CandidateDetailPage() {
         contractsList,
         permitsList,
         mediaList,
+        submissionsList,
         readinessData,
         snapshotData,
       ] = await Promise.all([
@@ -120,6 +131,7 @@ export function CandidateDetailPage() {
         api.listContracts(candidateId),
         api.listPermits(candidateId),
         api.listCandidateMedia(candidateId),
+        api.listCandidateSubmissions(candidateId),
         api.getHandoffReadiness(candidateId),
         api.getHandoffSnapshot(candidateId),
       ]);
@@ -134,6 +146,7 @@ export function CandidateDetailPage() {
       setContracts(contractsList);
       setPermits(permitsList);
       setMedia(mediaList);
+      setSubmissions(submissionsList);
       setReadiness(readinessData);
       setSnapshot(snapshotData);
       setRing(ringsList.find((r) => r.id === cand.search_ring_id) ?? null);
@@ -143,10 +156,11 @@ export function CandidateDetailPage() {
           : null
       );
 
-      // Default to Knockouts tab if knockouts are still pending or failed
-      if (ko.knockout_status !== "PASSED") {
+      // Default to Knockouts tab on initial load if knockouts are still pending or failed
+      if (isInitialLoad && ko.knockout_status !== "PASSED") {
         setActiveTab((prev) => (prev === "rubric" ? "knockouts" : prev));
       }
+      loadedCandidateIdRef.current = candidateId;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load candidate workspace");
     } finally {
@@ -302,6 +316,28 @@ export function CandidateDetailPage() {
           </div>
         )}
 
+        {/* Pending Scout Voice AI Draft Banner */}
+        {submissions.some(
+          (s) => s.review_status === "RAW" || s.review_status === "NEEDS_FOLLOWUP"
+        ) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-500/45 bg-emerald-950/35 px-3.5 py-2.5 text-xs text-emerald-100">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                <strong>Mobile Scout AI Draft ready for review</strong> — transcript and extracted
+                landlord/rent/area fields awaiting Acquisition Manager verification.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("scout_ai")}
+              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+            >
+              Review &amp; Apply AI Draft
+            </button>
+          </div>
+        )}
+
         {/* Stage Stepper & Gate Advance Controls */}
         <StageStepper
           candidate={candidate}
@@ -325,6 +361,17 @@ export function CandidateDetailPage() {
       >
         {(
           [
+            {
+              id: "scout_ai" as WorkspaceTab,
+              label: "Scout AI Draft",
+              icon: Mic,
+              badge:
+                submissions.length > 0
+                  ? submissions.some((s) => s.review_status === "RAW")
+                    ? "DRAFT"
+                    : String(submissions.length)
+                  : undefined,
+            },
             {
               id: "knockouts" as WorkspaceTab,
               label: "Knockouts (7 Rules)",
@@ -416,6 +463,14 @@ export function CandidateDetailPage() {
 
       {/* Tab Content */}
       <div role="tabpanel">
+        {activeTab === "scout_ai" && (
+          <ScoutAiDraftPanel
+            candidate={candidate}
+            submissions={submissions}
+            onApplied={loadWorkspace}
+          />
+        )}
+
         {activeTab === "knockouts" && (
           <KnockoutsTab
             candidateId={candidate.id}

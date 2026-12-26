@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -56,6 +56,7 @@ from app.schemas.domain import (
     SiteCandidateUpdate,
 )
 from app.services.audit import record_audit_log
+from app.services.enrichment import enrich_candidate, run_background_enrichment
 from app.services.scoring import (
     CostDeltaBreakdown,
     compute_weighted_points,
@@ -332,6 +333,7 @@ async def get_candidate(
 @router.post("", response_model=SiteCandidateResponse, status_code=status.HTTP_201_CREATED)
 async def create_candidate(
     body: SiteCandidateCreate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_roles(*SCOUT_SUBMITTERS)),
     db: AsyncSession = Depends(get_db),
 ) -> SiteCandidateResponse:
@@ -419,6 +421,8 @@ async def create_candidate(
     await db.commit()
     await db.refresh(candidate)
 
+    background_tasks.add_task(run_background_enrichment, candidate.id)
+
     return _serialize_candidate(
         candidate, graveyard_warnings=graveyard_hits, cost_delta=breakdown
     )
@@ -428,6 +432,7 @@ async def create_candidate(
 async def update_candidate(
     candidate_id: uuid.UUID,
     body: SiteCandidateUpdate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(require_roles(*PIPELINE_WRITERS)),
     db: AsyncSession = Depends(get_db),
 ) -> SiteCandidateResponse:
@@ -504,8 +509,44 @@ async def update_candidate(
     await db.commit()
     await db.refresh(candidate)
 
+    if pin_moved:
+        background_tasks.add_task(run_background_enrichment, candidate.id)
+
     return _serialize_candidate(
         candidate, graveyard_warnings=graveyard_hits, cost_delta=breakdown
+    )
+
+
+@router.post("/{candidate_id}/enrich", response_model=SiteCandidateResponse)
+async def trigger_candidate_enrichment(
+    candidate_id: uuid.UUID,
+    current_user: User = Depends(
+        require_roles(
+            UserRole.ADMIN,
+            UserRole.ACQUISITION_MGR,
+            UserRole.ENGINEER,
+            UserRole.FIELD_SCOUT,
+        )
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> SiteCandidateResponse:
+    """Re-run PVGIS solar irradiance, OSM Overpass 500 m POIs, and PostGIS spatial enrichment."""
+    candidate = await _get_candidate_or_404(db, candidate_id)
+    await enrich_candidate(db, candidate, actor_user_id=current_user.id, commit=True)
+
+    lng, lat = extract_lng_lat(candidate.location_point)
+    assert lng is not None and lat is not None
+    settings = get_settings()
+    hits = await check_graveyard_proximity(
+        db,
+        lng=lng,
+        lat=lat,
+        radius_meters=settings.graveyard_proximity_meters,
+        exclude_candidate_id=candidate.id,
+    )
+    breakdown = await recalculate_candidate_cost_delta(db, candidate, persist=False)
+    return _serialize_candidate(
+        candidate, graveyard_warnings=hits, cost_delta=breakdown
     )
 
 

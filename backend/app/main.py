@@ -21,6 +21,7 @@ from app.routers import (
     organizations,
     permits,
     rubrics,
+    scout,
     search_rings,
     tss,
 )
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(contracts.router)
     app.include_router(permits.router)
     app.include_router(media.router)
+    app.include_router(scout.router)
     app.include_router(handoff.router)
     app.include_router(rubrics.router)
     app.include_router(map_geojson.router)

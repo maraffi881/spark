@@ -9,7 +9,7 @@ import { HandoffPrintPage } from "./pages/HandoffPrintPage";
 import { InvestorSummaryPage } from "./pages/InvestorSummaryPage";
 import { MapViewPage } from "./pages/MapViewPage";
 import { RingComparePage } from "./pages/RingComparePage";
-import { ScoutPlaceholderPage } from "./pages/ScoutPlaceholderPage";
+import { ScoutPwaPage } from "./pages/scout/ScoutPwaPage";
 import { SearchRingsPage } from "./pages/SearchRingsPage";
 
 function AuthenticatedRouter() {
@@ -58,7 +58,7 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/scout" element={<ScoutPlaceholderPage />} />
+        <Route path="/scout/*" element={<ScoutPwaPage />} />
         <Route path="/*" element={<AuthenticatedRouter />} />
       </Routes>
     </AuthProvider>

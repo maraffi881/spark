@@ -182,7 +182,7 @@ export function DocumentVaultTab({
     setNotice(null);
     try {
       await api.deleteMedia(item.id);
-      setNotice(`Deleted "${item.filename}".`);
+      setNotice("Document removed from vault.");
       await onChanged();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete document");

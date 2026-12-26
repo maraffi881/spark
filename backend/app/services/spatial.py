@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from geoalchemy2.shape import to_shape
+from shapely import wkt as shapely_wkt
 from shapely.geometry import mapping, shape
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +28,11 @@ def wkt_polygon_from_geojson(geojson_geom: dict[str, Any]) -> str:
 def extract_lng_lat(wkb_element: Any | None) -> tuple[float | None, float | None]:
     if wkb_element is None:
         return None, None
-    geom = to_shape(wkb_element)
+    if isinstance(wkb_element, str):
+        wkt_str = wkb_element.split(";", 1)[1] if ";" in wkb_element else wkb_element
+        geom = shapely_wkt.loads(wkt_str)
+    else:
+        geom = to_shape(wkb_element)
     return float(geom.x), float(geom.y)
 
 

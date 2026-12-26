@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Building2, Calculator, History, Save, Sparkles } from "lucide-react";
+import { Building2, Calculator, History, RefreshCw, Save, Sparkles } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
 import {
@@ -47,8 +47,23 @@ export function OverviewTab({
   );
   const [fxRate, setFxRate] = useState(toNum(candidate.fx_rate_to_usd)?.toString() ?? "129");
   const [saving, setSaving] = useState(false);
+  const [enriching, setEnriching] = useState(false);
+  const [enrichError, setEnrichError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const handleRunEnrichment = async () => {
+    setEnriching(true);
+    setEnrichError(null);
+    try {
+      const updated = await api.enrichCandidate(candidate.id);
+      onUpdated(updated);
+    } catch (err) {
+      setEnrichError(err instanceof Error ? err.message : "Failed to run GIS enrichment");
+    } finally {
+      setEnriching(false);
+    }
+  };
 
   const handleSaveEconomics = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,11 +91,27 @@ export function OverviewTab({
   const breakdown = candidate.cost_delta_breakdown;
   const enrichment = candidate.auto_enrichment_json ?? {};
   const pvgis = enrichment.pvgis_kwh_m2_yr;
+  const pvgisTilt = enrichment.pvgis_optimal_tilt_deg;
+  const pvgisYield = enrichment.pvgis_pv_yield_kwh_kwp_yr;
   const nearbyPois = Array.isArray(enrichment.nearby_osm_pois)
     ? (enrichment.nearby_osm_pois as string[])
     : [];
+  const poiCounts =
+    enrichment.poi_counts_500m && typeof enrichment.poi_counts_500m === "object"
+      ? (enrichment.poi_counts_500m as Record<string, number>)
+      : null;
   const nearestLiveM =
     typeof enrichment.nearest_live_site_m === "number" ? enrichment.nearest_live_site_m : null;
+  const nearestLiveSite =
+    enrichment.nearest_live_site && typeof enrichment.nearest_live_site === "object"
+      ? (enrichment.nearest_live_site as { name?: string; inventory_site_id?: string })
+      : null;
+  const enrichedAt =
+    typeof enrichment.enriched_at === "string" ? enrichment.enriched_at : null;
+  const sources =
+    enrichment.sources && typeof enrichment.sources === "object"
+      ? (enrichment.sources as Record<string, { status?: string; error?: string }>)
+      : null;
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -251,33 +282,89 @@ export function OverviewTab({
 
         {/* Auto-Enrichment Panel */}
         <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-sky-400" />
-            <h2 className="text-sm font-semibold text-white">Spatial & Solar Auto-Enrichment</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-sky-400" />
+              <h2 className="text-sm font-semibold text-white">Spatial & Solar Auto-Enrichment</h2>
+            </div>
+            {!capabilities.isViewer && (
+              <button
+                type="button"
+                disabled={enriching}
+                onClick={() => void handleRunEnrichment()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${enriching ? "animate-spin" : ""}`} />
+                {enriching ? "Enriching GIS..." : "Re-run GIS Enrichment"}
+              </button>
+            )}
           </div>
+
+          {enrichError && (
+            <div className="mt-3">
+              <ErrorBanner message={enrichError} />
+            </div>
+          )}
+
           <dl className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
             <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
               <dt className="text-[10px] uppercase text-slate-400">PVGIS Irradiance</dt>
               <dd className="mt-1 font-mono text-sm font-bold text-amber-300">
-                {typeof pvgis === "number" ? `${pvgis} kWh/m²/yr` : "Pending Phase 5"}
+                {typeof pvgis === "number" ? `${pvgis} kWh/m²/yr` : "Not enriched yet"}
               </dd>
+              {(typeof pvgisTilt === "number" || typeof pvgisYield === "number") && (
+                <p className="mt-0.5 font-mono text-[10px] text-slate-400">
+                  {typeof pvgisTilt === "number" ? `Tilt ${pvgisTilt}°` : ""}
+                  {typeof pvgisTilt === "number" && typeof pvgisYield === "number" ? " · " : ""}
+                  {typeof pvgisYield === "number" ? `${pvgisYield} kWh/kWp` : ""}
+                </p>
+              )}
             </div>
             <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
               <dt className="text-[10px] uppercase text-slate-400">Nearest Live Station</dt>
               <dd className="mt-1 font-mono text-sm font-bold text-white">
                 {formatDistance(nearestLiveM)}
               </dd>
+              {nearestLiveSite?.inventory_site_id && (
+                <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                  {nearestLiveSite.inventory_site_id}
+                </p>
+              )}
             </div>
             <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
               <dt className="text-[10px] uppercase text-slate-400">Coordinates (WGS84)</dt>
               <dd className="mt-1 font-mono text-xs text-slate-200">
                 {candidate.lat.toFixed(5)}, {candidate.lng.toFixed(5)}
               </dd>
+              {enrichedAt && (
+                <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                  Enriched {formatDateTime(enrichedAt)}
+                </p>
+              )}
             </div>
           </dl>
+
+          {poiCounts && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="text-slate-400">OSM POIs (500 m):</span>
+              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+                Markets: {poiCounts.market ?? 0}
+              </span>
+              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+                Fuel: {poiCounts.fuel_station ?? 0}
+              </span>
+              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+                Transit: {poiCounts.transit_stop ?? 0}
+              </span>
+              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+                Hospitals: {poiCounts.hospital ?? 0}
+              </span>
+            </div>
+          )}
+
           {nearbyPois.length > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">Nearby OSM POIs:</span>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-slate-400">Nearby POIs:</span>
               {nearbyPois.map((poi) => (
                 <span
                   key={poi}
@@ -286,6 +373,29 @@ export function OverviewTab({
                   {poi}
                 </span>
               ))}
+            </div>
+          )}
+
+          {sources && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-2.5 text-[10px]">
+              <span className="uppercase tracking-wider text-slate-500">Sources:</span>
+              {(["pvgis", "osm_overpass", "postgis"] as const).map((key) => {
+                const st = sources[key]?.status ?? "unknown";
+                const ok = st === "ok";
+                return (
+                  <span
+                    key={key}
+                    title={sources[key]?.error}
+                    className={`rounded px-1.5 py-0.5 font-mono uppercase ${
+                      ok
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : "bg-amber-500/15 text-amber-300"
+                    }`}
+                  >
+                    {key}: {st}
+                  </span>
+                );
+              })}
             </div>
           )}
         </section>

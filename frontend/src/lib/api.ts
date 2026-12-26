@@ -1,4 +1,6 @@
 import type {
+  ApplyAiDraftRequest,
+  ApplyAiDraftResponse,
   AuditLogOut,
   CandidateKnockoutsResponse,
   CandidateScoresResponse,
@@ -28,6 +30,9 @@ import type {
   PermitUtilityTaskResponse,
   ProvisionChecklistResponse,
   RubricVersionOut,
+  ScoutSubmissionCreatePayload,
+  ScoutSubmissionIngestResponse,
+  ScoutSubmissionResponse,
   SearchRingCreate,
   SearchRingResponse,
   SearchRingStatus,
@@ -35,6 +40,7 @@ import type {
   SiteCandidateResponse,
   SiteCandidateUpdate,
   SiteMediaResponse,
+  SubmissionReviewStatus,
   TechnicalSiteSurveyPayload,
   TechnicalSiteSurveyResponse,
   TokenResponse,
@@ -502,4 +508,58 @@ export const api = {
     }
     return res.blob();
   },
+
+  // Phase 5: Mobile Scout PWA Intake, Voice AI & GIS Auto-Enrichment
+  submitScoutSubmission: (args: {
+    payload: ScoutSubmissionCreatePayload;
+    photos?: File[];
+    voiceNote?: File | null;
+  }) => {
+    const form = new FormData();
+    form.append("payload", JSON.stringify(args.payload));
+    if (args.photos) {
+      for (const photo of args.photos) {
+        form.append("photos", photo);
+      }
+    }
+    if (args.voiceNote) {
+      form.append("voice_note", args.voiceNote);
+    }
+    return request<ScoutSubmissionIngestResponse>("/api/v1/scout/submissions", {
+      method: "POST",
+      body: form,
+    });
+  },
+
+  listScoutSubmissions: (params?: {
+    candidate_id?: string;
+    review_status?: SubmissionReviewStatus;
+    limit?: number;
+  }) =>
+    request<ScoutSubmissionResponse[]>(`/api/v1/scout/submissions${buildQuery(params ?? {})}`),
+
+  listCandidateSubmissions: (candidateId: string) =>
+    request<ScoutSubmissionResponse[]>(`/api/v1/candidates/${candidateId}/submissions`),
+
+  reprocessSubmissionAi: (submissionId: string) =>
+    request<ScoutSubmissionResponse>(`/api/v1/scout/submissions/${submissionId}/reprocess-ai`, {
+      method: "POST",
+    }),
+
+  applyAiDraft: (submissionId: string, payload: ApplyAiDraftRequest) =>
+    request<ApplyAiDraftResponse>(`/api/v1/scout/submissions/${submissionId}/apply-ai-draft`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateSubmissionStatus: (submissionId: string, reviewStatus: SubmissionReviewStatus) =>
+    request<ScoutSubmissionResponse>(`/api/v1/scout/submissions/${submissionId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ review_status: reviewStatus }),
+    }),
+
+  enrichCandidate: (candidateId: string) =>
+    request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}/enrich`, {
+      method: "POST",
+    }),
 };

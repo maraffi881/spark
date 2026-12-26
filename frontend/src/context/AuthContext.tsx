@@ -1,11 +1,33 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { api, getStoredToken, setStoredToken } from "../lib/api";
+import { api, ApiError, getStoredToken, setStoredToken } from "../lib/api";
 import { getCapabilities } from "../lib/permissions";
 import type { RoleCapabilities } from "../lib/permissions";
 import type { HealthResponse, UserResponse } from "../types/api";
 
 const DEV_DEFAULT_PASSWORD = "spark-dev-pass";
+const CACHED_USER_KEY = "spark_site_planner_cached_user";
+
+function getCachedUser(): UserResponse | null {
+  try {
+    const raw = localStorage.getItem(CACHED_USER_KEY);
+    return raw ? (JSON.parse(raw) as UserResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
+function setCachedUser(user: UserResponse | null): void {
+  try {
+    if (user) {
+      localStorage.setItem(CACHED_USER_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(CACHED_USER_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AuthContextValue {
   user: UserResponse | null;
@@ -53,19 +75,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const me = await api.me();
           setUser(me);
-        } catch {
-          setStoredToken(null);
-          setUser(null);
+          setCachedUser(me);
+        } catch (err) {
+          if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+            setStoredToken(null);
+            setCachedUser(null);
+            setUser(null);
+          } else {
+            // Network glitch while holding a valid token — fall back to cached user
+            setUser(getCachedUser());
+          }
         }
       } else {
         setUser(null);
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to connect to SPARK Site Planner API"
-      );
+      const cached = getStoredToken() ? getCachedUser() : null;
+      if (cached) {
+        // Offline-first PWA: preserve signed-in scout session when API is unreachable
+        setUser(cached);
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to connect to SPARK Site Planner API"
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -78,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithCredentials = useCallback(async (email: string, password: string) => {
     const res = await api.login(email, password);
     setStoredToken(res.access_token);
+    setCachedUser(res.user);
     setUser(res.user);
   }, []);
 
@@ -86,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const res = await api.login(email, DEV_DEFAULT_PASSWORD);
       setStoredToken(res.access_token);
+      setCachedUser(res.user);
       setUser(res.user);
     } finally {
       setSwitchingRole(false);
@@ -94,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     setStoredToken(null);
+    setCachedUser(null);
     setUser(null);
   }, []);
 

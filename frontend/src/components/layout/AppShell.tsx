@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link
             to="/scout"
             className="hidden items-center gap-1 rounded-md border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300 hover:border-slate-700 hover:text-white md:inline-flex"
-            title="Mobile Scout PWA (Phase 5)"
+            title="Installable Offline-First Mobile Scout PWA"
           >
             <Smartphone className="h-3.5 w-3.5 text-emerald-400" />
             <span>/scout</span>

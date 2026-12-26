@@ -10,7 +10,8 @@ from app.seed import seed_database
 
 
 @pytest.fixture(autouse=True)
-def _reset_settings_cache():
+def _reset_settings_cache(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("ENRICHMENT_BACKGROUND_ENABLED", "false")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

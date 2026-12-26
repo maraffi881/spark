@@ -39,8 +39,14 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
 
     gemini_api_key: str = Field(default="")
+    gemini_model: str = "gemini-2.5-flash"
     default_fx_kes_per_usd: float = 129.0
     graveyard_proximity_meters: int = 50
+
+    enrichment_timeout_seconds: float = 6.0
+    pvgis_api_url: str = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
+    overpass_api_url: str = "https://overpass-api.de/api/interpreter"
+    enrichment_background_enabled: bool = True
 
     @property
     def cors_origin_list(self) -> list[str]:

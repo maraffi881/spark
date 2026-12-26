@@ -6,6 +6,7 @@ from typing import Any, Protocol
 
 import boto3
 from botocore.exceptions import ClientError
+from fastapi import Depends
 
 from app.config import Settings, get_settings
 
@@ -162,8 +163,8 @@ class S3StorageBackend:
         return {"backend": "s3", "status": "ok", "bucket": self.bucket}
 
 
-def get_storage_backend(settings: Settings | None = None) -> StorageBackend:
-    cfg = settings or get_settings()
+def get_storage_backend(settings: Settings = Depends(get_settings)) -> StorageBackend:
+    cfg = settings if isinstance(settings, Settings) else get_settings()
     if cfg.storage_backend == "s3":
         return S3StorageBackend(
             bucket=cfg.s3_bucket,

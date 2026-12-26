@@ -1,7 +1,7 @@
 # SPARK Site Planner — Implementation Progress
 
-**Current Status:** Phase 4 Complete (Document Vault, TSS, Contracts/Landlord KYC, Kenya Permits Checklist & Stage 4B NTP Immutable Inventory Handoff)  
-**Next Up:** Phase 5 — Offline-First Mobile PWA (`/scout`) & Auto-Enrichment (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
+**Current Status:** Phase 5 Complete (Guided Offline-First Mobile PWA `/scout`, Voice-to-Field AI Pipeline & PVGIS/OSM/PostGIS Auto-Enrichment)  
+**Next Up:** Phase 6 — AI Executive Comparison Memo, Pipeline Chaser & Tailscale Production Hardening (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
 
 ---
 
@@ -29,22 +29,23 @@ SPARK/
 │   │   ├── main.py                 # FastAPI app + CORS + lifespan
 │   │   ├── seed.py                 # Idempotent Nairobi demo & v1.0-kenya rubric seed script
 │   │   ├── models/                 # enums.py + site_planner.py (all 18 tables + GIST indexes)
-│   │   ├── schemas/                # auth.py + domain.py + phase4.py (Pydantic v2 request/response models)
-│   │   ├── services/               # audit.py, spatial.py, scoring.py, stage_gate.py, handoff.py
+│   │   ├── schemas/                # auth.py + domain.py + phase4.py + phase5.py (Pydantic v2 models)
+│   │   ├── services/               # audit.py, spatial.py, scoring.py, stage_gate.py, handoff.py, voice_ai.py, enrichment.py
 │   │   └── routers/                # health, auth, organizations, demand_leads, search_rings,
 │   │                               # candidates, rubrics, map_geojson, audit_logs,
-│   │                               # media, tss, contracts, permits, handoff
-│   └── tests/                      # pytest-asyncio integration & unit tests (18 passing)
-└── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + MapLibre GL JS
+│   │                               # media, tss, contracts, permits, handoff, scout
+│   └── tests/                      # pytest-asyncio integration & unit tests (23 passing)
+└── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + MapLibre GL JS + vite-plugin-pwa + Dexie
     ├── package.json
-    ├── vite.config.ts
+    ├── vite.config.ts              # VitePWA manifest.webmanifest + Workbox SW caching
+    ├── public/icons/               # PWA icons (192px, 512px, apple-touch-icon, SVG)
     └── src/
-        ├── App.tsx                 # Role-aware router + /scout PWA placeholder + /handoff-print view
+        ├── App.tsx                 # Role-aware router + /scout offline PWA + /handoff-print view
         ├── types/api.ts            # Typed OpenAPI domain & GeoJSON interfaces
         ├── lib/                    # api.ts, domain.ts (geodesic math, scoring preview, PII masking), permissions.ts
-        ├── context/AuthContext.tsx # jwt_dev / tailscale auth + instant dev role switcher
-        ├── components/             # layout/, common/, map/ (GisMap, Inspector, CreateDrawer), workspace/ (StageStepper, KnockoutsTab, RubricTab, RingComparator, TssTab, ContractsTab, PermitsTab, DocumentVaultTab, HandoffTab, OverviewTab)
-        └── pages/                  # MapViewPage, SearchRingsPage, RingComparePage, CandidatesPage, CandidateDetailPage, HandoffPrintPage, GraveyardPage, InvestorSummaryPage, ScoutPlaceholderPage
+        ├── context/AuthContext.tsx # jwt_dev / tailscale auth + offline session cache + dev role switcher
+        ├── components/             # layout/, common/, map/ (GisMap, Inspector, CreateDrawer), workspace/ (StageStepper, KnockoutsTab, RubricTab, RingComparator, TssTab, ContractsTab, PermitsTab, DocumentVaultTab, HandoffTab, ScoutAiDraftPanel, OverviewTab)
+        └── pages/                  # MapViewPage, SearchRingsPage, RingComparePage, CandidatesPage, CandidateDetailPage, HandoffPrintPage, GraveyardPage, InvestorSummaryPage, scout/ (ScoutPwaPage, Step1–Step4, SyncQueueView, db.ts, imageCompression.ts, syncEngine.ts)
 ```
 
 ---
@@ -82,6 +83,9 @@ npm run dev
 | `JWT_SECRET` | dev secret | HMAC signing key for JWTs (replace in production) |
 | `STORAGE_BACKEND` | `local` | `local` (single-VPS volume) or `s3` (Cloudflare R2 / AWS S3) |
 | `MEDIA_LOCAL_ROOT` | `../data/media` | Root directory for local object storage |
+| `GEMINI_API_KEY` | *(empty — stub fallback)* | Gemini API key for Swahili/English audio transcription & structured extraction |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model ID used by the Voice-to-Field extraction service |
+| `ENRICHMENT_TIMEOUT_SECONDS` | `6.0` | HTTP timeout for PVGIS and OSM Overpass auto-enrichment lookups |
 | `VITE_API_BASE_URL` | `http://localhost:8000` | Backend base URL for Vite frontend |
 
 ---
@@ -197,3 +201,33 @@ npm run dev
 | `/api/v1/candidates/{id}/graduate-ntp` | `POST` | Admin only | Enforce gates, emit immutable snapshot, insert mirror row, move siblings |
 | `/api/v1/candidates/{id}/handoff-snapshot` | `GET` | All authenticated | Fetch immutable `inventory_handoff_snapshots` record |
 | `/api/v1/candidates/{id}/handoff-snapshot/json` | `GET` | All authenticated | Download snapshot payload JSON attachment |
+
+---
+
+## Phase 5 Completed Checklist & API Reference
+
+- [x] **Installable Offline-First Mobile PWA (`/scout` via `vite-plugin-pwa`):** Configured `manifest.webmanifest` (`SPARK Site Scout`, `start_url: /scout`, `display: standalone`), generated branded PNG/SVG home-screen icons (`frontend/public/icons/`), registered Workbox Service Worker caching (`dist/sw.js` + NetworkFirst `/api/v1/search-rings` + CacheFirst OSM tiles), added `beforeinstallprompt` install button, and made `AuthContext` offline-resilient using cached authenticated sessions.
+- [x] **IndexedDB Offline Persistence & Sync Queue (`Dexie.js`):** Built `frontend/src/pages/scout/db.ts` and `syncEngine.ts` storing draft submissions, client-compressed photos, recorded audio blobs, and offline-cached Search Rings in `IndexedDB` with an explicit **Sync Queue** screen displaying `Saved Offline`, `Syncing`, `Synced`, and `Retry` states, in-flight deduplication, automatic online-event sync, and per-item manual retry.
+- [x] **Guided 4-Step Outdoor-Legible Mobile Capture Flow (`frontend/src/pages/scout/`):**
+  - **Step 1 (`Step1GpsRing.tsx`):** High-accuracy GPS lock showing live accuracy in meters, rejecting/warning when accuracy `> 50 m` (with optional low-signal override flag), capturing `captured_offline_at`, and sorting offline-cached Search Rings by Haversine distance.
+  - **Step 2 (`Step2Photos.tsx` + `imageCompression.ts`):** 5 labeled photo slots (`Street Access`, `Lot Interior`, `Sky View / Shading`, `Nearest Transformer Pole`, `Neighboring Buildings`) with client-side Canvas JPEG compression (`~1600px` max edge) preserving captured GPS coordinates.
+  - **Step 3 (`Step3VoiceNotes.tsx`):** 1-tap `MediaRecorder` voice memo up to `90 s` (English/Swahili) with playback & audio-file fallback, plus optional quick structured fields (landlord name/phone, asking rent KES, rough m², typed notes, and quick knockout red-flag toggles).
+  - **Step 4 (`Step4Review.tsx`):** Generates `client_local_id` UUID for idempotent retries, previews missing slots/flags, and supports **Submit & Sync Now** or **Save to Offline Queue**.
+- [x] **Backend Idempotent Submission Intake & Voice-to-Field AI (`app/routers/scout.py`, `app/services/voice_ai.py`):**
+  - `POST /api/v1/scout/submissions`: Concurrency-safe (PostgreSQL `pg_advisory_xact_lock`) and strictly idempotent on `(submitted_by, client_local_id)`; accepts multipart photos + voice note (stored via `StorageBackend` and linked in `site_media`) or JSON, creates a `DRAFT_INTAKE` `site_candidate` (or attaches to existing), and flags missing photo slots / low GPS accuracy.
+  - Gemini REST API audio transcription & structured JSON extraction (`landlord_name`, `landlord_phone`, `asking_rent_kes`, `estimated_sqm`, `observations`, `risk_flags`) with a clean deterministic English/Swahili regex fallback when `GEMINI_API_KEY` is unset or unavailable.
+  - Surfaced a 1-click **"Review & Apply AI Draft"** panel (`ScoutAiDraftPanel.tsx`) and pending-draft banner in `CandidateDetailPage.tsx` with authenticated voice playback, landlord organization creation/linking, optional knockout flagging, and 3-Year Cost Delta recalculation.
+- [x] **GIS Auto-Enrichment Background Service (`app/services/enrichment.py`):** Automatically triggered via FastAPI `BackgroundTasks` on new candidates and pin moves, and re-runnable on demand via `POST /api/v1/candidates/{id}/enrich` + the **"Re-run GIS Enrichment"** button in `OverviewTab.tsx`. Combines **PVGIS** solar irradiance (`kWh/m²/yr`, optimal tilt, kWh/kWp), **OpenStreetMap Overpass** 500 m POIs (markets, fuel stations, transit stops, hospitals), and internal **PostGIS** nearest live/approved SPARK site distances + 50 m Graveyard proximity check, caching results in `site_candidates.auto_enrichment_json` with graceful degradation on upstream timeouts.
+- [x] **Verification:** `ruff check app tests` (`All checks passed!`), `pytest -v` (**23 passed**, including Voice AI Gemini mock & Swahili/English fallback, PVGIS/Overpass parsers, multipart idempotent duplicate-submission handling, AI draft apply, and enrichment degradation), `npm run build` (0 TypeScript errors + `dist/manifest.webmanifest` & `dist/sw.js` generated), and Playwright E2E (`phase3.spec.ts`, `phase4.spec.ts`, and mobile-viewport offline PWA `phase5.spec.ts` → **4 passed in 31.5s**).
+
+### Phase 5 Backend Endpoints (`/api/v1/...`)
+
+| Endpoint | Method(s) | Auth / Role Guard | Purpose |
+| :--- | :--- | :--- | :--- |
+| `/api/v1/scout/submissions` | `POST` | Admin, Acq Mgr, Field Scout | Idempotent `(submitted_by, client_local_id)` multipart/JSON intake + media storage + Voice AI + background GIS enrichment |
+| `/api/v1/scout/submissions` | `GET` | All authenticated (`FIELD_SCOUT` sees own only) | List scout submissions filtered by candidate or review status |
+| `/api/v1/candidates/{id}/submissions` | `GET` | All authenticated (`FIELD_SCOUT` sees own only) | List scout submissions, voice media IDs & AI payloads for a candidate |
+| `/api/v1/scout/submissions/{id}/reprocess-ai` | `POST` | Admin, Acq Mgr | Re-run Voice-to-Field AI extraction on stored audio/transcript |
+| `/api/v1/scout/submissions/{id}/apply-ai-draft` | `POST` | Admin, Acq Mgr | 1-click apply of reviewed AI draft fields to Candidate, Landlord org, Knockouts & Cost Delta |
+| `/api/v1/scout/submissions/{id}/status` | `PATCH` | Admin, Acq Mgr | Update submission `review_status` (`RAW`, `NEEDS_FOLLOWUP`, `VERIFIED`, `DISCARDED`) |
+| `/api/v1/candidates/{id}/enrich` | `POST` | Admin, Acq Mgr, Engineer, Field Scout | On-demand PVGIS + OSM Overpass (500 m) + PostGIS spatial enrichment |
