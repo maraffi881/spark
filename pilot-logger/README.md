@@ -1,6 +1,6 @@
-# SPARK Pilot #1 — Session & Unit Economics Logger
+# VoltBay Pilot #1 — Session & Unit Economics Logger
 
-Lightweight, standalone web application for SPARK's Nairobi vocational school pilot where stations provide the chargers and operations run semi-manually.
+Lightweight, standalone web application for VoltBay's Nairobi vocational school pilot where stations provide the chargers and operations run semi-manually.
 
 Built with **FastAPI + SQLAlchemy (SQLite or PostgreSQL) + mobile/tablet-friendly Vite/React + Tailwind CSS**, deployable behind **Tailscale Serve**.
 

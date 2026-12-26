@@ -61,15 +61,15 @@ def tmp_storage(tmp_path: Path):
 @pytest.mark.asyncio
 async def test_field_scout_isolation_across_endpoints(client: AsyncClient) -> None:
     """FIELD_SCOUT can access own scouted candidates, but is isolated from others' candidates & sensitive tables."""
-    admin_hdr = await _login(client, "admin@spark.ke")
-    scout_hdr = await _login(client, "scout@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    scout_hdr = await _login(client, "scout@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
 
     ring1_id = sid("ring:KE-NBO-R001")
     cand_a_id = sid("candidate:KE-NBO-R001-A")
     suffix = uuid.uuid4().hex[:6].upper()
 
-    # Acquisition Manager creates a candidate NOT scouted by scout@spark.ke
+    # Acquisition Manager creates a candidate NOT scouted by scout@voltbay.ke
     other_resp = await client.post(
         "/api/v1/candidates",
         headers=acq_hdr,
@@ -91,7 +91,7 @@ async def test_field_scout_isolation_across_endpoints(client: AsyncClient) -> No
         assert list_resp.status_code == 200
         returned_ids = {c["id"] for c in list_resp.json()}
         assert str(other_cand_id) not in returned_ids
-        assert str(cand_a_id) in returned_ids  # scouted by scout@spark.ke in seed
+        assert str(cand_a_id) in returned_ids  # scouted by scout@voltbay.ke in seed
 
         assert (
             await client.get(f"/api/v1/candidates/{other_cand_id}", headers=scout_hdr)
@@ -160,9 +160,9 @@ async def test_field_scout_isolation_across_endpoints(client: AsyncClient) -> No
 @pytest.mark.asyncio
 async def test_viewer_server_side_pii_masking_and_admin_only_guards(client: AsyncClient) -> None:
     """VIEWER receives server-side redacted Landlord/LR/Phone PII across ALL read endpoints."""
-    admin_hdr = await _login(client, "admin@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     cand_a_id = sid("candidate:KE-NBO-R001-A")
     cand_c_id = sid("candidate:KE-NBO-R001-C")
@@ -246,7 +246,7 @@ async def test_file_upload_magic_bytes_and_dangerous_extension_blocking(
     client: AsyncClient, tmp_storage: LocalStorageBackend
 ) -> None:
     _ = tmp_storage
-    legal_hdr = await _login(client, "legal@spark.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
     cand_c_id = sid("candidate:KE-NBO-R001-C")
 
     # 1. Spoofed MIME: HTML script claiming to be image/jpeg -> 415
@@ -298,7 +298,7 @@ async def test_file_upload_magic_bytes_and_dangerous_extension_blocking(
 async def test_ai_endpoint_rate_limiting_and_graduated_immutability(
     client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    admin_hdr = await _login(client, "admin@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
     ring1_id = sid("ring:KE-NBO-R001")
 
     # 1. Verify rate limiting returns 429 + Retry-After on AI comparison-memo endpoint
@@ -355,24 +355,24 @@ async def test_ai_endpoint_rate_limiting_and_graduated_immutability(
             decision_tier=DecisionTier.GREEN,
             final_score=Decimal("88.00"),
             score_completeness_pct=Decimal("100.00"),
-            inventory_site_id=f"SPARK-KE-TST-{suffix}",
+            inventory_site_id=f"VB-KE-TST-{suffix}",
         )
         db.add(cand)
         await db.flush()
 
         snap = InventoryHandoffSnapshot(
             candidate_id=cand.id,
-            inventory_site_id=f"SPARK-KE-TST-{suffix}",
+            inventory_site_id=f"VB-KE-TST-{suffix}",
             ntp_issued_at=datetime.now(UTC),
             snapshot_payload={
-                "inventory_site_id": f"SPARK-KE-TST-{suffix}",
+                "inventory_site_id": f"VB-KE-TST-{suffix}",
                 "candidate": {"parcel_lr_number": "LR/SECRET/999"},
                 "landlord": {
                     "name": f"Confidential Landlord {suffix}",
                     "primary_phone_e164": "+254711999888",
                     "tax_or_reg_id": "A001234567Z",
                 },
-                "ntp": {"issued_by_email": "admin@spark.ke"},
+                "ntp": {"issued_by_email": "admin@voltbay.ke"},
                 "integrity_sha256": "abc123",
             },
         )
@@ -400,7 +400,7 @@ async def test_ai_endpoint_rate_limiting_and_graduated_immutability(
         assert contract_resp.status_code == 409
 
         # VIEWER handoff snapshot JSON download redacts landlord PII & LR number
-        viewer_hdr = await _login(client, "investor@spark.ke")
+        viewer_hdr = await _login(client, "investor@voltbay.ke")
         snap_resp = await client.get(
             f"/api/v1/candidates/{cand_id}/handoff-snapshot", headers=viewer_hdr
         )
@@ -462,7 +462,7 @@ async def test_tailscale_malformed_header_and_health_path_redaction(
     # Comma-injected Tailscale header rejected with 401
     bad_ts = await client.get(
         "/api/auth/me",
-        headers={"Tailscale-User-Login": "admin@spark.ke,evil@attacker.com"},
+        headers={"Tailscale-User-Login": "admin@voltbay.ke,evil@attacker.com"},
     )
     assert bad_ts.status_code == 401
 
@@ -474,7 +474,7 @@ async def test_tailscale_malformed_header_and_health_path_redaction(
     # Failed login writes AUTH_LOGIN_FAILED audit log
     bad_login = await client.post(
         "/api/auth/login",
-        json={"email": "admin@spark.ke", "password": "wrong-password"},
+        json={"email": "admin@voltbay.ke", "password": "wrong-password"},
     )
     assert bad_login.status_code == 401
 

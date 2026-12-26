@@ -1,4 +1,4 @@
-# SPARK Site Planner — Production FastAPI Backend Image
+# VoltBay Site Planner — Production FastAPI Backend Image
 FROM python:3.12-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -26,8 +26,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libgeos-c1v5 \
       curl \
     && rm -rf /var/lib/apt/lists/* \
-    && groupadd --gid 1000 spark \
-    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/sh spark
+    && groupadd --gid 1000 voltbay \
+    && useradd --uid 1000 --gid 1000 --create-home --shell /bin/sh voltbay
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
@@ -35,9 +35,9 @@ COPY alembic.ini ./
 COPY alembic ./alembic
 COPY app ./app
 
-RUN mkdir -p /data/media && chown -R spark:spark /app /data/media
+RUN mkdir -p /data/media && chown -R voltbay:voltbay /app /data/media
 
-USER spark
+USER voltbay
 
 EXPOSE 8000
 

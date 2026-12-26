@@ -42,7 +42,7 @@ from app.services.comparison_memo import generate_executive_comparison_memo
 from app.services.spatial import wkt_point
 
 
-async def _login(client: AsyncClient, email: str, password: str = "spark-dev-pass") -> str:
+async def _login(client: AsyncClient, email: str, password: str = "voltbay-dev-pass") -> str:
     resp = await client.post("/api/auth/login", json={"email": email, "password": password})
     assert resp.status_code == 200, resp.text
     return resp.json()["access_token"]
@@ -54,8 +54,8 @@ def _headers(token: str) -> dict[str, str]:
 
 @pytest.mark.asyncio
 async def test_comparison_memo_template_fallback_and_viewer_pii_masking(client: AsyncClient):
-    admin_token = await _login(client, "admin@spark.ke")
-    viewer_token = await _login(client, "investor@spark.ke")
+    admin_token = await _login(client, "admin@voltbay.ke")
+    viewer_token = await _login(client, "investor@voltbay.ke")
 
     rings_resp = await client.get("/api/v1/search-rings", headers=_headers(admin_token))
     assert rings_resp.status_code == 200
@@ -317,8 +317,8 @@ async def test_pipeline_chaser_all_four_rules_dedup_autoresolve_and_smtp(client:
                     settings=Settings(
                         smtp_host="smtp.example.com",
                         smtp_port=587,
-                        smtp_from_email="alerts@spark.ke",
-                        alert_digest_recipients="lead@spark.ke,ops@spark.ke",
+                        smtp_from_email="alerts@voltbay.ke",
+                        alert_digest_recipients="lead@voltbay.ke,ops@voltbay.ke",
                         smtp_use_tls=True,
                     ),
                 )
@@ -328,9 +328,9 @@ async def test_pipeline_chaser_all_four_rules_dedup_autoresolve_and_smtp(client:
         assert smtp_instance.send_message.call_count == 1
 
         # 3. API RBAC & ack/resolve endpoints
-        viewer_token = await _login(client, "investor@spark.ke")
-        scout_token = await _login(client, "scout@spark.ke")
-        admin_token = await _login(client, "admin@spark.ke")
+        viewer_token = await _login(client, "investor@voltbay.ke")
+        scout_token = await _login(client, "scout@voltbay.ke")
+        admin_token = await _login(client, "admin@voltbay.ke")
 
         assert (
             await client.post("/api/v1/alerts/run-chaser", headers=_headers(viewer_token))

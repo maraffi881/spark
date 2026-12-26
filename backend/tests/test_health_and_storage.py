@@ -22,7 +22,7 @@ async def test_health_endpoint_reports_postgis_and_storage(client: AsyncClient) 
 async def test_local_storage_roundtrip_and_path_traversal_guard(tmp_path: Path) -> None:
     storage = LocalStorageBackend(tmp_path)
     key = "candidates/KE-NBO-R001-A/street_access.jpg"
-    payload = b"fake-jpeg-bytes-spark"
+    payload = b"fake-jpeg-bytes-voltbay"
 
     saved_key = await storage.put(key, payload, content_type="image/jpeg")
     assert saved_key == key

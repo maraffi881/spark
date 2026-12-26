@@ -25,7 +25,7 @@ async function loginAsAdmin(page: Page) {
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
 }
 
-test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
+test.describe("VoltBay Site Planner — Phase 3 Desktop Web App E2E", () => {
   test("Full Admin walkthrough: GIS Map, Inspector, Search Rings, Comparator, Candidate Workspace & Graveyard", async ({
     page,
   }) => {
@@ -215,7 +215,7 @@ test.describe("SPARK Site Planner — Phase 3 Desktop Web App E2E", () => {
     await expect(page.getByText("Kasarani Mwiki Commercial Plots Ltd")).toBeVisible();
 
     // Switch role to VIEWER — Elena Lindqvist
-    await page.locator("#dev-role-switcher").selectOption("investor@spark.ke");
+    await page.locator("#dev-role-switcher").selectOption("investor@voltbay.ke");
 
     // Verify KPI cards, embedded map, read-only banner & Landlord PII masking on Investor Summary
     await expect(page.getByText("Active Search Rings")).toBeVisible();

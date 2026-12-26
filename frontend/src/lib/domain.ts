@@ -173,7 +173,7 @@ export const KNOCKOUT_RULE_META: Record<
   MIN_FOOTPRINT_250SQM: {
     title: "Minimum Usable Footprint (≥ 250 m²)",
     description:
-      "Clear usable area is at least 250 m² (target 350–500 m²) for charging bays, inverter/BESS cabinet, cafe, repair bay, and 3-wheeler turning.",
+      "Clear usable area is at least 250 m² (target 350–500 m²) for charging bays, inverter/BESS cabinet, Pumzika Zone café, repair bay, and 3-wheeler turning.",
     target: "≥ 250 m² contiguous clear space",
   },
   SEVERE_FLOOD_RISK: {
@@ -191,7 +191,7 @@ export const KNOCKOUT_RULE_META: Record<
   NO_SUBLETTING_COMMERCIAL: {
     title: "Commercial EV & Ecosystem Sub-Letting Allowed",
     description:
-      "Zoning and landlord allow commercial EV charging plus sub-letting space to micro-tenants (cafe, bike repair, shower).",
+      "Zoning and landlord allow commercial EV charging plus sub-letting space to Pumzika Zone micro-tenants (café, bike repair, shower).",
     target: "Commercial use + micro-tenant sub-letting clause permitted",
   },
 };
@@ -456,7 +456,7 @@ export const CONTRACT_STATUS_LABELS: Record<import("../types/api").ContractStatu
 
 export const CLAUSE_WARNING_LABELS: Record<string, string> = {
   MISSING_PERMIT_ESCAPE_CLAUSE: "Missing Permit / KPLC Escape Clause",
-  MISSING_ECOSYSTEM_SUBLETTING: "Missing Ecosystem Sub-Letting Clause",
+  MISSING_ECOSYSTEM_SUBLETTING: "Missing Pumzika Zone Sub-Letting Clause",
   MISSING_EQUIPMENT_REMOVAL_RIGHT: "Missing Equipment Removal Right",
 };
 
@@ -467,7 +467,7 @@ export const PERMIT_CATEGORY_LABELS: Record<import("../types/api").PermitCategor
   COUNTY_ZONING_CHANGE_OF_USER: "County Zoning / Change of User",
   COUNTY_BUILDING_CANOPY: "County Building & Canopy Plan",
   COUNTY_SBP: "County Single Business Permit (SBP)",
-  PUBLIC_HEALTH_CAFE_SHOWER: "Public Health (Café / Shower)",
+  PUBLIC_HEALTH_CAFE_SHOWER: "Public Health (Pumzika Zone Café / Shower)",
   FIRE_SAFETY_BATTERY: "Fire Safety (Lithium Charging)",
   WAYLEAVE_TRENCHING: "Wayleave / Trenching Permit",
 };

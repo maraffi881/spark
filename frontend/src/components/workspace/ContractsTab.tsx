@@ -788,7 +788,7 @@ export function ContractsTab({
                 },
                 {
                   key: "permits_subletting_ecosystem" as const,
-                  label: "Ecosystem Sub-Letting Allowed (Café / Repair / Shower)",
+                  label: "Pumzika Zone Sub-Letting Allowed (Café / Repair / Shower)",
                 },
                 {
                   key: "has_equipment_removal_right" as const,

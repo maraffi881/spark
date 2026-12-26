@@ -1,7 +1,7 @@
 [project]
-name = "spark-site-planner-backend"
+name = "voltbay-site-planner-backend"
 version = "0.1.0"
-description = "SPARK Site Planner FastAPI + PostGIS backend"
+description = "VoltBay Site Planner FastAPI + PostGIS backend"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.0",

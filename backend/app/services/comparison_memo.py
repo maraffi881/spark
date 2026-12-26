@@ -57,11 +57,11 @@ CATEGORY_META: list[tuple[RubricCategoryCode, str, float]] = [
 
 CLAUSE_WARNING_LABELS: dict[str, str] = {
     "MISSING_PERMIT_ESCAPE_CLAUSE": "Missing KPLC/permit escape clause",
-    "MISSING_ECOSYSTEM_SUBLETTING": "Missing ecosystem sub-letting right (café/repair/shower)",
+    "MISSING_ECOSYSTEM_SUBLETTING": "Missing Pumzika Zone ecosystem sub-letting right (café/repair/shower)",
     "MISSING_EQUIPMENT_REMOVAL_RIGHT": "Missing modular equipment removal right at lease exit",
 }
 
-MEMO_SYSTEM_PROMPT = """You are a senior infrastructure investment analyst at SPARK, developing solar-assisted electric motorcycle (boda-boda) charging hubs in Nairobi, Kenya.
+MEMO_SYSTEM_PROMPT = """You are a senior infrastructure investment analyst at VoltBay, developing solar-assisted electric motorcycle (boda-boda) charging hubs with Pumzika Zone rider rest, café, and shower amenities in Nairobi, Kenya.
 Given structured deterministic scoring, category strengths/weaknesses, 3-Year Site Cost Delta (KES & USD), Technical Site Survey (TSS) & KPLC utility findings, and lease/title risks for 2–5 competing candidate lots inside a single Search Ring, write a crisp, decision-ready 1-page executive investment memo in clean Markdown.
 
 Requirements:

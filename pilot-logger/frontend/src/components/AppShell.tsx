@@ -44,10 +44,10 @@ export function AppShell({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold tracking-tight text-slate-100">
-                  SPARK Pilot #1
+                  VoltBay Pilot #1
                 </span>
                 <span className="hidden sm:inline-block rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 tabular-nums">
-                  {station?.station_code ?? "SPARK-KE-NBO-001"}
+                  {station?.station_code ?? "VB-KE-NBO-001"}
                 </span>
               </div>
               <p className="truncate text-[11px] text-slate-400">

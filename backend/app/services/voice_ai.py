@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
-EXTRACTION_SYSTEM_PROMPT = """You are a field site-acquisition assistant for SPARK, an electric motorcycle (boda-boda) charging hub developer in Nairobi, Kenya.
+EXTRACTION_SYSTEM_PROMPT = """You are a field site-acquisition assistant for VoltBay, an electric motorcycle (boda-boda) charging hub developer in Nairobi, Kenya.
 Listen to the field scout's audio note (which may be in English, Swahili, or Kenyan Sheng) and read any supplementary scout notes.
 1. Produce an accurate transcript (keep Swahili phrases or translate concisely in brackets if helpful).
 2. Extract structured site acquisition fields strictly as JSON with these exact keys:
@@ -249,7 +249,7 @@ def extract_fields_fallback(
         if site_name:
             summary_bits.append(f"Field voice note recorded for {site_name}.")
         else:
-            summary_bits.append("Field voice note recorded offline via SPARK Scout PWA.")
+            summary_bits.append("Field voice note recorded offline via VoltBay Scout PWA.")
         if qf.get("landlord_name"):
             summary_bits.append(f"Landlord: {qf['landlord_name']}.")
         if qf.get("asking_rent_kes"):

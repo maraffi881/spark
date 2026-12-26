@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyRound, ShieldCheck, Zap } from "lucide-react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ROLE_LABELS } from "../../lib/domain";
 import { ErrorBanner } from "../common/EmptyErrorState";
@@ -7,8 +7,8 @@ import { ErrorBanner } from "../common/EmptyErrorState";
 export function LoginScreen() {
   const { authMode, devUsers, health, loginWithCredentials, switchDevUser, error, refreshAuth } =
     useAuth();
-  const [email, setEmail] = useState("admin@spark.ke");
-  const [password, setPassword] = useState("spark-dev-pass");
+  const [email, setEmail] = useState("admin@voltbay.ke");
+  const [password, setPassword] = useState("voltbay-dev-pass");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -41,13 +41,17 @@ export function LoginScreen() {
     <div className="flex min-h-screen flex-col justify-center bg-[#090d16] px-4 py-10 text-slate-100">
       <div className="mx-auto w-full max-w-4xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
-              <Zap className="h-5 w-5" />
+          <div className="flex items-center gap-3.5">
+            <div className="flex shrink-0 items-center rounded-lg bg-white px-3 py-1.5 shadow-sm ring-1 ring-slate-200/80">
+              <img
+                src="/branding/voltbay-logo-primary.png"
+                alt="VoltBay"
+                className="h-7 w-auto object-contain"
+              />
             </div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">
-                SPARK Network Rollout
+                VoltBay Network Rollout
               </p>
               <h1 className="text-xl font-bold text-white">Site Planner — Nairobi GIS Console</h1>
             </div>
@@ -139,7 +143,7 @@ export function LoginScreen() {
                 </h2>
               </div>
               <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-[10px] text-slate-400">
-                pass: spark-dev-pass
+                pass: voltbay-dev-pass
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-400">

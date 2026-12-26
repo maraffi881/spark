@@ -1,4 +1,4 @@
-"""CLI / cron runner for SPARK Site Planner Pipeline Chaser.
+"""CLI / cron runner for VoltBay Site Planner Pipeline Chaser.
 
 Usage:
     python -m app.cli.run_chaser
@@ -6,7 +6,7 @@ Usage:
     python -m app.cli.run_chaser --dry-run --json
 
 Example daily cron (07:30 EAT / 04:30 UTC):
-    30 4 * * * cd /app/backend && .venv/bin/python -m app.cli.run_chaser --send-email >> /var/log/spark-chaser.log 2>&1
+    30 4 * * * cd /app/backend && .venv/bin/python -m app.cli.run_chaser --send-email >> /var/log/voltbay-chaser.log 2>&1
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ async def _main_async(args: argparse.Namespace) -> int:
         print(result.model_dump_json(indent=2))
     else:
         print(
-            f"[SPARK Pipeline Chaser] ran_at={result.ran_at.isoformat()} "
+            f"[VoltBay Pipeline Chaser] ran_at={result.ran_at.isoformat()} "
             f"dry_run={result.dry_run} detected={result.total_detected} "
             f"created={result.created_count} updated={result.updated_count} "
             f"resolved={result.resolved_count} email={result.email_status}"
@@ -56,7 +56,7 @@ async def _main_async(args: argparse.Namespace) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run SPARK Site Planner Pipeline Chaser and optional SMTP email digest."
+        description="Run VoltBay Site Planner Pipeline Chaser and optional SMTP email digest."
     )
     parser.add_argument("--send-email", action="store_true", help="Send SMTP digest if configured")
     parser.add_argument("--dry-run", action="store_true", help="Scan without persisting alerts")

@@ -27,10 +27,10 @@ class StationSettings(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
     station_name: Mapped[str] = mapped_column(
-        String(160), nullable=False, default="SPARK Pilot #1 — Nairobi Vocational School"
+        String(160), nullable=False, default="VoltBay Pilot #1 — Nairobi Vocational School"
     )
     station_code: Mapped[str] = mapped_column(
-        String(64), nullable=False, default="SPARK-KE-NBO-001"
+        String(64), nullable=False, default="VB-KE-NBO-001"
     )
     num_bays: Mapped[int] = mapped_column(Integer, nullable=False, default=6)
     kes_per_usd: Mapped[float] = mapped_column(Float, nullable=False, default=129.0)

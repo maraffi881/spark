@@ -56,7 +56,7 @@ import type {
 } from "../types/api";
 
 export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
-const TOKEN_STORAGE_KEY = "spark_site_planner_token";
+const TOKEN_STORAGE_KEY = "voltbay_site_planner_token";
 
 export class ApiError extends Error {
   status: number;

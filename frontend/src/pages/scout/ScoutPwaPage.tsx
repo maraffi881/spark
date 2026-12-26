@@ -9,7 +9,6 @@ import {
   PlusCircle,
   Wifi,
   WifiOff,
-  Zap,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../lib/api";
@@ -89,8 +88,8 @@ export function ScoutPwaPage() {
   const [toast, setToast] = useState<string | null>(null);
 
   // Inline login state for unauthenticated scouts
-  const [loginEmail, setLoginEmail] = useState("scout@spark.ke");
-  const [loginPassword, setLoginPassword] = useState("spark-dev-pass");
+  const [loginEmail, setLoginEmail] = useState("scout@voltbay.ke");
+  const [loginPassword, setLoginPassword] = useState("voltbay-dev-pass");
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -308,7 +307,7 @@ export function ScoutPwaPage() {
       <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-slate-200">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-          <p className="font-mono text-xs">Loading SPARK Scout PWA...</p>
+          <p className="font-mono text-xs">Loading VoltBay Scout PWA...</p>
         </div>
       </div>
     );
@@ -319,14 +318,16 @@ export function ScoutPwaPage() {
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-[#090d16] px-4 py-8 text-slate-100">
         <div className="rounded-2xl border-2 border-slate-700 bg-slate-900 p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-emerald-500/60 bg-emerald-500/15 text-emerald-400">
-              <Zap className="h-6 w-6" />
-            </div>
+            <img
+              src="/icons/pwa-192x192.png"
+              alt="VoltBay"
+              className="h-11 w-11 rounded-xl border border-slate-700 object-cover"
+            />
             <div>
               <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
                 Offline-First Mobile PWA
               </p>
-              <h1 className="text-xl font-extrabold text-white">SPARK Field Scout</h1>
+              <h1 className="text-xl font-extrabold text-white">VoltBay Field Scout</h1>
             </div>
           </div>
 
@@ -376,7 +377,7 @@ export function ScoutPwaPage() {
               disabled={loggingIn}
               className="min-h-12 w-full rounded-xl bg-emerald-500 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
             >
-              {loggingIn ? "Signing in..." : "Sign In to SPARK Scout"}
+              {loggingIn ? "Signing in..." : "Sign In to VoltBay Scout"}
             </button>
           </form>
 
@@ -415,11 +416,13 @@ export function ScoutPwaPage() {
       <header className="sticky top-0 z-30 border-b-2 border-slate-800 bg-slate-950 px-3 py-2.5">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-emerald-500/60 bg-emerald-500/15 text-emerald-400">
-              <Zap className="h-5 w-5" />
-            </div>
+            <img
+              src="/icons/pwa-192x192.png"
+              alt="VoltBay"
+              className="h-9 w-9 rounded-lg border border-slate-700 object-cover"
+            />
             <div className="leading-tight">
-              <h1 className="text-sm font-extrabold tracking-tight text-white">SPARK Scout</h1>
+              <h1 className="text-sm font-extrabold tracking-tight text-white">VoltBay Scout</h1>
               <p className="text-[11px] text-slate-300">{user.full_name}</p>
             </div>
           </div>

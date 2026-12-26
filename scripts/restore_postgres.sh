@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPARK Site Planner — PostgreSQL/PostGIS Restore Script (pg_restore)
+# VoltBay Site Planner — PostgreSQL/PostGIS Restore Script (pg_restore)
 #
 # Usage:
 #   ./scripts/restore_postgres.sh backups/spark_site_planner_20261226T020000Z.dump --yes

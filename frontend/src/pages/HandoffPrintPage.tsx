@@ -114,9 +114,14 @@ export function HandoffPrintPage() {
       {/* Printable White-Paper Handoff Document */}
       <main className="mx-auto max-w-4xl space-y-6 px-6 py-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
-          <div>
+          <div className="space-y-1.5">
+            <img
+              src="/branding/voltbay-logo-primary.png"
+              alt="VoltBay"
+              className="h-8 w-auto object-contain"
+            />
             <p className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-700">
-              SPARK Site Planner · Operational Inventory Handoff Pack
+              VoltBay Site Planner · Operational Inventory Handoff Pack
             </p>
             <h1 className="mt-1 text-2xl font-bold text-slate-900">
               {String(cand.name ?? snapshot.inventory_site_id)}

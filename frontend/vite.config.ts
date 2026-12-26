@@ -10,16 +10,17 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [
-        "icons/spark-icon.svg",
+        "branding/voltbay-logo-primary.png",
+        "icons/favicon.png",
         "icons/apple-touch-icon.png",
         "icons/pwa-192x192.png",
         "icons/pwa-512x512.png",
       ],
       manifest: {
-        name: "SPARK Site Scout",
-        short_name: "SPARK Scout",
+        name: "VoltBay Site Planner",
+        short_name: "VoltBay Scout",
         description:
-          "Guided offline-first mobile site intake for SPARK e-bike charging hubs in East Africa.",
+          "Guided offline-first mobile site intake and planning for VoltBay e-bike charging hubs with Pumzika Zone rider amenities.",
         start_url: "/scout",
         scope: "/",
         display: "standalone",
@@ -38,12 +39,13 @@ export default defineConfig({
             src: "/icons/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable",
+            purpose: "any",
           },
           {
-            src: "/icons/spark-icon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
+            src: "/icons/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
         ],
       },
@@ -57,7 +59,7 @@ export default defineConfig({
             urlPattern: /\/api\/v1\/search-rings(?:\?.*)?$/i,
             handler: "NetworkFirst",
             options: {
-              cacheName: "spark-search-rings-cache",
+              cacheName: "voltbay-search-rings-cache",
               networkTimeoutSeconds: 4,
               expiration: {
                 maxEntries: 20,
@@ -72,7 +74,7 @@ export default defineConfig({
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
             handler: "CacheFirst",
             options: {
-              cacheName: "spark-osm-tiles-cache",
+              cacheName: "voltbay-osm-tiles-cache",
               expiration: {
                 maxEntries: 250,
                 maxAgeSeconds: 60 * 60 * 24 * 14,

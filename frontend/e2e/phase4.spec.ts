@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("SPARK Site Planner — Phase 4 Workspace E2E", () => {
+test.describe("VoltBay Site Planner — Phase 4 Workspace E2E", () => {
   test("TSS, Contracts & Warning Badges, Permits Checklist, Document Vault & NTP Gate Readiness", async ({
     page,
   }) => {
@@ -30,7 +30,7 @@ test.describe("SPARK Site Planner — Phase 4 Workspace E2E", () => {
     await page.getByRole("tab", { name: /^TSS/i }).click();
     await expect(page.getByText("KPLC-NBO-KAS-TX204").first()).toBeVisible();
     await expect(page.getByLabel("Soil Type")).toHaveValue("COMPACTED_MURRAM");
-    await expect(page.getByText("Ecosystem Stall Allocation (m²)")).toBeVisible();
+    await expect(page.getByText("Pumzika Zone Ecosystem Stall Allocation (m²)")).toBeVisible();
     await expect(page.getByText("TSS Engineering Drawings & Transformer Photos")).toBeVisible();
 
     // 2. Contracts & KYC Tab
@@ -87,7 +87,7 @@ test.describe("SPARK Site Planner — Phase 4 Workspace E2E", () => {
     ).toBeDisabled();
 
     // 6. Verify VIEWER read-only guard on Phase 4 tabs
-    await page.locator("#dev-role-switcher").selectOption("investor@spark.ke");
+    await page.locator("#dev-role-switcher").selectOption("investor@voltbay.ke");
     await expect(
       page.getByText(/Only ADMIN users can issue Stage 4B Notice to Proceed/i)
     ).toBeVisible();

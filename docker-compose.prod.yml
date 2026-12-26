@@ -1,4 +1,4 @@
-# SPARK Site Planner — Hardened Single-VPS Production Stack (Behind Tailscale Serve)
+# VoltBay Site Planner — Hardened Single-VPS Production Stack (Behind Tailscale Serve)
 #
 # Network posture:
 #   - PostgreSQL/PostGIS and FastAPI backend expose ZERO host ports (internal network only).
@@ -80,7 +80,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-spark-alerts@spark.ke}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-voltbay-alerts@voltbay.ke}
       SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
       ALERT_DIGEST_RECIPIENTS: ${ALERT_DIGEST_RECIPIENTS:-}
     volumes:

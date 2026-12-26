@@ -42,7 +42,7 @@ async def test_seed_is_idempotent_and_rubric_sums_to_100() -> None:
         cand_count = await session.scalar(select(func.count(SiteCandidate.id)))
         assert cand_count == 4
 
-        pilot = await session.get(OperationalSiteMirror, "SPARK-KE-NBO-001")
+        pilot = await session.get(OperationalSiteMirror, "VB-KE-NBO-001")
         assert pilot is not None
 
 
@@ -77,7 +77,7 @@ async def test_jwt_dev_login_and_rbac_enforcement(client: AsyncClient) -> None:
     # Login as FIELD_SCOUT
     scout_login = await client.post(
         "/api/auth/login",
-        json={"email": "scout@spark.ke", "password": DEV_PASSWORD},
+        json={"email": "scout@voltbay.ke", "password": DEV_PASSWORD},
     )
     assert scout_login.status_code == 200
     scout_token = scout_login.json()["access_token"]
@@ -88,7 +88,7 @@ async def test_jwt_dev_login_and_rbac_enforcement(client: AsyncClient) -> None:
         "/api/auth/me", headers={"Authorization": f"Bearer {scout_token}"}
     )
     assert me_resp.status_code == 200
-    assert me_resp.json()["email"] == "scout@spark.ke"
+    assert me_resp.json()["email"] == "scout@voltbay.ke"
 
     forbidden_resp = await client.get(
         "/api/auth/users", headers={"Authorization": f"Bearer {scout_token}"}
@@ -98,7 +98,7 @@ async def test_jwt_dev_login_and_rbac_enforcement(client: AsyncClient) -> None:
     # Login as ADMIN and access admin-only /users
     admin_login = await client.post(
         "/api/auth/login",
-        json={"email": "admin@spark.ke", "password": DEV_PASSWORD},
+        json={"email": "admin@voltbay.ke", "password": DEV_PASSWORD},
     )
     assert admin_login.status_code == 200
     admin_token = admin_login.json()["access_token"]
@@ -128,13 +128,13 @@ async def test_tailscale_header_auth_mode(
 
     # Valid Tailscale admin header -> 200 on both /me and /users
     resp_ok = await client.get(
-        "/api/auth/me", headers={"Tailscale-User-Login": "admin@spark.ke"}
+        "/api/auth/me", headers={"Tailscale-User-Login": "admin@voltbay.ke"}
     )
     assert resp_ok.status_code == 200
     assert resp_ok.json()["role"] == "ADMIN"
 
     resp_admin = await client.get(
-        "/api/auth/users", headers={"Tailscale-User-Login": "admin@spark.ke"}
+        "/api/auth/users", headers={"Tailscale-User-Login": "admin@voltbay.ke"}
     )
     assert resp_admin.status_code == 200
 

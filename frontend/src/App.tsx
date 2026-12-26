@@ -20,7 +20,7 @@ function AuthenticatedRouter() {
       <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-slate-300">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-          <p className="font-mono text-xs text-slate-400">Connecting to SPARK Site Planner API...</p>
+          <p className="font-mono text-xs text-slate-400">Connecting to VoltBay Site Planner API...</p>
         </div>
       </div>
     );

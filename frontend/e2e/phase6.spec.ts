@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("SPARK Site Planner — Phase 6 Executive Memo & Notification Center E2E", () => {
+test.describe("VoltBay Site Planner — Phase 6 Executive Memo & Notification Center E2E", () => {
   test("Search Ring Comparator generates 1-page printable Executive Memo & respects VIEWER PII masking", async ({
     page,
   }) => {
@@ -54,7 +54,7 @@ test.describe("SPARK Site Planner — Phase 6 Executive Memo & Notification Cent
     await expect(panel).toHaveCount(0);
 
     // 5. Switch to VIEWER and verify Executive Memo masks PII
-    await page.locator("#dev-role-switcher").selectOption("investor@spark.ke");
+    await page.locator("#dev-role-switcher").selectOption("investor@voltbay.ke");
     await expect(page.getByText(/Signed in as Elena Lindqvist/i)).toBeVisible();
     await page.getByRole("button", { name: /Generate Executive Memo/i }).click();
     await expect(

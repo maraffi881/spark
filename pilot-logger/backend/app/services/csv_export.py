@@ -191,7 +191,7 @@ def export_unit_economics_csv(
     buf = io.StringIO()
     writer = csv.writer(buf)
 
-    writer.writerow(["SPARK Pilot #1 — Investor Unit Economics Export"])
+    writer.writerow(["VoltBay Pilot #1 — Investor Unit Economics Export"])
     writer.writerow(["Station", dash.station.station_name, dash.station.station_code])
     writer.writerow(["Period", f"{dash.start_date} to {dash.end_date}", f"{dash.days_in_period} days"])
     writer.writerow(["FX Rate (KES/USD)", dash.station.kes_per_usd])

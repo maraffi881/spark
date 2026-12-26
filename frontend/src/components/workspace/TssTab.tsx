@@ -429,7 +429,7 @@ export function TssTab({
         <div className="space-y-3 border-t border-slate-800 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-              Ecosystem Stall Allocation (m²)
+              Pumzika Zone Ecosystem Stall Allocation (m²)
             </h3>
             <span className="font-mono text-[11px] text-slate-400">
               Stalls total: <strong className="text-white">{totalStallsSqm} m²</strong>
@@ -452,7 +452,7 @@ export function TssTab({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
               <label htmlFor="tss-cafe" className="block text-[11px] text-slate-400">
-                Café Kiosk (m²)
+                Pumzika Zone Café Kiosk (m²)
               </label>
               <input
                 id="tss-cafe"
@@ -482,7 +482,7 @@ export function TssTab({
             </div>
             <div>
               <label htmlFor="tss-shower" className="block text-[11px] text-slate-400">
-                Shower Block (m²)
+                Pumzika Zone Shower Block (m²)
               </label>
               <input
                 id="tss-shower"

@@ -250,9 +250,9 @@ async def test_scout_submission_multipart_idempotency_and_ai_draft_apply(
     client: AsyncClient, tmp_storage: LocalStorageBackend
 ):
     _ = tmp_storage
-    scout_headers = await _login_headers(client, "scout@spark.ke")
-    acq_headers = await _login_headers(client, "acq@spark.ke")
-    viewer_headers = await _login_headers(client, "investor@spark.ke")
+    scout_headers = await _login_headers(client, "scout@voltbay.ke")
+    acq_headers = await _login_headers(client, "acq@voltbay.ke")
+    viewer_headers = await _login_headers(client, "investor@voltbay.ke")
 
     ring1_id = str(sid("ring:KE-NBO-R001"))
     client_local_id = str(uuid.uuid4())
@@ -438,7 +438,7 @@ async def test_scout_submission_multipart_idempotency_and_ai_draft_apply(
 async def test_gis_auto_enrichment_endpoint_and_graceful_degradation(
     client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ):
-    acq_headers = await _login_headers(client, "acq@spark.ke")
+    acq_headers = await _login_headers(client, "acq@voltbay.ke")
     cand_c_id = str(sid("candidate:KE-NBO-R001-C"))
 
     async def _mock_pvgis_ok(*_args, **_kwargs):
@@ -495,7 +495,7 @@ async def test_gis_auto_enrichment_endpoint_and_graceful_degradation(
     assert enr["poi_counts_500m"]["total"] == 2
     assert "Sunton Fresh Market (Market, 110 m)" in enr["nearby_osm_pois"]
     assert isinstance(enr["nearest_live_site_m"], int)
-    assert enr["nearest_live_site"]["inventory_site_id"] == "SPARK-KE-NBO-001"
+    assert enr["nearest_live_site"]["inventory_site_id"] == "VB-KE-NBO-001"
     assert enr["sources"]["pvgis"]["status"] == "ok"
     assert enr["sources"]["osm_overpass"]["status"] == "ok"
     assert enr["sources"]["postgis"]["status"] == "ok"

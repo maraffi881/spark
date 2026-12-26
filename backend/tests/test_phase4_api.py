@@ -61,7 +61,7 @@ def tmp_storage(tmp_path: Path):
 @pytest.fixture
 async def phase4_env(client: AsyncClient, tmp_storage: LocalStorageBackend):
     """Create isolated ring + winning candidate + sibling candidate + landlord org, cleaned up after."""
-    admin_hdr = await _login(client, "admin@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
     suffix = uuid.uuid4().hex[:6].upper()
 
     org_resp = await client.post(
@@ -226,8 +226,8 @@ async def test_document_vault_upload_stream_validation_and_delete(
     client: AsyncClient, phase4_env: dict
 ) -> None:
     cand_id = phase4_env["cand_id"]
-    legal_hdr = await _login(client, "legal@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     # Unauthenticated download blocked
     unauth = await client.get(f"/api/v1/candidates/{cand_id}/media")
@@ -261,7 +261,7 @@ async def test_document_vault_upload_stream_validation_and_delete(
     assert empty_upload.status_code == 400
 
     # Valid PDF upload with path-traversal filename sanitized
-    pdf_bytes = b"%PDF-1.4 spark title search certificate"
+    pdf_bytes = b"%PDF-1.4 voltbay title search certificate"
     up_resp = await client.post(
         f"/api/v1/candidates/{cand_id}/media",
         headers=legal_hdr,
@@ -304,8 +304,8 @@ async def test_tss_crud_and_cost_delta_refresh(
     client: AsyncClient, phase4_env: dict
 ) -> None:
     cand_id = phase4_env["cand_id"]
-    eng_hdr = await _login(client, "engineer@spark.ke")
-    legal_hdr = await _login(client, "legal@spark.ke")
+    eng_hdr = await _login(client, "engineer@voltbay.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
 
     # Initially null (200)
     get_empty = await client.get(f"/api/v1/candidates/{cand_id}/tss", headers=eng_hdr)
@@ -367,8 +367,8 @@ async def test_contracts_clause_warnings_and_cost_delta_refresh(
     client: AsyncClient, phase4_env: dict
 ) -> None:
     cand_id = phase4_env["cand_id"]
-    legal_hdr = await _login(client, "legal@spark.ke")
-    eng_hdr = await _login(client, "engineer@spark.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
+    eng_hdr = await _login(client, "engineer@voltbay.ke")
 
     # ENGINEER cannot create contracts
     forbid = await client.post(
@@ -431,8 +431,8 @@ async def test_permits_kenya_starter_checklist_and_ntp_graduation_gates(
     sib_id = phase4_env["sib_id"]
     ring_id = phase4_env["ring_id"]
     admin_hdr = phase4_env["admin_hdr"]
-    eng_hdr = await _login(client, "engineer@spark.ke")
-    legal_hdr = await _login(client, "legal@spark.ke")
+    eng_hdr = await _login(client, "engineer@voltbay.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
 
     # 1. Non-Admin cannot issue NTP graduation
     non_admin_grad = await client.post(
@@ -564,7 +564,7 @@ async def test_permits_kenya_starter_checklist_and_ntp_graduation_gates(
     assert ready_resp.status_code == 200
     assert ready_resp.json()["ready_for_ntp"] is True
     suggested_id = ready_resp.json()["suggested_inventory_site_id"]
-    assert suggested_id.startswith("SPARK-KE-NBO-")
+    assert suggested_id.startswith("VB-KE-NBO-")
 
     # 7. Graduate to Inventory (NTP Issued)!
     grad_resp = await client.post(

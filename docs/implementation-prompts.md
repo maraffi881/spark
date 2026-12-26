@@ -1,6 +1,6 @@
-# SPARK Site Planner — Phased Implementation Prompts & Model Guide
+# VoltBay Site Planner — Phased Implementation Prompts & Model Guide
 
-Use these ready-to-paste prompts to build the **SPARK Site Planner** cleanly across fresh Antigravity conversations.
+Use these ready-to-paste prompts to build the **VoltBay Site Planner** cleanly across fresh Antigravity conversations.
 
 ## How to Run Multi-Conversation Builds Cleanly
 
@@ -31,7 +31,7 @@ Use these ready-to-paste prompts to build the **SPARK Site Planner** cleanly acr
 ```markdown
 Read `docs/site-planner-requirements.md` and `docs/site-planner-data-model.md` in full before writing any code.
 
-Implement **Phase 1 (Foundation, Database, Seed Data & Auth)** for the SPARK Site Planner in this workspace:
+Implement **Phase 1 (Foundation, Database, Seed Data & Auth)** for the VoltBay Site Planner in this workspace:
 
 1. **Monorepo Structure:**
    - `backend/`: Python 3.12 + FastAPI + SQLAlchemy 2.0 (async) + GeoAlchemy2 + Alembic + Pydantic v2 + pytest, plus a clean `StorageBackend` abstraction (`local` disk volume default + `s3` boto3/R2 adapter selectable via `STORAGE_BACKEND` env var).
@@ -153,7 +153,7 @@ Implement **Phase 4 (TSS, Contracts/Leases, Permits, Document Vault & Operationa
    - Reusable frontend Document Upload & Preview gallery inside the Candidate Workspace.
 
 2. **Technical Site Survey (TSS) Module:**
-   - Full CRUD API + UI tab for Engineers: KPLC transformer ID, 3-phase tie-in distance, headroom (kVA), soil type (incl. Black Cotton / Murram), planned bays/solar kWp/BESS kWh, ecosystem stall m² breakdown (café, repair, shower, restroom), and binding CapEx fields that automatically refresh the 3-Year Cost Delta.
+   - Full CRUD API + UI tab for Engineers: KPLC transformer ID, 3-phase tie-in distance, headroom (kVA), soil type (incl. Black Cotton / Murram), planned bays/solar kWp/BESS kWh, **Pumzika Zone** ecosystem stall m² breakdown (café, repair, shower, restroom), and binding CapEx fields that automatically refresh the 3-Year Cost Delta.
 
 3. **Contracts & Landlord KYC Module:**
    - Full CRUD API + UI tab for Legal/Acquisition: Landlord organization & KYC status, Ardhisasa title verification toggle/date, LOI → Conditional Lease → Active Lease lifecycle, monthly rent, rent-free grace period, escalation rules, and **prominent warning badges** if `has_permit_escape_clause`, `permits_subletting_ecosystem`, or `has_equipment_removal_right` are unchecked.
@@ -164,7 +164,7 @@ Implement **Phase 4 (TSS, Contracts/Leases, Permits, Document Vault & Operationa
 
 5. **Stage 4B Ready-to-Build (NTP) & Inventory Handoff:**
    - Enforce gate validation: TSS Approved + Ardhisasa Verified + Lease Signed + all mandatory permits Approved.
-   - `POST /api/v1/candidates/{id}/graduate-ntp`: Generates an immutable `inventory_handoff_snapshots` record with unique `inventory_site_id` (e.g., `SPARK-KE-NBO-002`), inserts the new building site into `operational_sites_mirror`, optionally moves sibling candidates in the same ring to `RESERVE_BACKUP`, and provides **Download JSON** + **Printable Handoff Summary PDF/View**.
+   - `POST /api/v1/candidates/{id}/graduate-ntp`: Generates an immutable `inventory_handoff_snapshots` record with unique `inventory_site_id` (e.g., `VB-KE-NBO-002`), inserts the new building site into `operational_sites_mirror`, optionally moves sibling candidates in the same ring to `RESERVE_BACKUP`, and provides **Download JSON** + **Printable Handoff Summary PDF/View**.
 
 6. **Verification & Handoff:**
    - Add pytest coverage for gate enforcement and immutable snapshot generation; verify end-to-end graduation flow in UI; update `docs/PROGRESS.md`.
@@ -182,7 +182,7 @@ Read `docs/PROGRESS.md`, `docs/site-planner-requirements.md` (FR-3 & FR-9.3 #1),
 Implement **Phase 5 (Guided Offline-First Mobile PWA `/scout`, Voice-to-Field AI Pipeline & GIS Auto-Enrichment)**:
 
 1. **Installable Offline-First Mobile PWA (`frontend/src/pages/scout/...` via `vite-plugin-pwa`):**
-   - Configure PWA `manifest.webmanifest`, icons, and Service Worker caching (`vite-plugin-pwa`) so scouts can install SPARK Scout to Android/iOS home screens.
+   - Configure PWA `manifest.webmanifest`, icons, and Service Worker caching (`vite-plugin-pwa`) so scouts can install VoltBay Scout to Android/iOS home screens.
    - Use `IndexedDB` (via Dexie.js) to store draft submissions, compressed photos, and recorded audio offline, with an explicit Sync Queue screen showing `Saved Offline`, `Syncing`, `Synced`, and `Retry` states.
    - **Guided 4-Step Mobile Capture Flow (thumb-friendly, high contrast for outdoor sunlight):**
      - Step 1: **GPS Lock & Ring Picker** (displays live accuracy in meters, rejects/warns if >50 m accuracy, captures `captured_offline_at`).
@@ -198,7 +198,7 @@ Implement **Phase 5 (Guided Offline-First Mobile PWA `/scout`, Voice-to-Field AI
    - Triggered automatically on new candidate coordinates (and re-runnable via button):
      - **PVGIS API** lookup for Nairobi/East Africa annual solar irradiance (`kWh/m²/yr`).
      - **OpenStreetMap Overpass API** query for nearby POIs within `500 m` (markets, fuel stations, transit stops, hospitals).
-     - Internal PostGIS **nearest live/approved SPARK site distance** and **50 m Graveyard proximity check**.
+     - Internal PostGIS **nearest live/approved VoltBay site distance** and **50 m Graveyard proximity check**.
    - Gracefully degrades with timeouts and caches results in `site_candidates.auto_enrichment_json`.
 
 4. **Verification & Handoff:**
@@ -245,7 +245,7 @@ Implement **Phase 6 (AI Decision Tools, Pipeline Chaser & Production/Tailscale H
 > **Recommended Model:** `Gemini Helium (High)` *(Run in a completely separate conversation & subdirectory `pilot-logger/` if launching the vocational school pilot before Site Planner is done)*
 
 ```markdown
-Build a lightweight, standalone **Pilot #1 Session & Unit Economics Logger** in `pilot-logger/` (FastAPI + SQLite/Postgres + mobile-friendly Vite/React web UI, deployable behind Tailscale) for SPARK's Nairobi vocational school pilot where stations provide the chargers and operations run semi-manually:
+Build a lightweight, standalone **Pilot #1 Session & Unit Economics Logger** in `pilot-logger/` (FastAPI + SQLite/Postgres + mobile-friendly Vite/React web UI, deployable behind Tailscale) for VoltBay's Nairobi vocational school pilot where stations provide the chargers and operations run semi-manually:
 
 1. **Fast Attendant Check-In / Check-Out Screen (Tablet/Phone friendly):**
    - Check-in: Rider phone/name, bike & battery model, bay number, start time, starting SoC % (optional), initial meter kWh reading.

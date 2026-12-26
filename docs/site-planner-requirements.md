@@ -1,4 +1,4 @@
-# SPARK Site Planner — Software Requirements Specification (SRS)
+# VoltBay Site Planner — Software Requirements Specification (SRS)
 
 **Version:** 1.1 *(Mobile PWA–Only Field Intake)*  
 **Status:** Draft for Team Review  
@@ -9,7 +9,7 @@
 
 ## 1. Purpose & Scope
 
-The **Site Planner** is SPARK's internal geospatial site-acquisition and pre-construction planning application. Modeled on telecom/TowerCo network rollout workflows (Search Ring → Parallel Candidate Acquisition → Technical & Legal Due Diligence → Ready-to-Build Handoff), it enables the team to systematically discover, score, negotiate, permit, and approve high-ROI e-bike charging and driver-hub locations—starting in Nairobi, Kenya, and expanding across emerging markets.
+The **Site Planner** is VoltBay's internal geospatial site-acquisition and pre-construction planning application. Modeled on telecom/TowerCo network rollout workflows (Search Ring → Parallel Candidate Acquisition → Technical & Legal Due Diligence → Ready-to-Build Handoff), it enables the team to systematically discover, score, negotiate, permit, and approve high-ROI e-bike charging and **Pumzika Zone** driver-hub locations—starting in Nairobi, Kenya, and expanding across emerging markets.
 
 ### Architectural Boundary (Critical Principle)
 - **Inside Site Planner (`site_planner` DB/schema):** Demand Leads, Search Rings, Candidate Lots (A/B/C), Scout Submissions, Hard Knockouts, Rejected/Graveyard Layer, Weighted Scoring, 3-Year Cost Delta, Technical Site Surveys (TSS), Landlord LOIs/Leases, and Regulatory/Utility (DSO) Permit Tracking.
@@ -28,7 +28,7 @@ Reviewing [Site Planner.docx](file:///Users/marttiylikoski/web-projects/agy2-pro
 2. **Staged Provisional vs. Final Scoring Added:** Because data is collected in 3 stages (Auto-Enriched → 10-min First Visit → Engineer TSS), candidates cannot have all 14 scores on Day 1. The system now calculates a **Provisional Score** (normalized across scored criteria only, paired with `completeness_pct`) and requires `100%` completeness for a **Final Score** before LOI/RTB sign-off.
 3. **Lease vs. RTB Inventory Graduation Timing Resolved:** The draft had a conflict between *Inventory graduation at Stage 4 RTB (after permits & KPLC)* vs. *graduation when lease is signed*. In Kenya, **KPLC** and **NEMA** require proof of site tenure/landlord consent *before* processing interconnection or environmental approvals.  
    - **Fix:** Split Stage 4 cleanly into **4A: Conditional Lease / Site Lock** (lease executed with KPLC/permit escape clause + rent-free permitting grace period) and **4B: Ready-to-Build / NTP Issued** (TSS + KPLC quote/approval + permits complete → **Graduates to Operational Inventory**).
-4. **Stubbed `Contracts` & `Inventory` Sections Completed:** Added full requirements for Landlord KYC, Ardhisasa title verification, conditional lease clauses, rent escalations, sub-letting clauses, Kenya permitting (KPLC, EPRA, NEMA, County Zoning/SBP, Public Health for café/showers, Fire Safety for lithium charging), and the Inventory Handoff API/contract.
+4. **Stubbed `Contracts` & `Inventory` Sections Completed:** Added full requirements for Landlord KYC, Ardhisasa title verification, conditional lease clauses, rent escalations, sub-letting clauses, Kenya permitting (KPLC, EPRA, NEMA, County Zoning/SBP, Public Health for **Pumzika Zone** café/showers, Fire Safety for lithium charging), and the Inventory Handoff API/contract.
 5. **Additional Kenya Knockout Added:** Added **High-Voltage Power Line / Utility Wayleave Encroachment** alongside Road Reserve Encroachment (building solar canopies under KPLC HV lines is prohibited).
 6. **Multi-Currency Cost Delta:** Extended the **3-Year Site Cost Delta** formula to support native local currency (**KES**) plus **USD** FX conversion snapshot, and optionally include solar/BESS resilience CapEx delta and upfront permitting fees.
 7. **Rubric Versioning:** Pilot #1 will teach you which criteria truly drive revenue. Rubric weights and thresholds are data-driven and versioned so you can tune weights without corrupting historical candidate scores.
@@ -79,7 +79,7 @@ Intended initially as an **internal backend/web system accessed over Tailscale**
 - **FR-3.2 Instant Auto-Enrichment (Triggered on GPS Pin):**
   - Query **PVGIS** API for annual/monthly solar irradiance (`kWh/m²/yr`) and optimal tilt.
   - Query **OpenStreetMap (Overpass)** for nearby boda stages, markets, transit stops, fuel stations, and road classification.
-  - Compute distance to nearest Live/Build/Approved SPARK sites.
+  - Compute distance to nearest Live/Build/Approved VoltBay sites.
   - Check **Flood-Plain / Wetland GIS overlay** (where available) and **Graveyard Layer proximity check** (alert if within `50 m` of a previously rejected plot and display historical rejection reason & date).
 
 ### FR-4: Stage 0 Hard Knockouts & Graveyard Layer
@@ -87,10 +87,10 @@ Intended initially as an **internal backend/web system accessed over Tailscale**
   1. `title_authority`: Landlord can prove legal ownership or authority to lease.
   2. `road_reserve`: Plot does not encroach on a gazetted highway or municipal road reserve.
   3. `hv_wayleave`: Plot/canopy area does not sit under KPLC high-voltage power line wayleaves. *(Added)*
-  4. `min_footprint`: Usable clear space $\ge 250\ \text{m}^2$ (target `350–500 m²` for 18–24 bays, inverter/battery cabinet, repair stall, café kiosk, showers, and 3-wheeler turning radius).
+  4. `min_footprint`: Usable clear space $\ge 250\ \text{m}^2$ (target `350–500 m²` for 18–24 bays, inverter/battery cabinet, repair stall, **Pumzika Zone** café kiosk, showers, and 3-wheeler turning radius).
   5. `flood_risk`: Not in a low-lying drainage basin or seasonal wetland.
   6. `permanent_shading`: Existing or approved adjacent structures do not block >25% of peak sun hours (`09:00–15:00`).
-  7. `commercial_subletting`: Lease/zoning permits commercial EV charging and sub-letting space to ecosystem micro-tenants (café, bike repair, shower).
+  7. `commercial_subletting`: Lease/zoning permits commercial EV charging and sub-letting space to **Pumzika Zone** ecosystem micro-tenants (café, bike repair, shower).
 - **FR-4.2 Rejected / Graveyard Layer:** Failing any knockout (or scoring `<65` Red, or failing negotiations) transitions the candidate to `Rejected (Graveyard)` with mandatory structured **Rejection Reason Code(s)** (e.g., `RENT_TOO_HIGH`, `TITLE_UNCLEAR`, `FLOOD_ZONE`, `TRANSFORMER_OVERLOADED`, `ROAD_RESERVE`, `NO_SUBLETTING`) and free-text notes.
 - **FR-4.3 Re-Evaluation Support:** Graveyard plots remain visible as a toggleable map layer and can be reopened into a new Search Ring if underlying facts change (e.g., KPLC upgrades a transformer or landlord lowers rent), preserving full historical rejection records.
 
@@ -134,7 +134,7 @@ Enforce explicit stage transitions with auditable exit gates:
   - Lease duration (target `5–10 years`), renewal options, escalation rate & frequency (e.g., `7.5% every 2 years`).
   - **Rent-free mobilization/permitting grace period** (days/months).
   - **Conditional Escape Clause** flag (right to exit penalty-free if KPLC power or permits fail within `N` days).
-  - **Sub-letting / Ecosystem Partner Clause** (explicitly permitting café, repair, shower micro-tenants).
+  - **Sub-letting / Ecosystem Partner Clause** (explicitly permitting **Pumzika Zone** café, repair, shower micro-tenants).
   - **Equipment Removal / Modular Skid Exit Rights** (right to remove solar canopy, chargers, and cabinets at end of term).
 - **FR-7.4 Document Vault:** Secure versioned file storage (local volume behind pluggable S3/R2 storage interface) for scanned titles, IDs, signed LOIs, leases, utility bills, and TSS CAD/PDF layouts.
 
@@ -143,7 +143,7 @@ Track per-candidate pre-construction approvals as structured work items with age
 - **DSO / Grid Interconnection (Kenya: KPLC):** Transformer ID/GPS, existing vs. new 3-phase supply, load application ref, site inspection date, quotation amount & validity, payment status, wayleave/trenching permit, energization date.
 - **Energy Regulator (Kenya: EPRA):** Electrical installation compliance, licensed electrical contractor sign-off, EV charging tariff/station authorization.
 - **Environmental (Kenya: NEMA):** Summary Project Report (SPR) / EIA submission, drainage/septic & repair-bay waste oil compliance, license number.
-- **Municipal / County Government (e.g., Nairobi City County):** Land-use/zoning confirmation, canopy/civil building plan approval, Single Business Permit (SBP), **Public Health Certificate** (mandatory for café & shower/restroom facilities), and **Fire Safety Clearance** (mandatory for commercial lithium battery charging & storage).
+- **Municipal / County Government (e.g., Nairobi City County):** Land-use/zoning confirmation, canopy/civil building plan approval, Single Business Permit (SBP), **Public Health Certificate** (mandatory for **Pumzika Zone** café & shower/restroom facilities), and **Fire Safety Clearance** (mandatory for commercial lithium battery charging & storage).
 
 ### FR-9: Map View, Operational Inventory Handoff & Agentic Workflows
 - **FR-9.1 Interactive GIS Map View:** Single map interface with toggleable layers:

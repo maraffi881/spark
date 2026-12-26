@@ -5,8 +5,8 @@ import { getCapabilities } from "../lib/permissions";
 import type { RoleCapabilities } from "../lib/permissions";
 import type { HealthResponse, UserResponse } from "../types/api";
 
-const DEV_DEFAULT_PASSWORD = "spark-dev-pass";
-const CACHED_USER_KEY = "spark_site_planner_cached_user";
+const DEV_DEFAULT_PASSWORD = "voltbay-dev-pass";
+const CACHED_USER_KEY = "voltbay_site_planner_cached_user";
 
 function getCachedUser(): UserResponse | null {
   try {
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to connect to SPARK Site Planner API"
+            : "Unable to connect to VoltBay Site Planner API"
         );
       }
     } finally {

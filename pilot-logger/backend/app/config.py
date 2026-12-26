@@ -11,7 +11,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "SPARK Pilot #1 Logger"
+    app_name: str = "VoltBay Pilot #1 Logger"
     environment: str = "development"
 
     # Supports both SQLite (default standalone) and PostgreSQL:
@@ -30,8 +30,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173"
 
     # Station defaults (seeded once into station_settings table)
-    default_station_name: str = "SPARK Pilot #1 — Nairobi Vocational School"
-    default_station_code: str = "SPARK-KE-NBO-001"
+    default_station_name: str = "VoltBay Pilot #1 — Nairobi Vocational School"
+    default_station_code: str = "VB-KE-NBO-001"
     default_num_bays: int = 6
     default_kes_per_usd: float = 129.0
     default_kplc_tariff_kes_per_kwh: float = 24.5

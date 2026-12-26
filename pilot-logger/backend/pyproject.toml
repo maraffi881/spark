@@ -1,7 +1,7 @@
 [project]
-name = "spark-pilot-logger"
+name = "voltbay-pilot-logger"
 version = "0.1.0"
-description = "Standalone Pilot #1 Session & Unit Economics Logger for SPARK's Nairobi vocational school pilot"
+description = "Standalone Pilot #1 Session & Unit Economics Logger for VoltBay's Nairobi vocational school pilot"
 requires-python = ">=3.9"
 dependencies = [
     "fastapi>=0.115.0",

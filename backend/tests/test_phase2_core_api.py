@@ -198,9 +198,9 @@ def test_3yr_cost_delta_math_with_lease_and_fallback() -> None:
 async def test_crud_orgs_leads_rings_and_map_geojson(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    admin_hdr = await _login(client, "admin@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     # Create & PATCH organization
     org_resp = await client.post(
@@ -348,7 +348,7 @@ async def test_crud_orgs_leads_rings_and_map_geojson(
 async def test_postgis_graveyard_proximity_on_create_and_move(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    acq_hdr = await _login(client, "acq@spark.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
     ring1_id = sid("ring:KE-NBO-R001")
 
     # 1. Create candidate ~8m from seeded Graveyard lot KE-NBO-R001-D (36.8932, -1.2248)
@@ -409,9 +409,9 @@ async def test_postgis_graveyard_proximity_on_create_and_move(
 async def test_postgis_search_ring_cannibalization_checks(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    acq_hdr = await _login(client, "acq@spark.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
 
-    # 1. Ring ~350m from Pilot #1 (SPARK-KE-NBO-001 at 36.8450, -1.2833) -> op site conflict
+    # 1. Ring ~350m from Pilot #1 (VB-KE-NBO-001 at 36.8450, -1.2833) -> op site conflict
     r1_resp = await client.post(
         "/api/v1/search-rings",
         headers=acq_hdr,
@@ -430,7 +430,7 @@ async def test_postgis_search_ring_cannibalization_checks(
     cannib1 = r1_data["cannibalization_check"]
     assert cannib1["has_conflict"] is True
     assert any(
-        c["inventory_site_id"] == "SPARK-KE-NBO-001"
+        c["inventory_site_id"] == "VB-KE-NBO-001"
         for c in cannib1["operational_site_conflicts"]
     )
     assert r1_data["nearest_live_site_m"] < 500
@@ -482,8 +482,8 @@ async def test_postgis_search_ring_cannibalization_checks(
 async def test_knockout_blocking_admin_waiver_and_graveyard_reopen(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    admin_hdr = await _login(client, "admin@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
     ring1_id = sid("ring:KE-NBO-R001")
     ring2_id = sid("ring:KE-NBO-R002")
 
@@ -634,12 +634,12 @@ async def test_knockout_blocking_admin_waiver_and_graveyard_reopen(
 async def test_scoring_cost_delta_and_full_stage_gate_lifecycle(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    admin_hdr = await _login(client, "admin@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
-    eng_hdr = await _login(client, "engineer@spark.ke")
-    legal_hdr = await _login(client, "legal@spark.ke")
-    scout_hdr = await _login(client, "scout@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
+    eng_hdr = await _login(client, "engineer@voltbay.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
+    scout_hdr = await _login(client, "scout@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     # 1. Fetch active rubric
     rubric_resp = await client.get("/api/v1/rubrics/active", headers=viewer_hdr)
@@ -937,12 +937,12 @@ async def test_scoring_cost_delta_and_full_stage_gate_lifecycle(
         headers=admin_hdr,
         json={
             "target_stage": "GRADUATED_TO_INVENTORY",
-            "inventory_site_id": "SPARK-KE-NBO-TEST-099",
+            "inventory_site_id": "VB-KE-NBO-TEST-099",
         },
     )
     assert grad_ok.status_code == 200
     assert grad_ok.json()["current_stage"] == "GRADUATED_TO_INVENTORY"
-    assert grad_ok.json()["inventory_site_id"] == "SPARK-KE-NBO-TEST-099"
+    assert grad_ok.json()["inventory_site_id"] == "VB-KE-NBO-TEST-099"
 
     # Verify immutable activity_audit_log recorded every transition, knockout & score change
     async with async_session_factory() as session:
@@ -962,9 +962,9 @@ async def test_scoring_cost_delta_and_full_stage_gate_lifecycle(
 async def test_rbac_matrix_and_amber_tier_and_ring_lead_linking(
     client: AsyncClient, cleanup_registry: dict[str, list[uuid.UUID]]
 ) -> None:
-    acq_hdr = await _login(client, "acq@spark.ke")
-    scout_hdr = await _login(client, "scout@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
+    scout_hdr = await _login(client, "scout@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     ring1_id = sid("ring:KE-NBO-R001")
     cand_a_id = sid("candidate:KE-NBO-R001-A")

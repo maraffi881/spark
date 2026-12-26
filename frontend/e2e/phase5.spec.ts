@@ -33,7 +33,7 @@ asyncio.run(run())
   execFileSync(py, ["-c", script], { cwd: backendDir, stdio: "inherit" });
 }
 
-test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Draft & GIS Enrichment", () => {
+test.describe("VoltBay Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Draft & GIS Enrichment", () => {
   test.beforeAll(() => {
     cleanupE2eScoutRows();
   });
@@ -57,13 +57,13 @@ test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Dr
 
     // Inject controllable geolocation mock so we can verify >50m warning and <=50m lock
     await page.addInitScript(() => {
-      (window as unknown as { __sparkMockAccuracy: number }).__sparkMockAccuracy = 88.5;
+      (window as unknown as { __voltbayMockAccuracy: number }).__voltbayMockAccuracy = 88.5;
       Object.defineProperty(navigator, "geolocation", {
         configurable: true,
         value: {
           getCurrentPosition: (success: PositionCallback) => {
             const acc =
-              (window as unknown as { __sparkMockAccuracy: number }).__sparkMockAccuracy ?? 10.0;
+              (window as unknown as { __voltbayMockAccuracy: number }).__voltbayMockAccuracy ?? 10.0;
             success({
               coords: {
                 latitude: -1.22172,
@@ -98,13 +98,14 @@ test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Dr
       start_url: string;
       display: string;
     };
-    expect(manifest.name).toBe("SPARK Site Scout");
+    expect(manifest.name).toBe("VoltBay Site Planner");
+    expect(manifest.short_name).toBe("VoltBay Scout");
     expect(manifest.start_url).toBe("/scout");
     expect(manifest.display).toBe("standalone");
 
     // 2. Open /scout on mobile viewport and sign in as Field Scout
     await page.goto("/scout");
-    await expect(page.getByRole("heading", { name: "SPARK Field Scout" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "VoltBay Field Scout" })).toBeVisible();
     await page.getByRole("button", { name: /Peter Kamau/i }).click();
     await expect(page.getByRole("heading", { name: "Capture Plot Coordinates" })).toBeVisible();
 
@@ -122,7 +123,7 @@ test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Dr
 
     // Now improve GPS accuracy to 9.4m and re-lock
     await page.evaluate(() => {
-      (window as unknown as { __sparkMockAccuracy: number }).__sparkMockAccuracy = 9.4;
+      (window as unknown as { __voltbayMockAccuracy: number }).__voltbayMockAccuracy = 9.4;
     });
     await page.getByRole("button", { name: /Re-lock High-Accuracy GPS/i }).click();
     await expect(page.getByText("Strong GPS Lock")).toBeVisible();
@@ -202,7 +203,7 @@ test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Dr
     await page.goto(candidateHref!);
 
     // Switch role to Acquisition Manager so we can apply AI Draft
-    await page.locator("#dev-role-switcher").selectOption("acq@spark.ke");
+    await page.locator("#dev-role-switcher").selectOption("acq@voltbay.ke");
     await expect(
       page.getByRole("heading", { name: "E2E Offline Scout Corner Lot" })
     ).toBeVisible();

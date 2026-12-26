@@ -76,12 +76,12 @@ export interface CachedSearchRing {
   cached_at: string;
 }
 
-export class SparkScoutDatabase extends Dexie {
+export class VoltBayScoutDatabase extends Dexie {
   submissions!: Table<LocalScoutSubmission, string>;
   cachedRings!: Table<CachedSearchRing, string>;
 
   constructor() {
-    super("spark_scout_pwa_v1");
+    super("voltbay_scout_pwa_v1");
     this.version(1).stores({
       submissions: "client_local_id, sync_status, created_at, updated_at, search_ring_id",
       cachedRings: "id, ring_code, status",
@@ -89,7 +89,7 @@ export class SparkScoutDatabase extends Dexie {
   }
 }
 
-export const scoutDb = new SparkScoutDatabase();
+export const scoutDb = new VoltBayScoutDatabase();
 
 export function generateClientLocalId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {

@@ -34,7 +34,7 @@ export function HandoffTab({
 }: HandoffTabProps) {
   const { capabilities } = useAuth();
   const [inventoryId, setInventoryId] = useState(
-    readiness?.suggested_inventory_site_id ?? `SPARK-${candidate.candidate_code}`
+    readiness?.suggested_inventory_site_id ?? `VB-${candidate.candidate_code}`
   );
   const [moveSiblings, setMoveSiblings] = useState(true);
   const [notes, setNotes] = useState("");
@@ -270,7 +270,7 @@ export function HandoffTab({
                     required
                     value={inventoryId}
                     onChange={(e) => setInventoryId(e.target.value)}
-                    placeholder="SPARK-KE-NBO-002"
+                    placeholder="VB-KE-NBO-002"
                     className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm font-bold text-white focus:border-emerald-500 focus:outline-none"
                   />
                   <p className="mt-1 text-[10px] text-slate-500">

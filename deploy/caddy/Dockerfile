@@ -1,4 +1,4 @@
-# SPARK Site Planner — Production Caddy Reverse Proxy + Static Vite SPA/PWA
+# VoltBay Site Planner — Production Caddy Reverse Proxy + Static Vite SPA/PWA
 FROM node:22-alpine AS frontend-builder
 
 WORKDIR /build

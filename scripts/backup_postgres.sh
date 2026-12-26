@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPARK Site Planner — Automated PostgreSQL/PostGIS Backup Script (pg_dump)
+# VoltBay Site Planner — Automated PostgreSQL/PostGIS Backup Script (pg_dump)
 #
 # Supports two modes:
 #   1. Docker Compose mode (default on VPS): uses `docker compose exec -T postgres pg_dump`

@@ -65,7 +65,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="0.1.0",
-    description="Standalone Pilot #1 Session & Unit Economics Logger for SPARK Nairobi.",
+    description="Standalone Pilot #1 Session & Unit Economics Logger for VoltBay Nairobi.",
     lifespan=lifespan,
 )
 
@@ -689,7 +689,7 @@ def download_sessions_csv(
     _actor: str = Depends(get_current_actor),
 ):
     content = export_sessions_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"spark-pilot-sessions-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
+    filename = f"voltbay-pilot-sessions-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",
@@ -705,7 +705,7 @@ def download_daily_logs_csv(
     _actor: str = Depends(get_current_actor),
 ):
     content = export_daily_logs_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"spark-pilot-daily-logs-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
+    filename = f"voltbay-pilot-daily-logs-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",
@@ -721,7 +721,7 @@ def download_unit_economics_csv(
     _actor: str = Depends(get_current_actor),
 ):
     content = export_unit_economics_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"spark-pilot-unit-economics-{start_date or '30d'}-to-{end_date or 'latest'}.csv"
+    filename = f"voltbay-pilot-unit-economics-{start_date or '30d'}-to-{end_date or 'latest'}.csv"
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",

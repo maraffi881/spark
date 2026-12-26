@@ -319,7 +319,7 @@ def test_unit_economics_dashboard_and_csv_exports(client):
 def test_tailscale_auth_mode_enforced(client, monkeypatch):
     cfg = get_settings()
     monkeypatch.setattr(cfg, "auth_mode", "tailscale")
-    monkeypatch.setattr(cfg, "tailscale_allowed_users", "grace@spark.ke,investor@spark.ke")
+    monkeypatch.setattr(cfg, "tailscale_allowed_users", "grace@voltbay.ke,investor@voltbay.ke")
 
     assert client.get("/api/health").status_code == 200
     assert client.get("/api/v1/me").status_code == 401
@@ -327,6 +327,6 @@ def test_tailscale_auth_mode_enforced(client, monkeypatch):
         client.get("/api/v1/me", headers={"Tailscale-User-Login": "stranger@other.org"}).status_code
         == 403
     )
-    ok = client.get("/api/v1/me", headers={"Tailscale-User-Login": "grace@spark.ke"})
+    ok = client.get("/api/v1/me", headers={"Tailscale-User-Login": "grace@voltbay.ke"})
     assert ok.status_code == 200
-    assert ok.json()["actor"] == "grace@spark.ke"
+    assert ok.json()["actor"] == "grace@voltbay.ke"

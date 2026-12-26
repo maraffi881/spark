@@ -172,8 +172,8 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     used_shower=used_shower,
                     used_phone_charge=used_phone_charge,
                     notes="Demo training session" if payment_status == "WAIVED" else None,
-                    checked_in_by=rng.choice(["grace@spark.ke", "david@spark.ke"]),
-                    checked_out_by=rng.choice(["grace@spark.ke", "david@spark.ke"]),
+                    checked_in_by=rng.choice(["grace@voltbay.ke", "david@voltbay.ke"]),
+                    checked_out_by=rng.choice(["grace@voltbay.ke", "david@voltbay.ke"]),
                 )
             )
             sessions_created += 1
@@ -215,7 +215,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     outage_minutes=outage_min,
                     outage_count=outage_cnt,
                     outage_notes=outage_note,
-                    logged_by="grace@spark.ke",
+                    logged_by="grace@voltbay.ke",
                 )
             )
             grid_created += 1
@@ -233,7 +233,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     period_end=d,
                     amount_kes=station.default_cafe_rent_kes,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
-                    logged_by="grace@spark.ke",
+                    logged_by="grace@voltbay.ke",
                 )
             )
             rent_created += 1
@@ -249,7 +249,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     period_end=d,
                     amount_kes=station.default_shower_rent_kes,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
-                    logged_by="grace@spark.ke",
+                    logged_by="grace@voltbay.ke",
                 )
             )
             rent_created += 1
@@ -267,7 +267,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     amount_kes=station.default_mechanic_rent_kes * 6,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
                     notes="Weekly stall rent (Mon–Sat)",
-                    logged_by="david@spark.ke",
+                    logged_by="david@voltbay.ke",
                 )
             )
             rent_created += 1
@@ -291,7 +291,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                         description=desc if d.day == 1 else f"{desc} (prorated)",
                         amount_kes=round((amt * prorate) / 50.0) * 50.0,
                         is_recurring_monthly=True,
-                        logged_by="ops@spark.ke",
+                        logged_by="ops@voltbay.ke",
                     )
                 )
                 opex_created += 1
@@ -312,7 +312,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     description=item[1],
                     amount_kes=item[2],
                     is_recurring_monthly=False,
-                    logged_by="david@spark.ke",
+                    logged_by="david@voltbay.ke",
                 )
             )
             opex_created += 1
@@ -336,7 +336,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                 start_soc_pct=soc,
                 initial_meter_kwh=bay_meters[bay],
                 payment_status="PENDING",
-                checked_in_by="grace@spark.ke",
+                checked_in_by="grace@voltbay.ke",
             )
         )
         sessions_created += 1

@@ -12,7 +12,6 @@ import {
   Skull,
   Smartphone,
   X,
-  Zap,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { ROLE_LABELS } from "../../lib/domain";
@@ -57,13 +56,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
 
           <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-400">
-              <Zap className="h-4 w-4" />
+            <div className="flex h-8 shrink-0 items-center rounded-md bg-white px-2 py-1 shadow-xs ring-1 ring-slate-200/80">
+              <img
+                src="/branding/voltbay-logo-primary.png"
+                alt="VoltBay"
+                className="h-5 w-auto object-contain"
+              />
             </div>
             <div className="leading-tight">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold tracking-tight text-white">SPARK</span>
-                <span className="text-xs font-medium text-slate-400">Site Planner</span>
+                <span className="text-xs font-semibold text-slate-200">Site Planner</span>
               </div>
               <p className="hidden text-[10px] uppercase tracking-wider text-emerald-400/90 sm:block">
                 Nairobi Rollout GIS

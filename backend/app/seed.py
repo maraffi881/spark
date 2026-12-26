@@ -55,7 +55,7 @@ from app.models.site_planner import (
 )
 
 SEED_NAMESPACE = uuid.UUID("7f3b5f84-2b4d-4d4a-94c6-1f90f0a4b101")
-DEV_PASSWORD = "spark-dev-pass"
+DEV_PASSWORD = "voltbay-dev-pass"
 
 
 def sid(name: str) -> uuid.UUID:
@@ -156,9 +156,9 @@ RUBRIC_V1_CRITERIA: list[dict] = [
         "name": "Water & Sanitation",
         "weight": Decimal("4.00"),
         "stage": CollectionStage.FIRST_VISIT,
-        "a1": "No water line or sewer/septic option (kills cafe and rider dwell comfort)",
+        "a1": "No water line or sewer/septic option (kills Pumzika Zone café and rider dwell comfort)",
         "a3": "Borehole/tanker feasible; space for septic/biogas",
-        "a5": "Piped municipal water and drainage on-site (clean restrooms are a major rider retention driver)",
+        "a5": "Piped municipal water and drainage on-site (clean Pumzika Zone restrooms/showers drive rider retention)",
     },
     # D. Commercial & Legal Terms — 15 Points
     {
@@ -195,7 +195,7 @@ RUBRIC_V1_CRITERIA: list[dict] = [
     {
         "category": RubricCategoryCode.ECOSYSTEM_PARTNER,
         "code": "CAFE_WALKIN_POTENTIAL",
-        "name": "Cafe Walk-In Potential",
+        "name": "Pumzika Zone Café Walk-In Potential",
         "weight": Decimal("5.00"),
         "stage": CollectionStage.FIRST_VISIT,
         "a1": "Relies 100% on charging riders; dead between rush hours",
@@ -233,30 +233,42 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
 
     # 1. Users (6 roles)
     user_specs = [
-        ("admin", "admin@spark.ke", "Wanjiku Mwangi", "+254700100001", UserRole.ADMIN),
-        ("acq", "acq@spark.ke", "Brian Otieno", "+254700100002", UserRole.ACQUISITION_MGR),
-        ("scout", "scout@spark.ke", "Peter Kamau", "+254700100003", UserRole.FIELD_SCOUT),
-        ("eng", "engineer@spark.ke", "Faith Chebet", "+254700100004", UserRole.ENGINEER),
-        ("legal", "legal@spark.ke", "David Njoroge", "+254700100005", UserRole.LEGAL),
-        ("viewer", "investor@spark.ke", "Elena Lindqvist", "+254700100006", UserRole.VIEWER),
+        ("admin", "admin@voltbay.ke", "Wanjiku Mwangi", "+254700100001", UserRole.ADMIN),
+        ("acq", "acq@voltbay.ke", "Brian Otieno", "+254700100002", UserRole.ACQUISITION_MGR),
+        ("scout", "scout@voltbay.ke", "Peter Kamau", "+254700100003", UserRole.FIELD_SCOUT),
+        ("eng", "engineer@voltbay.ke", "Faith Chebet", "+254700100004", UserRole.ENGINEER),
+        ("legal", "legal@voltbay.ke", "David Njoroge", "+254700100005", UserRole.LEGAL),
+        ("viewer", "investor@voltbay.ke", "Elena Lindqvist", "+254700100006", UserRole.VIEWER),
     ]
     users: dict[str, User] = {}
     for key, email, name, phone, role in user_specs:
         uid = sid(f"user:{key}")
-        users[key] = await _upsert_by_pk(
-            session,
-            User,
-            uid,
-            {
-                "id": uid,
-                "email": email,
-                "full_name": name,
-                "phone_e164": phone,
-                "role": role,
-                "password_hash": pw_hash,
-                "is_active": True,
-            },
-        )
+        existing_user = await session.get(User, uid)
+        if existing_user is not None:
+            if existing_user.email.endswith("@spark.ke"):
+                conflict = (
+                    await session.execute(select(User).where(User.email == email))
+                ).scalar_one_or_none()
+                if conflict is None:
+                    existing_user.email = email
+                    existing_user.password_hash = pw_hash
+                    await session.flush()
+            users[key] = existing_user
+        else:
+            users[key] = await _upsert_by_pk(
+                session,
+                User,
+                uid,
+                {
+                    "id": uid,
+                    "email": email,
+                    "full_name": name,
+                    "phone_e164": phone,
+                    "role": role,
+                    "password_hash": pw_hash,
+                    "is_active": True,
+                },
+            )
 
     # 2. Rubric v1.0-kenya + 14 criteria
     rubric_id = sid("rubric:v1.0-kenya")
@@ -327,7 +339,7 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
             "expansion@rvforecourts.co.ke",
             "P051990211Q",
             KycStatus.VERIFIED,
-            "Regional fuel station chain exploring EV charging + rider cafe co-location.",
+            "Regional fuel station chain exploring EV charging + Pumzika Zone rider café co-location.",
         ),
         (
             "sunton_landlord",
@@ -374,7 +386,13 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
         )
 
     # 4. Operational Site Mirror — Pilot #1 at Nairobi Vocational School
-    pilot_id = "SPARK-KE-NBO-001"
+    legacy_pilot_id = "SPARK-KE-NBO-001"
+    pilot_id = "VB-KE-NBO-001"
+    legacy_pilot = await session.get(OperationalSiteMirror, legacy_pilot_id)
+    if legacy_pilot is not None:
+        await session.delete(legacy_pilot)
+        await session.flush()
+
     await _upsert_by_pk(
         session,
         OperationalSiteMirror,
@@ -418,7 +436,7 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
             92,
             78,
             220,
-            "High midday wait times near market; riders ask for secure battery charging + affordable shower & tea.",
+            "High midday wait times near market; riders ask for secure battery charging + Pumzika Zone shower & tea lounge.",
             DemandLeadStatus.ASSIGNED_TO_RING,
         ),
         (
@@ -644,7 +662,7 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
             "distance_to_3phase_m": 42,
             "transformer_headroom_kva": Decimal("180.00"),
             "soil_type": SoilType.COMPACTED_MURRAM,
-            "drainage_plan": "Tie into municipal roadside culvert + 10m3 septic tank behind shower block.",
+            "drainage_plan": "Tie into municipal roadside culvert + 10m3 septic tank behind Pumzika Zone shower block.",
             "planned_charging_bays": 22,
             "planned_solar_kwp": Decimal("32.50"),
             "planned_bess_kwh": Decimal("60.00"),
@@ -739,7 +757,7 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
             Decimal("15000.00"),
             None,
             date(2027, 1, 18),
-            "Required before opening cafe & rider shower block.",
+            "Required before opening Pumzika Zone café & rider shower block.",
         ),
         (
             PermitCategory.FIRE_SAFETY_BATTERY,

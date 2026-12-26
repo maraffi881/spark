@@ -30,7 +30,7 @@ from app.routers import (
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_DEV_JWT_SECRET = "spark-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
+_DEFAULT_DEV_JWT_SECRET = "voltbay-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
 
 
 def validate_runtime_security_config(settings: Settings) -> None:

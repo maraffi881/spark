@@ -1,6 +1,6 @@
-# SPARK Site Planner — Single-VPS Production Deployment Guide (Tailscale Private Access)
+# VoltBay Site Planner — Single-VPS Production Deployment Guide (Tailscale Private Access)
 
-This guide walks through deploying **SPARK Site Planner** on a single Linux VPS (e.g., **Hetzner Cloud CX32/CPX31** or **DigitalOcean Basic 4 GB**, Ubuntu 24.04 LTS) with **zero public application ports** using **Tailscale Serve**, **Caddy**, **FastAPI**, and **PostgreSQL 16 + PostGIS**.
+This guide walks through deploying **VoltBay Site Planner** on a single Linux VPS (e.g., **Hetzner Cloud CX32/CPX31** or **DigitalOcean Basic 4 GB**, Ubuntu 24.04 LTS) with **zero public application ports** using **Tailscale Serve**, **Caddy**, **FastAPI**, and **PostgreSQL 16 + PostGIS**.
 
 ---
 
@@ -9,8 +9,8 @@ This guide walks through deploying **SPARK Site Planner** on a single Linux VPS 
 ```text
 Tailscale Mesh VPN (WireGuard + MagicDNS HTTPS)
    │
-   ▼  https://spark-planner.<tailnet>.ts.net  (TLS terminated by Tailscale Serve)
-   │  Injects tamper-proof `Tailscale-User-Login: user@spark.ke`
+   ▼  https://voltbay-planner.<tailnet>.ts.net  (TLS terminated by Tailscale Serve)
+   │  Injects tamper-proof `Tailscale-User-Login: user@voltbay.ke`
    │
 [Host Loopback 127.0.0.1:8080]  <-- Unreachable from public internet
    │
@@ -64,39 +64,39 @@ sudo ufw status verbose
 curl -fsSL https://tailscale.com/install.sh | sh
 
 # Join your tailnet with a descriptive hostname and Tailscale SSH enabled
-sudo tailscale up --hostname=spark-planner --ssh
+sudo tailscale up --hostname=voltbay-planner --ssh
 ```
 
 In the **Tailscale Admin Console**:
 1. Enable **MagicDNS** and **HTTPS Certificates** (under *DNS* settings).
-2. Restrict access to the VPS in **Access Controls (ACLs)** so only approved SPARK groups can reach `tag:spark-planner` on port `443`:
+2. Restrict access to the VPS in **Access Controls (ACLs)** so only approved VoltBay groups can reach `tag:voltbay-planner` on port `443`:
 
 ```jsonc
 {
   "tagOwners": {
-    "tag:spark-planner": ["autogroup:admin"]
+    "tag:voltbay-planner": ["autogroup:admin"]
   },
   "groups": {
-    "group:spark-team": ["admin@spark.ke", "acq@spark.ke", "engineer@spark.ke", "legal@spark.ke"],
-    "group:spark-scouts": ["scout@spark.ke"],
-    "group:spark-investors": ["investor@spark.ke"]
+    "group:voltbay-team": ["admin@voltbay.ke", "acq@voltbay.ke", "engineer@voltbay.ke", "legal@voltbay.ke"],
+    "group:voltbay-scouts": ["scout@voltbay.ke"],
+    "group:voltbay-investors": ["investor@voltbay.ke"]
   },
   "acls": [
     {
       "action": "accept",
-      "src": ["group:spark-team", "group:spark-scouts", "group:spark-investors"],
-      "dst": ["tag:spark-planner:443"]
+      "src": ["group:voltbay-team", "group:voltbay-scouts", "group:voltbay-investors"],
+      "dst": ["tag:voltbay-planner:443"]
     },
     {
       "action": "accept",
       "src": ["autogroup:admin"],
-      "dst": ["tag:spark-planner:22"]
+      "dst": ["tag:voltbay-planner:22"]
     }
   ]
 }
 ```
 
-Once Tailscale SSH works (`ssh user@spark-planner`), close public port `22`:
+Once Tailscale SSH works (`ssh user@voltbay-planner`), close public port `22`:
 ```bash
 sudo ufw delete allow 22/tcp
 ```
@@ -127,7 +127,7 @@ Required settings in `.env.prod`:
 - `AUTH_MODE=tailscale`
 - `REQUIRE_SECURE_CONFIG=true`
 - `JWT_SECRET=<generated 64-char hex>`
-- `CORS_ORIGINS=https://spark-planner.<your-tailnet>.ts.net` *(exact MagicDNS URL, no trailing slash)*
+- `CORS_ORIGINS=https://voltbay-planner.<your-tailnet>.ts.net` *(exact MagicDNS URL, no trailing slash)*
 - `GEMINI_API_KEY=<your Gemini API key>` *(optional; deterministic fallbacks work if unset)*
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `ALERT_DIGEST_RECIPIENTS` *(optional; enables Pipeline Chaser email digests)*
 - `STORAGE_BACKEND=local` *(stores vaulted media in `/opt/spark/data/media`)* or `STORAGE_BACKEND=s3` *(Cloudflare R2 / AWS S3)*
@@ -173,9 +173,9 @@ sudo tailscale serve --bg --https=443 http://127.0.0.1:8080
 tailscale serve status
 ```
 
-Open `https://spark-planner.<your-tailnet>.ts.net` from any device on your tailnet:
+Open `https://voltbay-planner.<your-tailnet>.ts.net` from any device on your tailnet:
 - Desktop console authenticates automatically via `Tailscale-User-Login` (zero password prompt).
-- Mobile Field Scouts install the offline-first PWA directly from `https://spark-planner.<your-tailnet>.ts.net/scout` ("Add to Home Screen" on Android/iOS).
+- Mobile Field Scouts install the offline-first PWA directly from `https://voltbay-planner.<your-tailnet>.ts.net/scout` ("Add to Home Screen" on Android/iOS).
 
 ### Optional Pattern for Contracted Field Scouts Outside Your Tailnet
 If temporary scouts cannot join your main Tailscale tailnet:

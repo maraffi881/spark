@@ -11,7 +11,7 @@ export const QUICK_KNOCKOUT_FLAGS: { code: string; label: string }[] = [
   { code: "PERMANENT_SHADING_25PCT", label: "Heavy Permanent Shading" },
   { code: "MIN_FOOTPRINT_250SQM", label: "Under 250 m² Space" },
   { code: "TITLE_AUTHORITY", label: "Unclear Title / Broker Only" },
-  { code: "NO_SUBLETTING_COMMERCIAL", label: "No Café / Subletting Allowed" },
+  { code: "NO_SUBLETTING_COMMERCIAL", label: "No Pumzika Zone / Subletting Allowed" },
 ];
 
 interface Step3VoiceNotesProps {

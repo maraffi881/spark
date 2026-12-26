@@ -23,7 +23,7 @@ export function StageStepper({
   const [transitioningTo, setTransitioningTo] = useState<CandidateStage | null>(null);
   const [gateError, setGateError] = useState<{ message: string; details?: string[] } | null>(null);
   const [inventoryIdInput, setInventoryIdInput] = useState(
-    candidate.inventory_site_id ?? `SPARK-${candidate.candidate_code}`
+    candidate.inventory_site_id ?? `VB-${candidate.candidate_code}`
   );
 
   const currentIdx = LINEAR_STAGES.findIndex((s) => s.stage === candidate.stage);
@@ -143,7 +143,7 @@ export function StageStepper({
                     value={inventoryIdInput}
                     onChange={(e) => setInventoryIdInput(e.target.value)}
                     aria-label="Inventory Site ID"
-                    placeholder="SPARK-KE-NBO-002"
+                    placeholder="VB-KE-NBO-002"
                     className="w-44 rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
                   />
                 )}

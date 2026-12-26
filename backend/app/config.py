@@ -13,7 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "SPARK Site Planner API"
+    app_name: str = "VoltBay Site Planner API"
     app_version: str = "0.1.0"
 
     database_url: str = (
@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     )
 
     auth_mode: Literal["jwt_dev", "tailscale"] = "jwt_dev"
-    jwt_secret: str = "spark-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
+    jwt_secret: str = "voltbay-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 720
     tailscale_user_header: str = "Tailscale-User-Login"
@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from_email: str = "spark-alerts@localhost"
+    smtp_from_email: str = "voltbay-alerts@localhost"
     smtp_use_tls: bool = True
     alert_digest_recipients: str = ""
 

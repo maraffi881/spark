@@ -1,4 +1,4 @@
-# SPARK Site Planner — Data Model Specification
+# VoltBay Site Planner — Data Model Specification
 
 **Version:** 1.1 *(Mobile PWA–Only Field Intake)*  
 **Target Engine:** PostgreSQL 16 + PostGIS (`EPSG:4326` / WGS84)  
@@ -258,7 +258,7 @@ erDiagram
 | `planned_charging_bays` | `INT` | Target `18–24` |
 | `planned_solar_kwp` | `NUMERIC(6,2)` | Canopy PV sizing |
 | `planned_bess_kwh` | `NUMERIC(6,2)` | On-site battery buffer sizing |
-| `ecosystem_stalls_json` | `JSONB` | Planned m² allocation (`cafe`, `repair`, `shower`, `restroom`) |
+| `ecosystem_stalls_json` | `JSONB` | Planned **Pumzika Zone** m² allocation (`cafe`, `repair`, `shower`, `restroom`) |
 | `binding_capex_civil` | `NUMERIC(14,2)` | |
 | `binding_capex_grid` | `NUMERIC(14,2)` | |
 | `binding_capex_solar_power` | `NUMERIC(14,2)` | |
@@ -286,7 +286,7 @@ erDiagram
 | `escalation_pct` | `NUMERIC(5,2)` | e.g., `7.5` |
 | `escalation_interval_months` | `INT` | e.g., `24` |
 | `has_permit_escape_clause` | `BOOLEAN` | Critical risk gate: exit if KPLC/NEMA fails |
-| `permits_subletting_ecosystem` | `BOOLEAN` | Required for café/repair/shower tenants |
+| `permits_subletting_ecosystem` | `BOOLEAN` | Required for **Pumzika Zone** café/repair/shower tenants |
 | `has_equipment_removal_right` | `BOOLEAN` | Protects modular skid & solar CapEx |
 | `signed_date` | `DATE` | |
 | `commencement_date` | `DATE` | |
@@ -321,7 +321,7 @@ erDiagram
 | :--- | :--- | :--- |
 | `id` | `UUID` | PK |
 | `candidate_id` | `UUID` | Unique FK → `site_candidates.id` |
-| `inventory_site_id` | `TEXT` | Unique operational ID (e.g., `"SPARK-KE-NBO-002"`) |
+| `inventory_site_id` | `TEXT` | Unique operational ID (e.g., `"VB-KE-NBO-002"`) |
 | `ntp_issued_by` | `UUID` | FK → `users.id` |
 | `ntp_issued_at` | `TIMESTAMPTZ` | Default `now()` |
 | `snapshot_payload` | `JSONB` | Immutable bundle: coordinates, polygon, lease summary, approved TSS power/bay/solar specs, KPLC & permit refs, media URLs |

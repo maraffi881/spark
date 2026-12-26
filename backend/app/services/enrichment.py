@@ -260,7 +260,7 @@ async def fetch_overpass_pois(
     query = build_overpass_query(lat, lng, radius_m=radius_m)
     headers = {
         "Accept": "application/json",
-        "User-Agent": "SPARK-Site-Planner/1.0 (https://spark.ke)",
+        "User-Agent": "VoltBay-Site-Planner/1.0 (https://voltbay.ke)",
     }
     try:
         if http_client is not None:
@@ -291,7 +291,7 @@ async def fetch_internal_postgis_enrichment(
     exclude_candidate_id: uuid.UUID | None = None,
     graveyard_radius_m: int = 50,
 ) -> dict[str, Any]:
-    """Compute nearest live/building SPARK site, nearest approved ring, and 50m graveyard hits."""
+    """Compute nearest live/building VoltBay site, nearest approved ring, and 50m graveyard hits."""
     nearest_live_row = (
         await db.execute(
             text(

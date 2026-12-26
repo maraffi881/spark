@@ -1,4 +1,4 @@
-# SPARK Site Planner — Implementation Progress
+# VoltBay Site Planner — Implementation Progress
 
 **Current Status:** Phase 6 Complete — All 6 Delivery Phases Implemented, Audited, Tested & Ready for Tailscale Single-VPS Deployment  
 **Deployment Guide:** [DEPLOYMENT_TAILSCALE.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/DEPLOYMENT_TAILSCALE.md)
@@ -103,16 +103,16 @@ npm run dev
 
 ---
 
-## Seeded Dev Accounts (`jwt_dev` password: `spark-dev-pass`)
+## Seeded Dev Accounts (`jwt_dev` password: `voltbay-dev-pass`)
 
 | Email | Role | Person |
 | :--- | :--- | :--- |
-| `admin@spark.ke` | `ADMIN` | Wanjiku Mwangi |
-| `acq@spark.ke` | `ACQUISITION_MGR` | Brian Otieno |
-| `scout@spark.ke` | `FIELD_SCOUT` | Peter Kamau |
-| `engineer@spark.ke` | `ENGINEER` | Faith Chebet |
-| `legal@spark.ke` | `LEGAL` | David Njoroge |
-| `investor@spark.ke` | `VIEWER` | Elena Lindqvist |
+| `admin@voltbay.ke` | `ADMIN` | Wanjiku Mwangi |
+| `acq@voltbay.ke` | `ACQUISITION_MGR` | Brian Otieno |
+| `scout@voltbay.ke` | `FIELD_SCOUT` | Peter Kamau |
+| `engineer@voltbay.ke` | `ENGINEER` | Faith Chebet |
+| `legal@voltbay.ke` | `LEGAL` | David Njoroge |
+| `investor@voltbay.ke` | `VIEWER` | Elena Lindqvist |
 
 ---
 
@@ -124,7 +124,7 @@ npm run dev
 - [x] Implemented pluggable `StorageBackend` (`LocalStorageBackend` with path-traversal protection + `S3StorageBackend` for R2/S3).
 - [x] Implemented dual-mode auth (`AUTH_MODE=jwt_dev` and `AUTH_MODE=tailscale`) + RBAC guards (`ADMIN_ONLY`, `PIPELINE_WRITERS`, `SCOUT_SUBMITTERS`, `ENGINEER_WRITERS`, `LEGAL_WRITERS`, `ALL_AUTHENTICATED`).
 - [x] Implemented `GET /api/health` (live `PostGIS_Version()` + storage check), `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/auth/dev-users`, and `GET /api/auth/users` (Admin-only).
-- [x] Seeded idempotent Nairobi demo dataset: `v1.0-kenya` rubric (14 criteria summing strictly to `100.00`), 6 users, 5 organizations, Pilot #1 (`SPARK-KE-NBO-001`), 3 demand leads, 2 search rings, 4 candidates (`KE-NBO-R001-A` Green 88.80 with TSS/lease/6 permits, `B` Amber backup, `C` Mobile PWA Draft, `D` Graveyard lot).
+- [x] Seeded idempotent Nairobi demo dataset: `v1.0-kenya` rubric (14 criteria summing strictly to `100.00`), 6 users, 5 organizations, Pilot #1 (`VB-KE-NBO-001`), 3 demand leads, 2 search rings, 4 candidates (`KE-NBO-R001-A` Green 88.80 with TSS/lease/6 permits, `B` Amber backup, `C` Mobile PWA Draft, `D` Graveyard lot).
 - [x] Verified Vite + React + TypeScript + Tailwind v4 frontend production build (`npm run build`).
 - [x] Verified `pytest` suite and `ruff check`.
 
@@ -191,10 +191,10 @@ npm run dev
 ## Phase 4 Completed Checklist & API Reference
 
 - [x] **Document Vault (`site_media` via `StorageBackend`):** Implemented authenticated streaming upload/list/download/delete endpoints (`POST/GET /api/v1/candidates/{id}/media`, `GET/DELETE /api/v1/media/{id}`) with MIME allowlist (`JPEG`, `PNG`, `WebP`, `HEIC`, `PDF`, `DXF`, `DWG`, audio, text), 25 MB size limit, filename sanitization, and `media_tag` filtering (`TITLE_DOC`, `LEASE_PDF`, `PERMIT_PDF`, `TSS_DRAWING`, plus scout photo tags). Built reusable frontend `DocumentVaultTab.tsx` using Bearer-authenticated blob fetches for zero presigned-URL CORS/Tailscale issues.
-- [x] **Technical Site Survey (TSS) Module:** Full CRUD API (`/api/v1/candidates/{id}/tss`) + `TssTab.tsx` for Engineers/Admins covering KPLC transformer ID, 3-phase tie-in distance, headroom (kVA), soil type (with Black Cotton soil warning banner), drainage plan, planned bays/solar kWp/BESS kWh, ecosystem stall m² breakdown (`cafe`, `repair`, `shower`, `restroom`), and binding CapEx fields that automatically sync and refresh the server-side **3-Year Cost Delta**.
+- [x] **Technical Site Survey (TSS) Module:** Full CRUD API (`/api/v1/candidates/{id}/tss`) + `TssTab.tsx` for Engineers/Admins covering KPLC transformer ID, 3-phase tie-in distance, headroom (kVA), soil type (with Black Cotton soil warning banner), drainage plan, planned bays/solar kWp/BESS kWh, **Pumzika Zone** ecosystem stall m² breakdown (`cafe`, `repair`, `shower`, `restroom`), and binding CapEx fields that automatically sync and refresh the server-side **3-Year Cost Delta**.
 - [x] **Contracts & Landlord KYC Module:** Full CRUD API (`/api/v1/candidates/{id}/contracts`) + `ContractsTab.tsx` for Legal/Acquisition/Admins covering Landlord org & KYC status updates, Ardhisasa title verification toggle/date, `LOI → Conditional Lease → Active Lease` lifecycle, monthly rent, rent-free grace period, escalation rules (auto-refreshing 3-Year Cost Delta), linked vault documents, and **prominent warning badges** (server-computed `clause_warnings` + UI alert pills) when `has_permit_escape_clause`, `permits_subletting_ecosystem`, or `has_equipment_removal_right` are unchecked.
 - [x] **Regulatory & Utility (DSO) Permits Checklist:** Full CRUD API (`/api/v1/candidates/{id}/permits`) + idempotent `POST .../provision-kenya-checklist` endpoint provisioning the 8 Kenya starter tracks (**KPLC Grid Interconnection**, **EPRA**, **NEMA**, **County Zoning/Change of User**, **County Building/Canopy**, **County SBP**, **Public Health Café/Shower**, **Fire Safety Lithium Charging**) + `PermitsTab.tsx` tracking status, ref #, quoted fee, due/expiry date, blockers, and certificate vault attachments.
-- [x] **Stage 4B Ready-to-Build (NTP) & Immutable Inventory Handoff:** Single-source-of-truth gate evaluator (`app/services/handoff.py`), `GET .../handoff-readiness`, `POST .../graduate-ntp` (Admin-only, enforces Knockouts + 100% Rubric Score + TSS Approved + Ardhisasa Verified + Lease Signed + all mandatory permits Approved), immutable `inventory_handoff_snapshots` with SHA-256 `integrity_sha256` and auto-sequenced `inventory_site_id` (e.g., `SPARK-KE-NBO-002`), `operational_sites_mirror` insert (`BUILDING`), optional sibling move to `RESERVE_BACKUP`, ring transition to `FULFILLED`, **Download JSON** (`GET .../handoff-snapshot/json`), and **Printable Handoff Summary PDF/View** (`HandoffPrintPage.tsx` at `/candidates/:candidateId/handoff-print`).
+- [x] **Stage 4B Ready-to-Build (NTP) & Immutable Inventory Handoff:** Single-source-of-truth gate evaluator (`app/services/handoff.py`), `GET .../handoff-readiness`, `POST .../graduate-ntp` (Admin-only, enforces Knockouts + 100% Rubric Score + TSS Approved + Ardhisasa Verified + Lease Signed + all mandatory permits Approved), immutable `inventory_handoff_snapshots` with SHA-256 `integrity_sha256` and auto-sequenced `inventory_site_id` (e.g., `VB-KE-NBO-002`), `operational_sites_mirror` insert (`BUILDING`), optional sibling move to `RESERVE_BACKUP`, ring transition to `FULFILLED`, **Download JSON** (`GET .../handoff-snapshot/json`), and **Printable Handoff Summary PDF/View** (`HandoffPrintPage.tsx` at `/candidates/:candidateId/handoff-print`).
 - [x] Fixed `OverviewTab.tsx` rent-source label check to match backend `LEASE_CONTRACT`.
 - [x] Verified `ruff check app tests` (`All checks passed!`), `pytest -v` (**18 passed in 9.80s**, covering all Phase 1–4 API, RBAC, cost-delta, gate enforcement & immutability tests), `npm run build` (0 TypeScript errors), and Playwright E2E (`frontend/e2e/phase3.spec.ts` + `frontend/e2e/phase4.spec.ts` → **3 passed in 25.0s**, 0 console/API errors).
 
@@ -219,7 +219,7 @@ npm run dev
 
 ## Phase 5 Completed Checklist & API Reference
 
-- [x] **Installable Offline-First Mobile PWA (`/scout` via `vite-plugin-pwa`):** Configured `manifest.webmanifest` (`SPARK Site Scout`, `start_url: /scout`, `display: standalone`), generated branded PNG/SVG home-screen icons (`frontend/public/icons/`), registered Workbox Service Worker caching (`dist/sw.js` + NetworkFirst `/api/v1/search-rings` + CacheFirst OSM tiles), added `beforeinstallprompt` install button, and made `AuthContext` offline-resilient using cached authenticated sessions.
+- [x] **Installable Offline-First Mobile PWA (`/scout` via `vite-plugin-pwa`):** Configured `manifest.webmanifest` (`VoltBay Site Planner` / `VoltBay Scout`, `start_url: /scout`, `display: standalone`), generated branded VoltBay PNG home-screen & favicon icons (`frontend/public/icons/`), registered Workbox Service Worker caching (`dist/sw.js` + NetworkFirst `/api/v1/search-rings` + CacheFirst OSM tiles), added `beforeinstallprompt` install button, and made `AuthContext` offline-resilient using cached authenticated sessions.
 - [x] **IndexedDB Offline Persistence & Sync Queue (`Dexie.js`):** Built `frontend/src/pages/scout/db.ts` and `syncEngine.ts` storing draft submissions, client-compressed photos, recorded audio blobs, and offline-cached Search Rings in `IndexedDB` with an explicit **Sync Queue** screen displaying `Saved Offline`, `Syncing`, `Synced`, and `Retry` states, in-flight deduplication, automatic online-event sync, and per-item manual retry.
 - [x] **Guided 4-Step Outdoor-Legible Mobile Capture Flow (`frontend/src/pages/scout/`):**
   - **Step 1 (`Step1GpsRing.tsx`):** High-accuracy GPS lock showing live accuracy in meters, rejecting/warning when accuracy `> 50 m` (with optional low-signal override flag), capturing `captured_offline_at`, and sorting offline-cached Search Rings by Haversine distance.
@@ -230,7 +230,7 @@ npm run dev
   - `POST /api/v1/scout/submissions`: Concurrency-safe (PostgreSQL `pg_advisory_xact_lock`) and strictly idempotent on `(submitted_by, client_local_id)`; accepts multipart photos + voice note (stored via `StorageBackend` and linked in `site_media`) or JSON, creates a `DRAFT_INTAKE` `site_candidate` (or attaches to existing), and flags missing photo slots / low GPS accuracy.
   - Gemini REST API audio transcription & structured JSON extraction (`landlord_name`, `landlord_phone`, `asking_rent_kes`, `estimated_sqm`, `observations`, `risk_flags`) with a clean deterministic English/Swahili regex fallback when `GEMINI_API_KEY` is unset or unavailable.
   - Surfaced a 1-click **"Review & Apply AI Draft"** panel (`ScoutAiDraftPanel.tsx`) and pending-draft banner in `CandidateDetailPage.tsx` with authenticated voice playback, landlord organization creation/linking, optional knockout flagging, and 3-Year Cost Delta recalculation.
-- [x] **GIS Auto-Enrichment Background Service (`app/services/enrichment.py`):** Automatically triggered via FastAPI `BackgroundTasks` on new candidates and pin moves, and re-runnable on demand via `POST /api/v1/candidates/{id}/enrich` + the **"Re-run GIS Enrichment"** button in `OverviewTab.tsx`. Combines **PVGIS** solar irradiance (`kWh/m²/yr`, optimal tilt, kWh/kWp), **OpenStreetMap Overpass** 500 m POIs (markets, fuel stations, transit stops, hospitals), and internal **PostGIS** nearest live/approved SPARK site distances + 50 m Graveyard proximity check, caching results in `site_candidates.auto_enrichment_json` with graceful degradation on upstream timeouts.
+- [x] **GIS Auto-Enrichment Background Service (`app/services/enrichment.py`):** Automatically triggered via FastAPI `BackgroundTasks` on new candidates and pin moves, and re-runnable on demand via `POST /api/v1/candidates/{id}/enrich` + the **"Re-run GIS Enrichment"** button in `OverviewTab.tsx`. Combines **PVGIS** solar irradiance (`kWh/m²/yr`, optimal tilt, kWh/kWp), **OpenStreetMap Overpass** 500 m POIs (markets, fuel stations, transit stops, hospitals), and internal **PostGIS** nearest live/approved VoltBay site distances + 50 m Graveyard proximity check, caching results in `site_candidates.auto_enrichment_json` with graceful degradation on upstream timeouts.
 - [x] **Verification:** `ruff check app tests` (`All checks passed!`), `pytest -v` (**23 passed**, including Voice AI Gemini mock & Swahili/English fallback, PVGIS/Overpass parsers, multipart idempotent duplicate-submission handling, AI draft apply, and enrichment degradation), `npm run build` (0 TypeScript errors + `dist/manifest.webmanifest` & `dist/sw.js` generated), and Playwright E2E (`phase3.spec.ts`, `phase4.spec.ts`, and mobile-viewport offline PWA `phase5.spec.ts` → **4 passed in 31.5s**).
 
 ### Phase 5 Backend Endpoints (`/api/v1/...`)
@@ -295,3 +295,23 @@ npm run dev
 | **Frontend Type-Check & Production PWA Build** | `cd frontend && npm run build` | `tsc -b && vite build` passed (`2.63s`, `dist/sw.js` + `dist/manifest.webmanifest`) |
 | **Playwright Headless E2E (Phases 3–6)** | `cd frontend && npm run test:e2e` | **5 passed in 36.6s** (0 page errors, 0 failed API calls) |
 | **CLI Chaser & Backup Scripts** | `python -m app.cli.run_chaser --dry-run --json` & `bash -n scripts/*.sh` | Exit `0`, valid JSON & shell syntax |
+
+---
+
+## Rebrand to VoltBay (with Pumzika Zone)
+
+Rebranded the codebase, UI, seed data, PWA manifest/icons, `pilot-logger/`, ops templates, and docs from **SPARK** to **VoltBay**, naming the rider rest/café/shower ecosystem area **Pumzika Zone**:
+
+- **Kept Stable (Backwards-Compatible):** Root workspace directory (`SPARK/`), original `Site Planner.docx`, PostgreSQL schema (`site_planner`) and table/column names, Alembic migrations (`0001`, `0002`), and `docker-compose.yml` database defaults (`spark` / `spark_dev_password` / `spark_site_planner` and volumes). Existing local `.env` files continue to work unchanged; `.env.example` documents this explicitly while updating `SMTP_FROM_EMAIL` to `voltbay-alerts@localhost` (optional DB renaming is safe only on a fresh volume or after updating `.env`).
+- **Logos & PWA Icons:** Added `frontend/public/branding/voltbay-logo-primary.png` (cropped cleanly from `docs/branding/voltbay-logo-primary.png`) to `AppShell`, `LoginScreen`, `HandoffPrintPage`, and `ExecutiveMemoModal`. Generated `pwa-192x192.png`, `pwa-512x512.png`, `apple-touch-icon.png` (`180x180`), and `favicon.png` (`64x64`) from `docs/branding/voltbay-icon-pwa.png`, removed `spark-icon.svg`, and updated `frontend/index.html` and `frontend/vite.config.ts` (`name`: `"VoltBay Site Planner"`, `short_name`: `"VoltBay Scout"`).
+- **Backend, Seed & Tests:** Updated `app_name`, Pipeline Chaser digest subjects/copy, Gemini prompts (`voice_ai.py`, `comparison_memo.py`), `enrichment.py` User-Agent, generated site ID prefix (`VB-`), Pilot #1 ID (`VB-KE-NBO-001`), dev emails (`@voltbay.ke`), and dev password (`voltbay-dev-pass`). `backend/app/seed.py` remains idempotent and safely migrates legacy `@spark.ke` / `SPARK-KE-NBO-001` rows if present.
+
+### Rebrand Verification Summary
+
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| **Idempotent Seed Migration** | `cd backend && .venv/bin/python -m app.seed` | Migrated legacy rows cleanly (`users: 6, rubric_criteria: 14, organizations: 5, demand_leads: 3, search_rings: 2, site_candidates: 4`) |
+| **Backend Lint** | `backend/.venv/bin/ruff check backend/app backend/tests` | `All checks passed!` |
+| **Backend Pytest Suite** | `cd backend && .venv/bin/pytest -v` | **33 passed in 19.29s** |
+| **Frontend Build & PWA Manifest** | `npm --prefix frontend run build` | `tsc -b && vite build` passed (`3.26s`, `dist/sw.js` + `dist/manifest.webmanifest` verified) |
+| **Playwright E2E Suite (Phases 3–6)** | `npm --prefix frontend run test:e2e` | **5 passed in 39.4s** |

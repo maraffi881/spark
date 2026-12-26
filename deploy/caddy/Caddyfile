@@ -1,4 +1,4 @@
-# SPARK Site Planner — Internal Caddy Reverse Proxy (Behind Tailscale Serve)
+# VoltBay Site Planner — Internal Caddy Reverse Proxy (Behind Tailscale Serve)
 #
 # SECURITY MODEL:
 #   - Caddy listens ONLY on HTTP :8080 inside the container, and docker-compose.prod.yml

@@ -62,10 +62,10 @@ def _city_code(city_county: str) -> str:
 
 
 async def generate_next_inventory_site_id(db: AsyncSession, ring: SearchRing) -> str:
-    """Generate the next unique operational site ID such as SPARK-KE-NBO-002."""
+    """Generate the next unique operational site ID such as VB-KE-NBO-002."""
     country = (ring.country_code or "KE").strip().upper()
     city = _city_code(ring.city_county)
-    prefix = f"SPARK-{country}-{city}-"
+    prefix = f"VB-{country}-{city}-"
 
     existing_mirror = (
         await db.execute(

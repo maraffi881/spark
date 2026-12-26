@@ -63,7 +63,7 @@ async def test_full_site_planner_lifecycle_smoke(
     client: AsyncClient, smoke_storage: LocalStorageBackend
 ) -> None:
     """
-    End-to-end smoke test covering the complete SPARK Site Planner lifecycle:
+    End-to-end smoke test covering the complete VoltBay Site Planner lifecycle:
       1. Demand Lead creation (Field Scout)
       2. Search Ring creation, lead linking, cannibalization check & Admin approval
       3. Offline Mobile PWA Scout Submission (multipart JPEG photos + WebM voice note + idempotent replay)
@@ -80,12 +80,12 @@ async def test_full_site_planner_lifecycle_smoke(
     _ = smoke_storage
     suffix = uuid.uuid4().hex[:6].upper()
 
-    admin_hdr = await _login(client, "admin@spark.ke")
-    acq_hdr = await _login(client, "acq@spark.ke")
-    scout_hdr = await _login(client, "scout@spark.ke")
-    eng_hdr = await _login(client, "engineer@spark.ke")
-    legal_hdr = await _login(client, "legal@spark.ke")
-    viewer_hdr = await _login(client, "investor@spark.ke")
+    admin_hdr = await _login(client, "admin@voltbay.ke")
+    acq_hdr = await _login(client, "acq@voltbay.ke")
+    scout_hdr = await _login(client, "scout@voltbay.ke")
+    eng_hdr = await _login(client, "engineer@voltbay.ke")
+    legal_hdr = await _login(client, "legal@voltbay.ke")
+    viewer_hdr = await _login(client, "investor@voltbay.ke")
 
     lead_id: uuid.UUID | None = None
     ring_id: uuid.UUID | None = None
@@ -419,7 +419,7 @@ async def test_full_site_planner_lifecycle_smoke(
         assert grad_resp.status_code == 201, grad_resp.text
         grad = grad_resp.json()
         inventory_site_id = grad["inventory_site_id"]
-        assert inventory_site_id.startswith("SPARK-KE-KIA-")
+        assert inventory_site_id.startswith("VB-KE-KIA-")
         assert grad["current_stage"] == CandidateStage.GRADUATED_TO_INVENTORY.value
         assert grad["ring_status"] == "FULFILLED"
         assert f"KE-KBU-SMK-{suffix}-B" in grad["siblings_moved_to_reserve"]

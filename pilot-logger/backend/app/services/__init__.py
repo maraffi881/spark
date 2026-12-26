@@ -1,1 +1,1 @@
-"""Services for SPARK Pilot #1 Logger."""
+"""Services for VoltBay Pilot #1 Logger."""

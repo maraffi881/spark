@@ -373,9 +373,16 @@ export function ExecutiveMemoModal({
         {/* White-Paper Printable Body */}
         <article className="memo-print-root bg-white px-6 py-6 text-slate-900 sm:px-8">
           <header className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase tracking-widest text-slate-500">
-            <span className="font-bold text-emerald-700">
-              SPARK Site Planner · Investment Committee Memo
-            </span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/branding/voltbay-logo-primary.png"
+                alt="VoltBay"
+                className="h-6 w-auto object-contain"
+              />
+              <span className="font-bold text-emerald-700">
+                VoltBay Site Planner · Investment Committee Memo
+              </span>
+            </div>
             <span className="font-mono">
               {formatDateTime(memo.generated_at)} · Rubric {memo.rubric_version ?? "Active"}
             </span>
@@ -448,7 +455,7 @@ export function ExecutiveMemoModal({
           {/* Footer */}
           <footer className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[9.5px] text-slate-400">
             <span>
-              Internal decision document — figures derived deterministically from SPARK PostGIS database.
+              Internal decision document — figures derived deterministically from VoltBay PostGIS database.
             </span>
             <span className="font-mono">
               Source: {memo.provider === "gemini" ? memo.model ?? "Gemini API" : "Deterministic Template"}

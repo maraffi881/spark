@@ -385,11 +385,11 @@ def render_email_digest(
     crit_count = sum(1 for a in alerts if a.severity == AlertSeverity.CRITICAL)
     warn_count = sum(1 for a in alerts if a.severity == AlertSeverity.WARNING)
     subject = (
-        f"[SPARK Site Planner] Pipeline Digest — "
+        f"[VoltBay Site Planner] Pipeline Digest — "
         f"{len(alerts)} active alert(s) ({crit_count} critical, {warn_count} warning)"
     )
     lines: list[str] = [
-        f"SPARK Site Planner — Pipeline Chaser Digest ({ran_at.strftime('%d %b %Y %H:%M UTC')})",
+        f"VoltBay Site Planner — Pipeline Chaser Digest ({ran_at.strftime('%d %b %Y %H:%M UTC')})",
         f"Total active alerts: {len(alerts)} | Critical: {crit_count} | Warning: {warn_count}",
         "",
     ]
@@ -398,7 +398,7 @@ def render_email_digest(
         lines.append(f"{idx}. [{alert.severity.value}] {alert.title}{due}")
         lines.append(f"   {alert.message}")
     lines.append("")
-    lines.append("Open the SPARK Site Planner Notification Center to acknowledge or resolve alerts.")
+    lines.append("Open the VoltBay Site Planner Notification Center to acknowledge or resolve alerts.")
     return subject, "\n".join(lines)
 
 
@@ -554,7 +554,7 @@ async def run_pipeline_chaser(
         await record_audit_log(
             db,
             entity_type="pipeline_chaser",
-            entity_id=uuid.uuid5(uuid.NAMESPACE_DNS, "spark.site-planner.pipeline-chaser"),
+            entity_id=uuid.uuid5(uuid.NAMESPACE_DNS, "voltbay.site-planner.pipeline-chaser"),
             action="CHASER_RUN",
             actor_user_id=actor_user_id,
             actor_type=AuditActorType.HUMAN if actor_user_id else AuditActorType.SYSTEM,

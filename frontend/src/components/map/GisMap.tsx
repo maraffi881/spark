@@ -192,23 +192,23 @@ export function GisMap({
       loadedRef.current = true;
 
       // Search Ring polygons source + layers
-      map.addSource("spark-search-rings", {
+      map.addSource("voltbay-search-rings", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
       });
       map.addLayer({
-        id: "spark-rings-fill",
+        id: "voltbay-rings-fill",
         type: "fill",
-        source: "spark-search-rings",
+        source: "voltbay-search-rings",
         paint: {
           "fill-color": ["get", "_fillColor"],
           "fill-opacity": ["case", ["==", ["get", "_selected"], true], 0.28, 0.14],
         },
       });
       map.addLayer({
-        id: "spark-rings-outline",
+        id: "voltbay-rings-outline",
         type: "line",
-        source: "spark-search-rings",
+        source: "voltbay-search-rings",
         paint: {
           "line-color": ["get", "_strokeColor"],
           "line-width": ["case", ["==", ["get", "_selected"], true], 3.2, 2.1],
@@ -217,23 +217,23 @@ export function GisMap({
       });
 
       // Demand lead polygon source
-      map.addSource("spark-demand-polygons", {
+      map.addSource("voltbay-demand-polygons", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
       });
       map.addLayer({
-        id: "spark-demand-polygons-fill",
+        id: "voltbay-demand-polygons-fill",
         type: "fill",
-        source: "spark-demand-polygons",
+        source: "voltbay-demand-polygons",
         paint: {
           "fill-color": "#38bdf8",
           "fill-opacity": 0.16,
         },
       });
       map.addLayer({
-        id: "spark-demand-polygons-line",
+        id: "voltbay-demand-polygons-line",
         type: "line",
-        source: "spark-demand-polygons",
+        source: "voltbay-demand-polygons",
         paint: {
           "line-color": "#38bdf8",
           "line-width": 1.6,
@@ -241,14 +241,14 @@ export function GisMap({
       });
 
       // Preview ring & cannibalization buffer source
-      map.addSource("spark-preview-shapes", {
+      map.addSource("voltbay-preview-shapes", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
       });
       map.addLayer({
-        id: "spark-preview-buffer-fill",
+        id: "voltbay-preview-buffer-fill",
         type: "fill",
-        source: "spark-preview-shapes",
+        source: "voltbay-preview-shapes",
         filter: ["==", ["get", "kind"], "buffer"],
         paint: {
           "fill-color": "#f59e0b",
@@ -256,9 +256,9 @@ export function GisMap({
         },
       });
       map.addLayer({
-        id: "spark-preview-buffer-line",
+        id: "voltbay-preview-buffer-line",
         type: "line",
-        source: "spark-preview-shapes",
+        source: "voltbay-preview-shapes",
         filter: ["==", ["get", "kind"], "buffer"],
         paint: {
           "line-color": "#f59e0b",
@@ -267,9 +267,9 @@ export function GisMap({
         },
       });
       map.addLayer({
-        id: "spark-preview-ring-fill",
+        id: "voltbay-preview-ring-fill",
         type: "fill",
-        source: "spark-preview-shapes",
+        source: "voltbay-preview-shapes",
         filter: ["==", ["get", "kind"], "ring"],
         paint: {
           "fill-color": "#10b981",
@@ -277,9 +277,9 @@ export function GisMap({
         },
       });
       map.addLayer({
-        id: "spark-preview-ring-line",
+        id: "voltbay-preview-ring-line",
         type: "line",
-        source: "spark-preview-shapes",
+        source: "voltbay-preview-shapes",
         filter: ["==", ["get", "kind"], "ring"],
         paint: {
           "line-color": "#34d399",
@@ -288,7 +288,7 @@ export function GisMap({
       });
 
       // Click handler on search ring polygon
-      map.on("click", "spark-rings-fill", (e: MapLayerMouseEvent) => {
+      map.on("click", "voltbay-rings-fill", (e: MapLayerMouseEvent) => {
         if (modeRef.current !== "view") return;
         const feat = e.features?.[0];
         if (!feat || !feat.properties) return;
@@ -303,12 +303,12 @@ export function GisMap({
         });
       });
 
-      map.on("mouseenter", "spark-rings-fill", () => {
+      map.on("mouseenter", "voltbay-rings-fill", () => {
         if (modeRef.current === "view") {
           map.getCanvas().style.cursor = "pointer";
         }
       });
-      map.on("mouseleave", "spark-rings-fill", () => {
+      map.on("mouseleave", "voltbay-rings-fill", () => {
         map.getCanvas().style.cursor = modeRef.current === "view" ? "" : "crosshair";
       });
 
@@ -373,7 +373,7 @@ export function GisMap({
     if (!map) return;
 
     const updateSources = () => {
-      const ringsSource = map.getSource("spark-search-rings") as GeoJSONSource | undefined;
+      const ringsSource = map.getSource("voltbay-search-rings") as GeoJSONSource | undefined;
       if (ringsSource) {
         const ringFeatures = visibleLayers.search_rings
           ? featuresByLayer.search_rings.map((f) => {
@@ -405,7 +405,7 @@ export function GisMap({
         });
       }
 
-      const demandPolySource = map.getSource("spark-demand-polygons") as GeoJSONSource | undefined;
+      const demandPolySource = map.getSource("voltbay-demand-polygons") as GeoJSONSource | undefined;
       if (demandPolySource) {
         const polyFeatures = visibleLayers.demand_leads
           ? featuresByLayer.demand_leads.filter(
@@ -765,7 +765,7 @@ export function GisMap({
     previewMarkerRef.current = null;
 
     const updatePreviewShapes = () => {
-      const src = map.getSource("spark-preview-shapes") as GeoJSONSource | undefined;
+      const src = map.getSource("voltbay-preview-shapes") as GeoJSONSource | undefined;
       if (!src) return;
       if (!preview || preview.mode !== "create_ring") {
         src.setData({ type: "FeatureCollection", features: [] });
