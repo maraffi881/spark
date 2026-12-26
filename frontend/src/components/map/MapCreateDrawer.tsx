@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, CircleDot, Crosshair, MapPin, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDot, Crosshair, MapPin, Users, X } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatDistance, formatShortDate, haversineMeters } from "../../lib/domain";
 import type {
+  DemandLeadResponse,
+  DemandSourceType,
   MapGeoJsonResponse,
   SearchRingResponse,
   SiteCandidateResponse,
 } from "../../types/api";
 import { ErrorBanner } from "../common/EmptyErrorState";
 
+const DEMAND_SOURCE_OPTIONS: { value: DemandSourceType; label: string }[] = [
+  { value: "SCOUT_STAGE_COUNT", label: "Scout Stage Count (Boda/Tuk-Tuk)" },
+  { value: "RIDER_ASSOCIATION", label: "Rider Association (BAK / SACCO)" },
+  { value: "TRIP_ANCHOR", label: "Trip Anchor (Market / Hub / Hospital)" },
+  { value: "SHADOW_PETROL_SWAP", label: "Shadow Petrol / Competitor Swap" },
+  { value: "HOST_SITE_OFFER", label: "Host-Site Partner Offer" },
+  { value: "FINANCIER_HEATMAP", label: "EV Financier / Telematics Heatmap" },
+  { value: "LIVE_STATION_SPILLOVER", label: "Live Station Spillover" },
+];
+
 interface MapCreateDrawerProps {
-  mode: "drop_pin" | "create_ring";
+  mode: "drop_pin" | "create_ring" | "create_lead";
   pickedCoords: { lat: number; lng: number } | null;
   geojson: MapGeoJsonResponse | null;
   rings: SearchRingResponse[];
@@ -19,11 +31,13 @@ interface MapCreateDrawerProps {
   bufferMeters: number;
   onRadiusChange: (val: number) => void;
   onBufferChange: (val: number) => void;
+  onSwitchMode?: (nextMode: "drop_pin" | "create_ring" | "create_lead") => void;
   onClose: () => void;
   onCreated: (result: {
-    kind: "candidate" | "ring";
+    kind: "candidate" | "ring" | "lead";
     candidate?: SiteCandidateResponse;
     ring?: SearchRingResponse;
+    lead?: DemandLeadResponse;
   }) => void;
 }
 
@@ -36,6 +50,7 @@ export function MapCreateDrawer({
   bufferMeters,
   onRadiusChange,
   onBufferChange,
+  onSwitchMode,
   onClose,
   onCreated,
 }: MapCreateDrawerProps) {
@@ -55,6 +70,16 @@ export function MapCreateDrawer({
   const [cityCounty, setCityCounty] = useState("Nairobi");
   const [priorityRank, setPriorityRank] = useState(2);
   const [rentCap, setRentCap] = useState("110000");
+
+  // Demand Lead fields
+  const [leadTitle, setLeadTitle] = useState("");
+  const [leadCity, setLeadCity] = useState("Nairobi");
+  const [leadSource, setLeadSource] = useState<DemandSourceType>("SCOUT_STAGE_COUNT");
+  const [bike0800, setBike0800] = useState("");
+  const [bike1300, setBike1300] = useState("");
+  const [bike1800, setBike1800] = useState("");
+  const [estDailyRiders, setEstDailyRiders] = useState("");
+  const [leadNotes, setLeadNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -257,9 +282,56 @@ export function MapCreateDrawer({
     }
   };
 
+  const handleSubmitLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pickedCoords) {
+      setError("Click on the map to place the Demand Lead cluster first.");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const created = await api.createDemandLead({
+        title: leadTitle.trim(),
+        city_county: leadCity.trim() || "Nairobi",
+        source_type: leadSource,
+        lat: pickedCoords.lat,
+        lng: pickedCoords.lng,
+        bike_count_0800: bike0800 ? Number(bike0800) : null,
+        bike_count_1300: bike1300 ? Number(bike1300) : null,
+        bike_count_1800: bike1800 ? Number(bike1800) : null,
+        estimated_daily_riders: estDailyRiders ? Number(estDailyRiders) : null,
+        interview_notes: leadNotes.trim() || null,
+        status: "VALIDATED",
+      });
+      onCreated({ kind: "lead", lead: created });
+      setCreatedNotice({
+        title: `Logged Demand Lead`,
+        detail: `${created.title} saved on the map. Next step: draw a Search Ring around this cluster.`,
+        link: "/rings",
+      });
+      setLeadTitle("");
+      setBike0800("");
+      setBike1300("");
+      setBike1800("");
+      setEstDailyRiders("");
+      setLeadNotes("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create demand lead");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <aside
-      aria-label={mode === "drop_pin" ? "Drop new candidate pin" : "Create search ring"}
+      aria-label={
+        mode === "drop_pin"
+          ? "Drop new candidate pin"
+          : mode === "create_lead"
+            ? "Log geospatial demand lead"
+            : "Create search ring"
+      }
       style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--modal-shadow)" }}
       className="absolute right-0 top-0 z-20 flex h-full w-full max-w-md flex-col border-l border-edge backdrop-blur-md"
     >
@@ -269,6 +341,11 @@ export function MapCreateDrawer({
             <>
               <MapPin className="h-4 w-4" />
               Drop New Candidate Pin
+            </>
+          ) : mode === "create_lead" ? (
+            <>
+              <Users className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <span className="text-sky-700 dark:text-sky-300">Log Demand Lead</span>
             </>
           ) : (
             <>
@@ -410,6 +487,25 @@ export function MapCreateDrawer({
         {/* DROP CANDIDATE FORM */}
         {mode === "drop_pin" && (
           <form onSubmit={handleSubmitCandidate} className="space-y-3">
+            {rings.length === 0 && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/50 dark:bg-amber-950/40 dark:text-amber-100">
+                <p className="font-semibold">No Search Rings exist yet</p>
+                <p className="mt-0.5 text-[11px] opacity-90">
+                  Every Candidate Pin belongs to a parent Search Ring. Create your first Search Ring
+                  before dropping candidate lots.
+                </p>
+                {onSwitchMode && (
+                  <button
+                    type="button"
+                    onClick={() => onSwitchMode("create_ring")}
+                    className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <CircleDot className="h-3 w-3" />
+                    Switch to Create Ring
+                  </button>
+                )}
+              </div>
+            )}
             <div>
               <label htmlFor="pin-ring" className="block text-xs font-medium text-secondary">
                 Parent Search Ring *
@@ -641,6 +737,131 @@ export function MapCreateDrawer({
               className="w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
             >
               {submitting ? "Creating Search Ring..." : "Create Search Ring (Proposed)"}
+            </button>
+          </form>
+        )}
+
+        {/* CREATE DEMAND LEAD FORM */}
+        {mode === "create_lead" && (
+          <form onSubmit={handleSubmitLead} className="space-y-3">
+            <div>
+              <label htmlFor="lead-title" className="block text-xs font-medium text-secondary">
+                Demand Cluster Title *
+              </label>
+              <input
+                id="lead-title"
+                type="text"
+                required
+                value={leadTitle}
+                onChange={(e) => setLeadTitle(e.target.value)}
+                placeholder="e.g. Githurai 45 Market Boda & Tuk-Tuk Stage"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary placeholder:text-faint focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label htmlFor="lead-source" className="block text-xs font-medium text-secondary">
+                  Signal Source *
+                </label>
+                <select
+                  id="lead-source"
+                  value={leadSource}
+                  onChange={(e) => setLeadSource(e.target.value as DemandSourceType)}
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2 py-2 text-xs text-primary focus:border-sky-500 focus:outline-none"
+                >
+                  {DEMAND_SOURCE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="lead-city" className="block text-xs font-medium text-secondary">
+                  City / County *
+                </label>
+                <input
+                  id="lead-city"
+                  type="text"
+                  required
+                  value={leadCity}
+                  onChange={(e) => setLeadCity(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 text-xs text-primary focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-medium text-secondary">
+                Timed Bike Counts (08:00 / 13:00 / 18:00)
+              </span>
+              <div className="mt-1 grid grid-cols-3 gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  value={bike0800}
+                  onChange={(e) => setBike0800(e.target.value)}
+                  placeholder="08:00"
+                  aria-label="Bike count at 08:00"
+                  className="w-full rounded-md border border-edge-strong bg-surface-input px-2 py-1.5 font-mono text-xs text-primary focus:border-sky-500 focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={bike1300}
+                  onChange={(e) => setBike1300(e.target.value)}
+                  placeholder="13:00"
+                  aria-label="Bike count at 13:00"
+                  className="w-full rounded-md border border-edge-strong bg-surface-input px-2 py-1.5 font-mono text-xs text-primary focus:border-sky-500 focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={bike1800}
+                  onChange={(e) => setBike1800(e.target.value)}
+                  placeholder="18:00"
+                  aria-label="Bike count at 18:00"
+                  className="w-full rounded-md border border-edge-strong bg-surface-input px-2 py-1.5 font-mono text-xs text-primary focus:border-sky-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="lead-riders" className="block text-xs font-medium text-secondary">
+                Estimated Daily Riders
+              </label>
+              <input
+                id="lead-riders"
+                type="number"
+                min={0}
+                value={estDailyRiders}
+                onChange={(e) => setEstDailyRiders(e.target.value)}
+                placeholder="e.g. 240"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 font-mono text-xs text-primary focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-notes" className="block text-xs font-medium text-secondary">
+                Stage Chairman / Field Interview Notes
+              </label>
+              <textarea
+                id="lead-notes"
+                rows={3}
+                value={leadNotes}
+                onChange={(e) => setLeadNotes(e.target.value)}
+                placeholder="Peak dwell times, battery anxiety reports, café/shower requests..."
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary placeholder:text-faint focus:border-sky-500 focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting || !pickedCoords}
+              className="w-full cursor-pointer rounded-md bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 dark:hover:bg-sky-500 disabled:opacity-50"
+            >
+              {submitting ? "Logging Demand Lead..." : "Save Demand Lead"}
             </button>
           </form>
         )}

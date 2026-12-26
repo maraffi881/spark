@@ -35,6 +35,7 @@ class HealthResponse(BaseModel):
     app: str
     version: str
     auth_mode: str
+    mode: str = "live"
     database: str
     postgis_version: str | None = None
     storage: dict[str, Any]

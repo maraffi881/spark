@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
-from app.db import async_session_factory
+from app.db import AppMode, get_session_factory
 from app.models.enums import AuditActorType
 from app.models.site_planner import SiteCandidate
 from app.services.audit import record_audit_log
@@ -479,16 +479,22 @@ async def enrich_candidate(
     return merged
 
 
-async def run_background_enrichment(candidate_id: uuid.UUID) -> None:
-    """Background-safe wrapper that uses its own DB session and never propagates errors."""
+async def run_background_enrichment(candidate_id: uuid.UUID, mode: AppMode = "live") -> None:
+    """Background-safe wrapper that uses the active mode's DB session and never propagates errors."""
     cfg = get_settings()
     if not cfg.enrichment_background_enabled:
         return
     try:
-        async with async_session_factory() as session:
+        session_factory = get_session_factory(mode)
+        async with session_factory() as session:
             candidate = await session.get(SiteCandidate, candidate_id)
             if candidate is None:
                 return
             await enrich_candidate(session, candidate, settings=cfg, commit=True)
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Background GIS enrichment failed for candidate %s: %s", candidate_id, exc)
+        logger.warning(
+            "Background GIS enrichment failed for candidate %s (mode=%s): %s",
+            candidate_id,
+            mode,
+            exc,
+        )

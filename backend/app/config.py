@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine.url import make_url
 
 
 class Settings(BaseSettings):
@@ -19,6 +20,7 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+asyncpg://spark:spark_dev_password@localhost:5432/spark_site_planner"
     )
+    playground_database_url: str = ""
 
     auth_mode: Literal["jwt_dev", "tailscale"] = "jwt_dev"
     jwt_secret: str = "voltbay-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
@@ -84,6 +86,15 @@ class Settings(BaseSettings):
     @property
     def media_local_path(self) -> Path:
         return Path(self.media_local_root).resolve()
+
+    @property
+    def resolved_playground_database_url(self) -> str:
+        if self.playground_database_url.strip():
+            return self.playground_database_url.strip()
+        url = make_url(self.database_url)
+        db_name = url.database or "spark_site_planner"
+        playground_db = db_name if db_name.endswith("_playground") else f"{db_name}_playground"
+        return url.set(database=playground_db).render_as_string(hide_password=False)
 
 
 @lru_cache

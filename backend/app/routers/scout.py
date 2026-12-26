@@ -25,7 +25,7 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from app.auth import ALL_AUTHENTICATED, PIPELINE_WRITERS, SCOUT_SUBMITTERS, require_roles
 from app.config import get_settings
-from app.db import get_db
+from app.db import AppMode, get_app_mode, get_db
 from app.models.enums import (
     AuditActorType,
     CandidateStage,
@@ -321,6 +321,7 @@ async def create_scout_submission(
     current_user: User = Depends(require_roles(*SCOUT_SUBMITTERS)),
     db: AsyncSession = Depends(get_db),
     storage: StorageBackend = Depends(get_storage_backend),
+    mode: AppMode = Depends(get_app_mode),
 ) -> ScoutSubmissionIngestResponse:
     """Idempotent offline-first Mobile PWA submission intake keyed on (submitted_by, client_local_id)."""
     payload, paired_photos, voice_upload = await _parse_submission_request(request)
@@ -632,7 +633,7 @@ async def create_scout_submission(
     await db.refresh(candidate)
 
     # 7. Trigger background GIS Auto-Enrichment (PVGIS + OSM Overpass + PostGIS)
-    background_tasks.add_task(run_background_enrichment, candidate.id)
+    background_tasks.add_task(run_background_enrichment, candidate.id, mode)
 
     return ScoutSubmissionIngestResponse(
         idempotent_replay=False,

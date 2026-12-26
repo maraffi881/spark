@@ -24,7 +24,7 @@ import type {
 } from "../../types/api";
 
 export type BasemapStyle = "osm" | "satellite";
-export type MapInteractionMode = "view" | "drop_pin" | "create_ring";
+export type MapInteractionMode = "view" | "drop_pin" | "create_ring" | "create_lead";
 
 export interface MapSelection {
   layer: MapLayerName;
@@ -34,7 +34,7 @@ export interface MapSelection {
 }
 
 export interface PreviewOverlay {
-  mode: "drop_pin" | "create_ring";
+  mode: "drop_pin" | "create_ring" | "create_lead";
   lat: number;
   lng: number;
   radiusMeters?: number;
@@ -815,9 +815,15 @@ export function GisMap({
 
     if (preview) {
       const el = document.createElement("div");
+      const previewColor =
+        preview.mode === "create_ring"
+          ? "#10b981"
+          : preview.mode === "create_lead"
+            ? "#0ea5e9"
+            : "#f59e0b";
       el.style.cssText = `
         width:18px; height:18px; border-radius:999px;
-        background:${preview.mode === "create_ring" ? "#10b981" : "#f59e0b"};
+        background:${previewColor};
         border:3px solid #ffffff;
         box-shadow:0 0 0 5px rgba(16,185,129,0.35), 0 4px 12px rgba(0,0,0,0.7);
       `;

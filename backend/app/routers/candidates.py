@@ -16,7 +16,7 @@ from app.auth import (
     require_roles,
 )
 from app.config import get_settings
-from app.db import get_db
+from app.db import AppMode, get_app_mode, get_db
 from app.models.enums import (
     CandidateStage,
     DecisionTier,
@@ -350,6 +350,7 @@ async def create_candidate(
     background_tasks: BackgroundTasks,
     current_user: User = Depends(require_roles(*SCOUT_SUBMITTERS)),
     db: AsyncSession = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
 ) -> SiteCandidateResponse:
     ring = await db.get(SearchRing, body.search_ring_id)
     if ring is None:
@@ -435,7 +436,7 @@ async def create_candidate(
     await db.commit()
     await db.refresh(candidate)
 
-    background_tasks.add_task(run_background_enrichment, candidate.id)
+    background_tasks.add_task(run_background_enrichment, candidate.id, mode)
 
     return _serialize_candidate(
         candidate, graveyard_warnings=graveyard_hits, cost_delta=breakdown
@@ -449,6 +450,7 @@ async def update_candidate(
     background_tasks: BackgroundTasks,
     current_user: User = Depends(require_roles(*PIPELINE_WRITERS)),
     db: AsyncSession = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
 ) -> SiteCandidateResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
     assert_candidate_mutable(candidate, action="update")
@@ -525,7 +527,7 @@ async def update_candidate(
     await db.refresh(candidate)
 
     if pin_moved:
-        background_tasks.add_task(run_background_enrichment, candidate.id)
+        background_tasks.add_task(run_background_enrichment, candidate.id, mode)
 
     return _serialize_candidate(
         candidate, graveyard_warnings=graveyard_hits, cost_delta=breakdown

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ModeProvider, useMode } from "./context/ModeContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AppShell } from "./components/layout/AppShell";
 import { LoginScreen } from "./components/layout/LoginScreen";
@@ -15,6 +16,7 @@ import { SearchRingsPage } from "./pages/SearchRingsPage";
 
 function AuthenticatedRouter() {
   const { user, loading } = useAuth();
+  const { mode, modeVersion } = useMode();
 
   if (loading) {
     return (
@@ -31,14 +33,19 @@ function AuthenticatedRouter() {
     return <LoginScreen />;
   }
 
+  const workspaceKey = `${mode}-${modeVersion}`;
+
   return (
     <Routes>
-      <Route path="/candidates/:candidateId/handoff-print" element={<HandoffPrintPage />} />
+      <Route
+        path="/candidates/:candidateId/handoff-print"
+        element={<HandoffPrintPage key={workspaceKey} />}
+      />
       <Route
         path="/*"
         element={
           <AppShell>
-            <Routes>
+            <Routes key={workspaceKey}>
               <Route path="/" element={<MapViewPage />} />
               <Route path="/rings" element={<SearchRingsPage />} />
               <Route path="/rings/:ringId/compare" element={<RingComparePage />} />
@@ -58,12 +65,14 @@ function AuthenticatedRouter() {
 export default function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <Routes>
-          <Route path="/scout/*" element={<ScoutPwaPage />} />
-          <Route path="/*" element={<AuthenticatedRouter />} />
-        </Routes>
-      </AuthProvider>
+      <ModeProvider>
+        <AuthProvider>
+          <Routes>
+            <Route path="/scout/*" element={<ScoutPwaPage />} />
+            <Route path="/*" element={<AuthenticatedRouter />} />
+          </Routes>
+        </AuthProvider>
+      </ModeProvider>
     </ThemeProvider>
   );
 }

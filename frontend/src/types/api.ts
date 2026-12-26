@@ -1,3 +1,5 @@
+export type AppMode = "live" | "playground";
+
 export type UserRole =
   | "ADMIN"
   | "ACQUISITION_MGR"
@@ -85,12 +87,31 @@ export interface HealthResponse {
   app: string;
   version: string;
   auth_mode: string;
+  mode?: AppMode;
   database: string;
   postgis_version: string | null;
   storage: {
     backend: string;
     status: string;
   };
+}
+
+export interface PlaygroundCountsOut {
+  demand_leads: number;
+  search_rings: number;
+  site_candidates: number;
+  operational_sites: number;
+}
+
+export interface PlaygroundStatusResponse {
+  active_mode: AppMode;
+  playground_counts: PlaygroundCountsOut;
+}
+
+export interface PlaygroundResetResponse {
+  status: string;
+  mode: AppMode;
+  counts: Record<string, number>;
 }
 
 export interface UserResponse {
@@ -120,6 +141,22 @@ export interface OrganizationResponse {
   kyc_status: KycStatus;
   notes: string | null;
   created_at: string;
+}
+
+export interface DemandLeadCreate {
+  title: string;
+  country_code?: string;
+  city_county: string;
+  source_type: DemandSourceType;
+  source_org_id?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  bike_count_0800?: number | null;
+  bike_count_1300?: number | null;
+  bike_count_1800?: number | null;
+  estimated_daily_riders?: number | null;
+  interview_notes?: string | null;
+  status?: DemandLeadStatus;
 }
 
 export interface DemandLeadResponse {

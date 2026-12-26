@@ -17,7 +17,14 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.database_url)
+x_args = context.get_x_argument(as_dictionary=True)
+target_db = x_args.get("db", "live").strip().lower()
+db_url = (
+    settings.resolved_playground_database_url
+    if target_db == "playground"
+    else settings.database_url
+)
+config.set_main_option("sqlalchemy.url", db_url)
 target_metadata = Base.metadata
 
 POSTGIS_IGNORED_TABLES = {

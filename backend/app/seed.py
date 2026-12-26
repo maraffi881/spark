@@ -1,15 +1,25 @@
 from __future__ import annotations
 
+import argparse
 import asyncio
+import re
 import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+import asyncpg
+from sqlalchemy import select, text
+from sqlalchemy.engine.url import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import hash_password
-from app.db import async_session_factory, engine
+from app.config import get_settings
+from app.db import (
+    async_session_factory,
+    dispose_engines,
+    playground_session_factory,
+)
+from app.storage import clear_playground_storage
 from app.models.enums import (
     AuditActorType,
     CandidateStage,
@@ -217,6 +227,28 @@ RUBRIC_V1_CRITERIA: list[dict] = [
 assert sum(c["weight"] for c in RUBRIC_V1_CRITERIA) == Decimal("100.00")
 
 
+OPERATIONAL_TABLES: tuple[str, ...] = (
+    "site_planner.alerts",
+    "site_planner.activity_audit_log",
+    "site_planner.inventory_handoff_snapshots",
+    "site_planner.permit_utility_tasks",
+    "site_planner.contracts_leases",
+    "site_planner.technical_site_surveys",
+    "site_planner.candidate_scores",
+    "site_planner.knockout_checks",
+    "site_planner.site_media",
+    "site_planner.scout_submissions",
+    "site_planner.site_candidates",
+    "site_planner.search_ring_leads",
+    "site_planner.search_rings",
+    "site_planner.demand_leads",
+    "site_planner.operational_sites_mirror",
+    "site_planner.organizations",
+)
+
+_SAFE_DB_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
+
+
 async def _upsert_by_pk(session: AsyncSession, model_cls, obj_id, defaults: dict):
     existing = await session.get(model_cls, obj_id)
     if existing is not None:
@@ -227,11 +259,54 @@ async def _upsert_by_pk(session: AsyncSession, model_cls, obj_id, defaults: dict
     return instance
 
 
-async def seed_database(session: AsyncSession) -> dict[str, int]:
-    now = datetime.now(UTC)
+async def truncate_operational_tables(session: AsyncSession) -> None:
+    """Clear all operational/sample domain tables while keeping foundational users & rubrics."""
+    table_list = ", ".join(OPERATIONAL_TABLES)
+    await session.execute(text(f"TRUNCATE TABLE {table_list} RESTART IDENTITY CASCADE"))
+    await session.flush()
+
+
+async def ensure_playground_database_exists() -> str:
+    """Create the PostgreSQL playground database (and PostGIS/schema) if it does not exist."""
+    settings = get_settings()
+    pg_url = make_url(settings.resolved_playground_database_url)
+    db_name = pg_url.database or "spark_site_planner_playground"
+    if not _SAFE_DB_NAME_RE.match(db_name):
+        raise ValueError(f"Unsafe PostgreSQL database name: {db_name!r}")
+
+    conn_kwargs = {
+        "user": pg_url.username,
+        "password": pg_url.password,
+        "host": pg_url.host or "localhost",
+        "port": pg_url.port or 5432,
+    }
+    admin_conn = await asyncpg.connect(database="postgres", **conn_kwargs)
+    try:
+        exists = await admin_conn.fetchval(
+            "SELECT 1 FROM pg_database WHERE datname = $1", db_name
+        )
+        if not exists:
+            await admin_conn.execute(f'CREATE DATABASE "{db_name}"')
+    finally:
+        await admin_conn.close()
+
+    pg_conn = await asyncpg.connect(database=db_name, **conn_kwargs)
+    try:
+        await pg_conn.execute("CREATE EXTENSION IF NOT EXISTS postgis")
+        await pg_conn.execute("CREATE SCHEMA IF NOT EXISTS site_planner")
+    finally:
+        await pg_conn.close()
+
+    return db_name
+
+
+async def seed_foundational_data(
+    session: AsyncSession, *, commit: bool = True
+) -> tuple[dict[str, User], uuid.UUID, dict[str, RubricCriterion]]:
+    """Idempotently seed ONLY foundational records (users + Rubric v1.0-kenya)."""
     pw_hash = hash_password(DEV_PASSWORD)
 
-    # 1. Users (6 roles)
+    # 1. Users (6 roles — shared deterministic UUIDs across Live & Playground for seamless JWTs)
     user_specs = [
         ("admin", "admin@voltbay.ke", "Wanjiku Mwangi", "+254700100001", UserRole.ADMIN),
         ("acq", "acq@voltbay.ke", "Brian Otieno", "+254700100002", UserRole.ACQUISITION_MGR),
@@ -305,6 +380,15 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
                 "anchor_5_desc": item["a5"],
             },
         )
+
+    if commit:
+        await session.commit()
+    return users, rubric_id, criteria_map
+
+
+async def seed_database(session: AsyncSession) -> dict[str, int]:
+    now = datetime.now(UTC)
+    users, rubric_id, criteria_map = await seed_foundational_data(session, commit=False)
 
     # 3. Organizations
     org_specs = [
@@ -997,11 +1081,58 @@ async def seed_database(session: AsyncSession) -> dict[str, int]:
     }
 
 
+async def reset_playground_database(session: AsyncSession) -> dict[str, int]:
+    """Reset ONLY the Playground database & isolated media back to the clean Nairobi sample dataset."""
+    await truncate_operational_tables(session)
+    await clear_playground_storage()
+    return await seed_database(session)
+
+
 async def main() -> None:
-    async with async_session_factory() as session:
-        counts = await seed_database(session)
-    await engine.dispose()
-    print(f"Seed complete (idempotent): {counts}")
+    parser = argparse.ArgumentParser(description="Bootstrap Live & Playground Site Planner databases.")
+    parser.add_argument(
+        "--mode",
+        choices=("all", "live", "playground"),
+        default="all",
+        help="Target database mode (default: all — foundational Live + sample Playground)",
+    )
+    parser.add_argument(
+        "--clean",
+        action="store_true",
+        help="Truncate operational/sample tables in the target DB before seeding",
+    )
+    parser.add_argument(
+        "--ensure-playground-db",
+        action="store_true",
+        help="Create the PostgreSQL playground database (and PostGIS/schema) if missing",
+    )
+    args = parser.parse_args()
+
+    try:
+        if args.ensure_playground_db or args.mode in ("all", "playground"):
+            db_name = await ensure_playground_database_exists()
+            print(f"Playground database ready: {db_name}")
+
+        if args.mode in ("all", "live"):
+            async with async_session_factory() as session:
+                if args.clean:
+                    await truncate_operational_tables(session)
+                users, _rubric_id, criteria_map = await seed_foundational_data(session, commit=True)
+            print(
+                f"Live bootstrap complete (foundational only, clean={args.clean}): "
+                f"{{'users': {len(users)}, 'rubric_criteria': {len(criteria_map)}}}"
+            )
+
+        if args.mode in ("all", "playground"):
+            async with playground_session_factory() as session:
+                counts = (
+                    await reset_playground_database(session)
+                    if args.clean
+                    else await seed_database(session)
+                )
+            print(f"Playground seed complete (clean={args.clean}): {counts}")
+    finally:
+        await dispose_engines()
 
 
 if __name__ == "__main__":

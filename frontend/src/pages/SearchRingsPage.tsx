@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   CheckCircle2,
   CircleDot,
+  FlaskConical,
   GitCompare,
   MapPin,
   Plus,
@@ -10,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useMode } from "../context/ModeContext";
 import { api } from "../lib/api";
 import { formatCurrency, formatDistance } from "../lib/domain";
 import type { DemandLeadResponse, SearchRingResponse, SearchRingStatus } from "../types/api";
@@ -18,6 +20,7 @@ import { EmptyState, ErrorBanner, LoadingBlock } from "../components/common/Empt
 
 export function SearchRingsPage() {
   const { capabilities } = useAuth();
+  const { isPlayground, setMode } = useMode();
   const [rings, setRings] = useState<SearchRingResponse[]>([]);
   const [leads, setLeads] = useState<DemandLeadResponse[]>([]);
   const [statusFilter, setStatusFilter] = useState<SearchRingStatus | "ALL">("ALL");
@@ -85,6 +88,15 @@ export function SearchRingsPage() {
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
           </button>
+          {capabilities.canDropCandidate && (
+            <Link
+              to="/?mode=create_lead"
+              className="inline-flex items-center gap-1.5 rounded-md border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+            >
+              <Users className="h-3.5 w-3.5" />
+              Log Demand Lead
+            </Link>
+          )}
           {capabilities.canCreateRing && (
             <Link
               to="/?mode=create_ring"
@@ -124,8 +136,39 @@ export function SearchRingsPage() {
       ) : filteredRings.length === 0 ? (
         <EmptyState
           icon={<CircleDot className="h-8 w-8" />}
-          title="No Search Rings match this filter"
-          description="Create a Search Ring on the GIS Map or adjust the status filter."
+          title={
+            rings.length === 0 && !isPlayground
+              ? "No Search Rings in Live workspace yet"
+              : "No Search Rings match this filter"
+          }
+          description={
+            rings.length === 0 && !isPlayground
+              ? "Log a Demand Lead and draw your first Search Ring on the GIS Map, or switch to Playground Mode to explore sample rings."
+              : "Create a Search Ring on the GIS Map or adjust the status filter."
+          }
+          action={
+            rings.length === 0 && !isPlayground ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                {capabilities.canCreateRing && (
+                  <Link
+                    to="/?mode=create_ring"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Create First Ring
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setMode("playground")}
+                  className="accent-violet-soft inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold"
+                >
+                  <FlaskConical className="h-3.5 w-3.5" />
+                  Try Playground Mode
+                </button>
+              </div>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -225,13 +268,32 @@ export function SearchRingsPage() {
 
       {/* Demand Leads Section */}
       <section className="space-y-3 pt-2">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-          <h2 className="text-sm font-semibold text-primary">
-            Geospatial Demand Leads ({leads.length})
-          </h2>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <h2 className="text-sm font-semibold text-primary">
+              Geospatial Demand Leads ({leads.length})
+            </h2>
+          </div>
+          {capabilities.canDropCandidate && (
+            <Link
+              to="/?mode=create_lead"
+              className="text-xs font-medium text-sky-700 hover:underline dark:text-sky-400"
+            >
+              + Log lead on map
+            </Link>
+          )}
         </div>
 
+        {leads.length === 0 ? (
+          <div className="rounded-xl border border-edge bg-surface px-4 py-6 text-center text-xs text-muted">
+            No geospatial demand leads logged yet. Use{" "}
+            <Link to="/?mode=create_lead" className="font-semibold text-sky-700 hover:underline dark:text-sky-400">
+              Log Demand Lead
+            </Link>{" "}
+            on the map to capture boda-boda stages, markets, or delivery hubs.
+          </div>
+        ) : (
         <div className="overflow-x-auto rounded-xl border border-edge bg-surface shadow-xs dark:shadow-none">
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
             <thead>
@@ -285,6 +347,7 @@ export function SearchRingsPage() {
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </div>
   );

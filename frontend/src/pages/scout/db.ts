@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { MediaTag } from "../../types/api";
+import type { AppMode, MediaTag } from "../../types/api";
 
 export type LocalSyncStatus = "SAVED_OFFLINE" | "SYNCING" | "SYNCED" | "FAILED";
 
@@ -41,6 +41,7 @@ export interface ScoutQuickFields {
 
 export interface LocalScoutSubmission {
   client_local_id: string;
+  app_mode: AppMode;
   sync_status: LocalSyncStatus;
   site_name: string;
   address_description: string;
@@ -76,9 +77,15 @@ export interface CachedSearchRing {
   cached_at: string;
 }
 
+interface ScopedCachedSearchRing extends CachedSearchRing {
+  cache_key: string;
+  app_mode: AppMode;
+}
+
 export class VoltBayScoutDatabase extends Dexie {
   submissions!: Table<LocalScoutSubmission, string>;
   cachedRings!: Table<CachedSearchRing, string>;
+  cachedRingsByMode!: Table<ScopedCachedSearchRing, string>;
 
   constructor() {
     super("voltbay_scout_pwa_v1");
@@ -86,6 +93,23 @@ export class VoltBayScoutDatabase extends Dexie {
       submissions: "client_local_id, sync_status, created_at, updated_at, search_ring_id",
       cachedRings: "id, ring_code, status",
     });
+    this.version(2)
+      .stores({
+        submissions:
+          "client_local_id, app_mode, sync_status, created_at, updated_at, search_ring_id",
+        cachedRings: "id, ring_code, status",
+        cachedRingsByMode: "cache_key, app_mode, id, ring_code, status",
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table("submissions")
+          .toCollection()
+          .modify((row: Partial<LocalScoutSubmission>) => {
+            if (!row.app_mode) {
+              row.app_mode = "live";
+            }
+          });
+      });
   }
 }
 
@@ -103,20 +127,33 @@ export function generateClientLocalId(): string {
   });
 }
 
-export async function saveCachedRings(rings: Omit<CachedSearchRing, "cached_at">[]): Promise<void> {
+export async function saveCachedRings(
+  rings: Omit<CachedSearchRing, "cached_at">[],
+  mode: AppMode = "live"
+): Promise<void> {
   const now = new Date().toISOString();
-  await scoutDb.transaction("rw", scoutDb.cachedRings, async () => {
-    await scoutDb.cachedRings.clear();
-    await scoutDb.cachedRings.bulkPut(rings.map((r) => ({ ...r, cached_at: now })));
+  await scoutDb.transaction("rw", scoutDb.cachedRingsByMode, async () => {
+    await scoutDb.cachedRingsByMode.where("app_mode").equals(mode).delete();
+    await scoutDb.cachedRingsByMode.bulkPut(
+      rings.map((r) => ({
+        ...r,
+        app_mode: mode,
+        cache_key: `${mode}:${r.id}`,
+        cached_at: now,
+      }))
+    );
   });
 }
 
-export async function getCachedRings(): Promise<CachedSearchRing[]> {
-  return scoutDb.cachedRings.toArray();
+export async function getCachedRings(mode: AppMode = "live"): Promise<CachedSearchRing[]> {
+  const rows = await scoutDb.cachedRingsByMode.where("app_mode").equals(mode).toArray();
+  return rows.map(({ cache_key: _ck, app_mode: _am, ...rest }) => rest);
 }
 
-export async function listLocalSubmissions(): Promise<LocalScoutSubmission[]> {
-  return scoutDb.submissions.orderBy("created_at").reverse().toArray();
+export async function listLocalSubmissions(mode?: AppMode): Promise<LocalScoutSubmission[]> {
+  const all = await scoutDb.submissions.orderBy("created_at").reverse().toArray();
+  if (!mode) return all;
+  return all.filter((row) => (row.app_mode ?? "live") === mode);
 }
 
 export async function upsertLocalSubmission(record: LocalScoutSubmission): Promise<void> {

@@ -4,6 +4,7 @@ import type {
   AlertStatus,
   AlertSummaryResponse,
   AlertType,
+  AppMode,
   ApplyAiDraftRequest,
   ApplyAiDraftResponse,
   AuditLogOut,
@@ -17,6 +18,7 @@ import type {
   ContractLeaseResponse,
   CostDeltaBreakdownOut,
   DecisionTier,
+  DemandLeadCreate,
   DemandLeadResponse,
   GraduateNtpResponse,
   HandoffReadinessResponse,
@@ -34,6 +36,8 @@ import type {
   OrganizationType,
   PermitUtilityTaskPayload,
   PermitUtilityTaskResponse,
+  PlaygroundResetResponse,
+  PlaygroundStatusResponse,
   ProvisionChecklistResponse,
   RubricVersionOut,
   RunChaserRequest,
@@ -57,6 +61,41 @@ import type {
 
 export const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 const TOKEN_STORAGE_KEY = "voltbay_site_planner_token";
+const MODE_STORAGE_KEY = "voltbay_site_planner_mode";
+
+function readInitialMode(): AppMode {
+  try {
+    if (typeof window !== "undefined") {
+      const qs = new URLSearchParams(window.location.search).get("mode");
+      if (qs === "playground" || qs === "live") {
+        localStorage.setItem(MODE_STORAGE_KEY, qs);
+        return qs;
+      }
+      const saved = localStorage.getItem(MODE_STORAGE_KEY);
+      if (saved === "playground" || saved === "live") {
+        return saved;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return "live";
+}
+
+let activeAppMode: AppMode = readInitialMode();
+
+export function getApiMode(): AppMode {
+  return activeAppMode;
+}
+
+export function setApiMode(mode: AppMode): void {
+  activeAppMode = mode;
+  try {
+    localStorage.setItem(MODE_STORAGE_KEY, mode);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -94,13 +133,14 @@ export function setStoredToken(token: string | null): void {
 
 async function request<T>(
   path: string,
-  options: RequestInit & { skipAuth?: boolean } = {}
+  options: RequestInit & { skipAuth?: boolean; appMode?: AppMode } = {}
 ): Promise<T> {
-  const { skipAuth, headers, ...rest } = options;
+  const { skipAuth, appMode, headers, ...rest } = options;
   const reqHeaders = new Headers(headers);
   if (!reqHeaders.has("Content-Type") && rest.body && !(rest.body instanceof FormData)) {
     reqHeaders.set("Content-Type", "application/json");
   }
+  reqHeaders.set("X-App-Mode", appMode ?? activeAppMode);
   if (!skipAuth) {
     const token = getStoredToken();
     if (token) {
@@ -198,9 +238,22 @@ export const api = {
   listOrganizations: (params?: { org_type?: string; q?: string }) =>
     request<OrganizationResponse[]>(`/api/v1/organizations${buildQuery(params ?? {})}`),
 
+  // Playground sandbox management
+  getPlaygroundStatus: () => request<PlaygroundStatusResponse>("/api/v1/playground/status"),
+  resetPlayground: () =>
+    request<PlaygroundResetResponse>("/api/v1/playground/reset", {
+      method: "POST",
+      appMode: "playground",
+    }),
+
   // Demand Leads
   listDemandLeads: (params?: { search_ring_id?: string; status?: string }) =>
     request<DemandLeadResponse[]>(`/api/v1/demand-leads${buildQuery(params ?? {})}`),
+  createDemandLead: (payload: DemandLeadCreate) =>
+    request<DemandLeadResponse>("/api/v1/demand-leads", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   // Search Rings
   listSearchRings: (params?: { status?: SearchRingStatus; city_county?: string }) =>
@@ -387,6 +440,7 @@ export const api = {
 
   fetchMediaBlob: async (mediaId: string, download = false): Promise<Blob> => {
     const headers = new Headers();
+    headers.set("X-App-Mode", activeAppMode);
     const token = getStoredToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     const res = await fetch(
@@ -506,6 +560,7 @@ export const api = {
 
   fetchHandoffSnapshotJsonBlob: async (candidateId: string): Promise<Blob> => {
     const headers = new Headers();
+    headers.set("X-App-Mode", activeAppMode);
     const token = getStoredToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     const res = await fetch(`${API_BASE}/api/v1/candidates/${candidateId}/handoff-snapshot/json`, {
@@ -522,6 +577,7 @@ export const api = {
     payload: ScoutSubmissionCreatePayload;
     photos?: File[];
     voiceNote?: File | null;
+    appMode?: AppMode;
   }) => {
     const form = new FormData();
     form.append("payload", JSON.stringify(args.payload));
@@ -536,6 +592,7 @@ export const api = {
     return request<ScoutSubmissionIngestResponse>("/api/v1/scout/submissions", {
       method: "POST",
       body: form,
+      appMode: args.appMode,
     });
   },
 

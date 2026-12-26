@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
-from app.db import engine
+from app.db import dispose_engines
 from app.routers import (
     alerts,
     audit_logs,
@@ -22,6 +22,7 @@ from app.routers import (
     media,
     organizations,
     permits,
+    playground,
     rubrics,
     scout,
     search_rings,
@@ -57,7 +58,7 @@ def validate_runtime_security_config(settings: Settings) -> None:
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     validate_runtime_security_config(get_settings())
     yield
-    await engine.dispose()
+    await dispose_engines()
 
 
 def create_app() -> FastAPI:
@@ -105,6 +106,7 @@ def create_app() -> FastAPI:
     app.include_router(map_geojson.router)
     app.include_router(audit_logs.router)
     app.include_router(alerts.router)
+    app.include_router(playground.router)
 
     return app
 

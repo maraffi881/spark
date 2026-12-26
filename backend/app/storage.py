@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import shutil
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -9,6 +10,7 @@ from botocore.exceptions import ClientError
 from fastapi import Depends
 
 from app.config import Settings, get_settings
+from app.db import AppMode, get_app_mode
 
 
 class StorageError(RuntimeError):
@@ -100,8 +102,10 @@ class S3StorageBackend:
         endpoint_url: str | None = None,
         access_key_id: str | None = None,
         secret_access_key: str | None = None,
+        key_prefix: str = "",
     ) -> None:
         self.bucket = bucket
+        self.key_prefix = key_prefix.strip("/")
         self._client = boto3.client(
             "s3",
             region_name=region,
@@ -110,37 +114,44 @@ class S3StorageBackend:
             aws_secret_access_key=secret_access_key or None,
         )
 
+    def _prefixed_key(self, key: str) -> str:
+        clean_key = key.lstrip("/")
+        if self.key_prefix and not clean_key.startswith(f"{self.key_prefix}/"):
+            return f"{self.key_prefix}/{clean_key}"
+        return clean_key
+
     async def put(self, key: str, data: bytes, content_type: str = "application/octet-stream") -> str:
         clean_key = key.lstrip("/")
+        object_key = self._prefixed_key(clean_key)
         await asyncio.to_thread(
             self._client.put_object,
             Bucket=self.bucket,
-            Key=clean_key,
+            Key=object_key,
             Body=data,
             ContentType=content_type,
         )
         return clean_key
 
     async def get(self, key: str) -> bytes:
-        clean_key = key.lstrip("/")
+        object_key = self._prefixed_key(key)
 
         def _read() -> bytes:
             try:
-                resp = self._client.get_object(Bucket=self.bucket, Key=clean_key)
+                resp = self._client.get_object(Bucket=self.bucket, Key=object_key)
                 return resp["Body"].read()
             except ClientError as exc:
                 if exc.response.get("Error", {}).get("Code") in {"NoSuchKey", "404"}:
-                    raise FileNotFoundError(f"Object not found: {clean_key}") from exc
+                    raise FileNotFoundError(f"Object not found: {key}") from exc
                 raise StorageError(f"S3 read error: {exc}") from exc
 
         return await asyncio.to_thread(_read)
 
     async def exists(self, key: str) -> bool:
-        clean_key = key.lstrip("/")
+        object_key = self._prefixed_key(key)
 
         def _head() -> bool:
             try:
-                self._client.head_object(Bucket=self.bucket, Key=clean_key)
+                self._client.head_object(Bucket=self.bucket, Key=object_key)
                 return True
             except ClientError as exc:
                 if exc.response.get("Error", {}).get("Code") in {"404", "NoSuchKey"}:
@@ -150,11 +161,11 @@ class S3StorageBackend:
         return await asyncio.to_thread(_head)
 
     async def delete(self, key: str) -> bool:
-        clean_key = key.lstrip("/")
+        object_key = self._prefixed_key(key)
         await asyncio.to_thread(
             self._client.delete_object,
             Bucket=self.bucket,
-            Key=clean_key,
+            Key=object_key,
         )
         return True
 
@@ -163,8 +174,12 @@ class S3StorageBackend:
         return {"backend": "s3", "status": "ok", "bucket": self.bucket}
 
 
-def get_storage_backend(settings: Settings = Depends(get_settings)) -> StorageBackend:
+def get_storage_backend(
+    settings: Settings = Depends(get_settings),
+    mode: AppMode = Depends(get_app_mode),
+) -> StorageBackend:
     cfg = settings if isinstance(settings, Settings) else get_settings()
+    resolved_mode: AppMode = mode if mode in ("live", "playground") else "live"
     if cfg.storage_backend == "s3":
         return S3StorageBackend(
             bucket=cfg.s3_bucket,
@@ -172,5 +187,22 @@ def get_storage_backend(settings: Settings = Depends(get_settings)) -> StorageBa
             endpoint_url=cfg.s3_endpoint_url or None,
             access_key_id=cfg.s3_access_key_id or None,
             secret_access_key=cfg.s3_secret_access_key or None,
+            key_prefix="playground" if resolved_mode == "playground" else "",
         )
-    return LocalStorageBackend(cfg.media_local_path)
+    root = cfg.media_local_path / "playground" if resolved_mode == "playground" else cfg.media_local_path
+    return LocalStorageBackend(root)
+
+
+async def clear_playground_storage(settings: Settings | None = None) -> None:
+    """Remove all locally stored files under the isolated Playground media directory."""
+    cfg = settings or get_settings()
+    if cfg.storage_backend != "local":
+        return
+    pg_root = (cfg.media_local_path / "playground").resolve()
+
+    def _wipe() -> None:
+        if pg_root.exists() and pg_root.is_dir():
+            shutil.rmtree(pg_root)
+        pg_root.mkdir(parents=True, exist_ok=True)
+
+    await asyncio.to_thread(_wipe)

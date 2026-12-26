@@ -3,15 +3,19 @@ import { useSearchParams } from "react-router-dom";
 import {
   CircleDot,
   Compass,
+  FlaskConical,
   Layers,
   Map as MapIcon,
   MapPin,
   RefreshCw,
   Satellite,
   Skull,
+  Users,
+  X,
   Zap,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useMode } from "../context/ModeContext";
 import { api } from "../lib/api";
 import { NAIROBI_CENTER, NAIROBI_DEFAULT_ZOOM } from "../lib/domain";
 import type {
@@ -67,6 +71,7 @@ const LAYER_CONFIG: {
 
 export function MapViewPage() {
   const { capabilities } = useAuth();
+  const { isPlayground, setMode: setAppMode } = useMode();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [geojson, setGeojson] = useState<MapGeoJsonResponse | null>(null);
@@ -74,6 +79,7 @@ export function MapViewPage() {
   const [organizations, setOrganizations] = useState<OrganizationResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [emptyBannerDismissed, setEmptyBannerDismissed] = useState(false);
 
   const [basemap, setBasemap] = useState<BasemapStyle>("osm");
   const [layersOpen, setLayersOpen] = useState(true);
@@ -136,6 +142,10 @@ export function MapViewPage() {
       setMode("drop_pin");
       setSelection(null);
       setSearchParams({}, { replace: true });
+    } else if (requestedMode === "create_lead" && capabilities.canDropCandidate) {
+      setMode("create_lead");
+      setSelection(null);
+      setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, capabilities.canCreateRing, capabilities.canDropCandidate]);
 
@@ -151,7 +161,7 @@ export function MapViewPage() {
     setVisibleLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const enterCreateMode = (nextMode: "drop_pin" | "create_ring") => {
+  const enterCreateMode = (nextMode: "drop_pin" | "create_ring" | "create_lead") => {
     if (mode === nextMode) {
       setMode("view");
       setPickedCoords(null);
@@ -163,9 +173,10 @@ export function MapViewPage() {
   };
 
   const counts = geojson?.metadata.counts_by_layer ?? {};
+  const isWorkspaceEmpty = !loading && !error && (geojson?.metadata.total_features ?? 0) === 0;
 
   return (
-    <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-canvas">
+    <div className="relative h-full w-full overflow-hidden bg-canvas">
       {/* Full-bleed MapLibre GL JS Canvas */}
       <GisMap
         geojson={geojson}
@@ -232,20 +243,20 @@ export function MapViewPage() {
         {capabilities.canDropCandidate && (
           <button
             type="button"
-            onClick={() => enterCreateMode("drop_pin")}
+            onClick={() => enterCreateMode("create_lead")}
             style={
-              mode === "drop_pin"
+              mode === "create_lead"
                 ? undefined
                 : { backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }
             }
             className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
-              mode === "drop_pin"
-                ? "border-amber-400 bg-amber-500 text-slate-950 shadow-lg"
-                : "border-edge-strong text-primary hover:border-emerald-500/70 hover:text-emerald-700 dark:hover:text-emerald-300"
+              mode === "create_lead"
+                ? "border-sky-400 bg-sky-600 text-white shadow-lg"
+                : "border-edge-strong text-primary hover:border-sky-500/70 hover:text-sky-700 dark:hover:text-sky-300"
             }`}
           >
-            <MapPin className="h-3.5 w-3.5" />
-            {mode === "drop_pin" ? "Cancel Pin Drop" : "Drop New Pin"}
+            <Users className="h-3.5 w-3.5" />
+            {mode === "create_lead" ? "Cancel Lead" : "Log Demand Lead"}
           </button>
         )}
 
@@ -266,6 +277,26 @@ export function MapViewPage() {
           >
             <CircleDot className="h-3.5 w-3.5" />
             {mode === "create_ring" ? "Cancel Ring" : "Create Ring"}
+          </button>
+        )}
+
+        {capabilities.canDropCandidate && (
+          <button
+            type="button"
+            onClick={() => enterCreateMode("drop_pin")}
+            style={
+              mode === "drop_pin"
+                ? undefined
+                : { backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }
+            }
+            className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+              mode === "drop_pin"
+                ? "border-amber-400 bg-amber-500 text-slate-950 shadow-lg"
+                : "border-edge-strong text-primary hover:border-emerald-500/70 hover:text-emerald-700 dark:hover:text-emerald-300"
+            }`}
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            {mode === "drop_pin" ? "Cancel Pin Drop" : "Drop New Pin"}
           </button>
         )}
 
@@ -396,7 +427,70 @@ export function MapViewPage() {
         >
           {mode === "drop_pin"
             ? "Click anywhere on the map to place the new Candidate Pin"
-            : "Click anywhere on the map to place the Search Ring center"}
+            : mode === "create_lead"
+              ? "Click anywhere on the map to log a Demand Lead cluster"
+              : "Click anywhere on the map to place the Search Ring center"}
+        </div>
+      )}
+
+      {/* Empty Live Workspace Quick-Start Card */}
+      {isWorkspaceEmpty && !isPlayground && mode === "view" && !emptyBannerDismissed && (
+        <div
+          style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+          className="absolute bottom-5 left-1/2 z-10 w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 rounded-xl border border-edge-strong p-4 backdrop-blur-md"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+                Live Operational Workspace
+              </p>
+              <h2 className="mt-0.5 text-sm font-bold text-primary">
+                Your live rollout map is clean and ready
+              </h2>
+              <p className="mt-1 text-xs text-muted">
+                Start by logging a real rider Demand Lead or drawing your first Search Ring — or
+                switch to Playground Mode to explore the full Nairobi sample walkthrough safely.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEmptyBannerDismissed(true)}
+              aria-label="Dismiss quick-start card"
+              className="cursor-pointer rounded p-1 text-muted hover:bg-surface-hover hover:text-primary"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {capabilities.canDropCandidate && (
+              <button
+                type="button"
+                onClick={() => enterCreateMode("create_lead")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+              >
+                <Users className="h-3.5 w-3.5" />
+                Log Demand Lead
+              </button>
+            )}
+            {capabilities.canCreateRing && (
+              <button
+                type="button"
+                onClick={() => enterCreateMode("create_ring")}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+              >
+                <CircleDot className="h-3.5 w-3.5" />
+                Create Search Ring
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAppMode("playground")}
+              className="accent-violet-soft inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:brightness-95"
+            >
+              <FlaskConical className="h-3.5 w-3.5" />
+              Try Playground Sample Data
+            </button>
+          </div>
         </div>
       )}
 
@@ -418,7 +512,7 @@ export function MapViewPage() {
         />
       )}
 
-      {/* Slide-over Creation Drawer (Drop Pin / Create Ring) */}
+      {/* Slide-over Creation Drawer (Drop Pin / Create Ring / Log Demand Lead) */}
       {mode !== "view" && (
         <MapCreateDrawer
           mode={mode}
@@ -429,6 +523,10 @@ export function MapViewPage() {
           bufferMeters={newRingBuffer}
           onRadiusChange={setNewRingRadius}
           onBufferChange={setNewRingBuffer}
+          onSwitchMode={(nextMode) => {
+            setMode(nextMode);
+            setPickedCoords(null);
+          }}
           onClose={() => {
             setMode("view");
             setPickedCoords(null);

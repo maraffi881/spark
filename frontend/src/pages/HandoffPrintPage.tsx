@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Download, Printer } from "lucide-react";
+import { ArrowLeft, Download, FlaskConical, Printer } from "lucide-react";
+import { useMode } from "../context/ModeContext";
 import { api } from "../lib/api";
 import {
   CONTRACT_TYPE_LABELS,
@@ -15,6 +16,7 @@ import { ErrorBanner, LoadingBlock } from "../components/common/EmptyErrorState"
 
 export function HandoffPrintPage() {
   const { candidateId } = useParams<{ candidateId: string }>();
+  const { isPlayground } = useMode();
   const [snapshot, setSnapshot] = useState<InventoryHandoffSnapshotResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -112,6 +114,12 @@ export function HandoffPrintPage() {
       </div>
 
       {/* Printable White-Paper Handoff Document */}
+      {isPlayground && (
+        <div className="border-b-2 border-violet-400 bg-violet-100 px-6 py-2 text-center text-xs font-bold uppercase tracking-wider text-violet-900">
+          <FlaskConical className="mr-1.5 inline h-3.5 w-3.5 align-text-bottom" />
+          PLAYGROUND SANDBOX — SAMPLE DATA ONLY (NOT LIVE OPERATIONAL RECORDS)
+        </div>
+      )}
       <main className="mx-auto max-w-4xl space-y-6 px-6 py-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
           <div className="space-y-1.5">

@@ -1,4 +1,5 @@
 import { api } from "../../lib/api";
+import type { AppMode } from "../../types/api";
 import type { ScoutPhotoSlotTag, LocalScoutSubmission } from "./db";
 import { listLocalSubmissions, scoutDb } from "./db";
 
@@ -92,6 +93,7 @@ export async function syncLocalSubmission(
       payload,
       photos: photosList.map((p) => p.file),
       voiceNote: voiceFile,
+      appMode: existing.app_mode ?? "live",
     });
 
     const syncedRecord: LocalScoutSubmission = {
@@ -130,12 +132,12 @@ export async function syncLocalSubmission(
   }
 }
 
-export async function syncAllPendingSubmissions(): Promise<{
+export async function syncAllPendingSubmissions(mode?: AppMode): Promise<{
   attempted: number;
   synced: number;
   failed: number;
 }> {
-  const all = await listLocalSubmissions();
+  const all = await listLocalSubmissions(mode);
   const pending = all.filter(
     (item) => item.sync_status === "SAVED_OFFLINE" || item.sync_status === "FAILED"
   );

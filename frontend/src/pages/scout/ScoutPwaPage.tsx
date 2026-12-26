@@ -4,13 +4,16 @@ import {
   ArrowLeft,
   ArrowRight,
   Download,
+  FlaskConical,
   ListChecks,
   LogOut,
   PlusCircle,
+  Radio,
   Wifi,
   WifiOff,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useMode } from "../../context/ModeContext";
 import { ThemeCycleButton } from "../../components/common/ThemeSwitcher";
 import { api } from "../../lib/api";
 import {
@@ -61,6 +64,7 @@ const EMPTY_GPS: GpsLockState = {
 export function ScoutPwaPage() {
   const { user, loading, authMode, devUsers, loginWithCredentials, switchDevUser, logout } =
     useAuth();
+  const { mode, isPlayground, modeVersion, setMode } = useMode();
 
   const [activeTab, setActiveTab] = useState<ScoutTab>("capture");
   const [step, setStep] = useState<WizardStep>(1);
@@ -95,15 +99,13 @@ export function ScoutPwaPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const refreshQueue = useCallback(async () => {
-    const rows = await listLocalSubmissions();
+    const rows = await listLocalSubmissions(mode);
     setQueueItems(rows);
-  }, []);
+  }, [mode]);
 
   const refreshRings = useCallback(async () => {
-    const cached = await getCachedRings();
-    if (cached.length > 0) {
-      setRings(cached);
-    }
+    const cached = await getCachedRings(mode);
+    setRings(cached);
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
     if (!user) return;
     try {
@@ -118,20 +120,20 @@ export function ScoutPwaPage() {
         radius_meters: r.radius_meters,
         status: r.status,
       }));
-      await saveCachedRings(mapped);
-      setRings(await getCachedRings());
+      await saveCachedRings(mapped, mode);
+      setRings(await getCachedRings(mode));
     } catch {
       // Offline or unreachable — keep IndexedDB cache
     }
-  }, [user]);
+  }, [user, mode]);
 
   useEffect(() => {
     void refreshQueue();
-  }, [refreshQueue]);
+  }, [refreshQueue, modeVersion]);
 
   useEffect(() => {
     void refreshRings();
-  }, [refreshRings]);
+  }, [refreshRings, modeVersion]);
 
   // Listen for PWA beforeinstallprompt
   useEffect(() => {
@@ -150,7 +152,7 @@ export function ScoutPwaPage() {
       void refreshRings();
       if (user) {
         setSyncingAll(true);
-        void syncAllPendingSubmissions()
+        void syncAllPendingSubmissions(mode)
           .then(async (summary) => {
             await refreshQueue();
             if (summary.synced > 0) {
@@ -169,7 +171,7 @@ export function ScoutPwaPage() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, [user, refreshQueue, refreshRings]);
+  }, [user, mode, refreshQueue, refreshRings]);
 
   const handleInstallPwa = async () => {
     if (!installPrompt) return;
@@ -196,6 +198,7 @@ export function ScoutPwaPage() {
     const nowIso = new Date().toISOString();
     return {
       client_local_id: clientLocalId,
+      app_mode: mode,
       sync_status: "SAVED_OFFLINE",
       site_name: siteName.trim() || `Scout Pin (${gps.lat?.toFixed(4)}, ${gps.lng?.toFixed(4)})`,
       address_description: addressDescription.trim(),
@@ -257,7 +260,7 @@ export function ScoutPwaPage() {
   const handleSyncAll = async () => {
     setSyncingAll(true);
     try {
-      const res = await syncAllPendingSubmissions();
+      const res = await syncAllPendingSubmissions(mode);
       await refreshQueue();
       if (res.synced > 0) {
         setToast(`Synced ${res.synced} queued submission(s).`);
@@ -419,19 +422,21 @@ export function ScoutPwaPage() {
       {/* Sticky High-Contrast Mobile Header */}
       <header className="sticky top-0 z-30 border-b-2 border-edge bg-surface-input px-3 py-2.5">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <img
               src="/icons/pwa-192x192.png"
               alt="VoltBay"
-              className="h-9 w-9 rounded-lg border border-edge-strong object-cover"
+              className="h-9 w-9 shrink-0 rounded-lg border border-edge-strong object-cover"
             />
-            <div className="leading-tight">
-              <h1 className="text-sm font-extrabold tracking-tight text-primary">VoltBay Scout</h1>
-              <p className="text-[11px] text-secondary">{user.full_name}</p>
+            <div className="min-w-0 leading-tight">
+              <h1 className="truncate text-sm font-extrabold tracking-tight text-primary">
+                VoltBay Scout
+              </h1>
+              <p className="truncate text-[11px] text-secondary">{user.full_name}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             {/* Online/Offline Pill */}
             <span
               role="status"
@@ -479,6 +484,50 @@ export function ScoutPwaPage() {
           </div>
         </div>
 
+        {/* Workspace Mode Bar (Live vs Playground) */}
+        <div className="mx-auto mt-2 flex max-w-lg items-center justify-between gap-2 rounded-lg border border-edge bg-surface px-2.5 py-1.5">
+          <span className="text-[11px] font-semibold text-muted">Target Workspace</span>
+          <div
+            role="group"
+            aria-label="Scout workspace mode"
+            className="inline-flex items-center rounded-md border border-edge-strong bg-surface-subtle p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedRingId(null);
+                setSelectedRingLabel(null);
+                setMode("live");
+              }}
+              aria-pressed={!isPlayground}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
+                !isPlayground ? "bg-surface text-primary shadow-xs" : "text-muted"
+              }`}
+            >
+              <Radio
+                className="h-3 w-3"
+                style={{ color: !isPlayground ? "var(--emerald-text)" : undefined }}
+              />
+              Live
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedRingId(null);
+                setSelectedRingLabel(null);
+                setMode("playground");
+              }}
+              aria-pressed={isPlayground}
+              className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
+                isPlayground ? "accent-violet-soft border shadow-xs" : "text-muted"
+              }`}
+            >
+              <FlaskConical className="h-3 w-3" />
+              Playground
+            </button>
+          </div>
+        </div>
+
         {/* Top Mode Tabs: New Survey vs Sync Queue */}
         <div
           className="mx-auto mt-2.5 grid max-w-lg grid-cols-2 gap-2"
@@ -518,6 +567,17 @@ export function ScoutPwaPage() {
           </button>
         </div>
       </header>
+
+      {isPlayground && (
+        <div
+          role="status"
+          aria-label="Scout Playground mode active"
+          className="playground-banner border-b px-3 py-1.5 text-center text-[11px] font-semibold"
+        >
+          <FlaskConical className="mr-1 inline h-3.5 w-3.5 align-text-bottom" />
+          Playground Mode — Offline queue &amp; uploads are isolated from Live records.
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (
