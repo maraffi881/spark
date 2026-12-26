@@ -12,6 +12,7 @@ from app.models.enums import DemandLeadStatus, DemandSourceType
 from app.models.site_planner import DemandLead, Organization, SearchRingLead, User
 from app.schemas.domain import DemandLeadCreate, DemandLeadResponse, DemandLeadUpdate
 from app.services.audit import record_audit_log
+from app.services.security import escape_like_pattern
 from app.services.spatial import (
     extract_lng_lat,
     to_geojson_geometry,
@@ -77,7 +78,9 @@ async def list_demand_leads(
     if source_type is not None:
         stmt = stmt.where(DemandLead.source_type == source_type)
     if city_county is not None:
-        stmt = stmt.where(DemandLead.city_county.ilike(city_county.strip()))
+        stmt = stmt.where(
+            DemandLead.city_county.ilike(escape_like_pattern(city_county.strip()), escape="\\")
+        )
 
     rows = (await db.execute(stmt)).scalars().all()
     return [_serialize_lead(row) for row in rows]

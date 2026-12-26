@@ -26,6 +26,7 @@ from app.models.site_planner import (
 from app.schemas.phase4 import SiteMediaResponse
 from app.services.audit import record_audit_log
 from app.services.handoff import media_filename_from_key
+from app.services.security import assert_candidate_access, assert_candidate_mutable
 from app.services.spatial import extract_lng_lat, wkt_point
 from app.storage import StorageBackend, StorageError, get_storage_backend
 
@@ -69,6 +70,31 @@ ALLOWED_MIME_TYPES: set[str] = {
 }
 
 ALLOWED_CAD_EXTENSIONS = {".dxf", ".dwg"}
+DISALLOWED_EXTENSIONS = {
+    ".html",
+    ".htm",
+    ".xhtml",
+    ".svg",
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".exe",
+    ".dll",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".bat",
+    ".cmd",
+    ".ps1",
+    ".php",
+    ".phtml",
+    ".py",
+    ".rb",
+    ".pl",
+    ".jsp",
+    ".asp",
+    ".aspx",
+}
 ALLOWED_DOC_IMAGE_EXTENSIONS = {
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
@@ -112,6 +138,11 @@ def _sanitize_filename(original: str | None) -> str:
 
 def _resolve_and_validate_mime(filename: str, declared_content_type: str | None) -> str:
     ext = Path(filename).suffix.lower()
+    if ext in DISALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=f"Disallowed file extension '{ext}' for file '{filename}'.",
+        )
     declared = (declared_content_type or "").split(";", 1)[0].strip().lower()
 
     if declared in ALLOWED_MIME_TYPES:
@@ -134,6 +165,93 @@ def _resolve_and_validate_mime(filename: str, declared_content_type: str | None)
             "Allowed: JPEG, PNG, WebP, HEIC, PDF, DXF, DWG, audio notes, or plain text."
         ),
     )
+
+
+def validate_file_magic_bytes(data: bytes, mime_type: str, filename: str) -> None:
+    """Verify uploaded file content matches its validated MIME type (blocks MIME spoofing)."""
+    head = data[:32]
+    # Unconditionally block common executable headers & inline script payloads
+    if head.startswith((b"MZ", b"\x7fELF", b"\xca\xfe\xba\xbe", b"#!/")):
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=f"Executable binary payload rejected for file '{filename}'.",
+        )
+
+    if mime_type == "image/jpeg":
+        if not head.startswith(b"\xff\xd8\xff"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match JPEG magic bytes.",
+            )
+    elif mime_type == "image/png":
+        if not head.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match PNG magic bytes.",
+            )
+    elif mime_type == "image/webp":
+        if not (len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match WebP magic bytes.",
+            )
+    elif mime_type in ("image/heic", "image/heif", "audio/mp4"):
+        if not (len(head) >= 8 and head[4:8] == b"ftyp"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match ISO BMFF (HEIC/MP4) signature.",
+            )
+    elif mime_type == "application/pdf":
+        if not head.lstrip().startswith(b"%PDF-"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match PDF signature (%PDF-).",
+            )
+    elif mime_type == "audio/webm":
+        if not head.startswith(b"\x1a\x45\xdf\xa3"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match WebM/EBML signature.",
+            )
+    elif mime_type == "audio/ogg":
+        if not head.startswith(b"OggS"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match Ogg signature.",
+            )
+    elif mime_type == "audio/wav":
+        if not (len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match WAV signature.",
+            )
+    elif mime_type == "audio/mpeg":
+        is_mp3 = head.startswith(b"ID3") or (
+            len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0
+        )
+        if not is_mp3:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match MP3/MPEG audio signature.",
+            )
+    elif mime_type in ("image/vnd.dwg", "application/acad", "application/dwg", "application/x-dwg"):
+        if not head.startswith(b"AC10"):
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"File '{filename}' content does not match AutoCAD DWG signature.",
+            )
+    elif mime_type in ("text/plain", "application/dxf", "image/vnd.dxf", "image/x-dxf"):
+        if b"\x00" in data[:4096]:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"Binary null bytes rejected for text/DXF file '{filename}'.",
+            )
+        sample_lower = data[:4096].lower()
+        if b"<script" in sample_lower or b"<!doctype html" in sample_lower or b"<html" in sample_lower:
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail=f"HTML/script markup rejected in uploaded file '{filename}'.",
+            )
 
 
 def _serialize_media(row: SiteMedia, *, size_bytes: int | None = None) -> SiteMediaResponse:
@@ -173,7 +291,7 @@ def _local_size_if_available(storage: StorageBackend, key: str) -> int | None:
 async def list_candidate_media(
     candidate_id: uuid.UUID,
     media_tag: MediaTag | None = Query(default=None),
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
     storage: StorageBackend = Depends(get_storage_backend),
 ) -> list[SiteMediaResponse]:
@@ -182,6 +300,7 @@ async def list_candidate_media(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Site candidate not found"
         )
+    await assert_candidate_access(db, candidate, current_user)
     stmt = (
         select(SiteMedia)
         .where(SiteMedia.candidate_id == candidate_id)
@@ -218,6 +337,8 @@ async def upload_candidate_media(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Site candidate not found"
         )
+    await assert_candidate_access(db, candidate, current_user)
+    assert_candidate_mutable(candidate, action="upload documents to")
     if (exif_lat is None) != (exif_lng is None):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -240,6 +361,7 @@ async def upload_candidate_media(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"File exceeds maximum upload limit of {max_bytes // (1024 * 1024)} MB",
         )
+    validate_file_magic_bytes(data, mime_type, safe_name)
 
     media_id = uuid.uuid4()
     storage_key = f"candidates/{candidate_id}/{media_id}/{safe_name}"
@@ -290,13 +412,16 @@ async def upload_candidate_media(
 async def download_media(
     media_id: uuid.UUID,
     download: bool = Query(default=False),
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
     storage: StorageBackend = Depends(get_storage_backend),
 ) -> Response:
     row = await db.get(SiteMedia, media_id)
     if row is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media record not found")
+    candidate = await db.get(SiteCandidate, row.candidate_id)
+    if candidate is not None:
+        await assert_candidate_access(db, candidate, current_user)
 
     try:
         data = await storage.get(row.storage_key)
@@ -321,6 +446,7 @@ async def download_media(
             "Content-Disposition": f'{disposition}; filename="{filename}"',
             "Content-Length": str(len(data)),
             "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
             "Cache-Control": "private, max-age=300",
         },
     )

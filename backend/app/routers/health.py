@@ -28,8 +28,10 @@ async def health_check(
     storage_info: dict[str, object]
     try:
         storage_info = await get_storage_backend(settings).healthcheck()
+        if settings.auth_mode == "tailscale" and "root" in storage_info:
+            storage_info = {k: v for k, v in storage_info.items() if k != "root"}
     except Exception as exc:  # noqa: BLE001
-        storage_info = {"backend": settings.storage_backend, "status": f"error: {exc}"}
+        storage_info = {"backend": settings.storage_backend, "status": f"error: {exc.__class__.__name__}"}
 
     overall_ok = db_status == "ok" and storage_info.get("status") == "ok"
     payload = HealthResponse(

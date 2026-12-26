@@ -1,0 +1,136 @@
+# SPARK Site Planner — Hardened Single-VPS Production Stack (Behind Tailscale Serve)
+#
+# Network posture:
+#   - PostgreSQL/PostGIS and FastAPI backend expose ZERO host ports (internal network only).
+#   - Caddy binds ONLY to `127.0.0.1:8080` on the VPS host so public traffic cannot reach it
+#     or spoof `Tailscale-User-Login` headers.
+#   - Run `tailscale serve --bg --https=443 http://127.0.0.1:8080` on the VPS host to expose
+#     HTTPS exclusively over your private Tailscale tailnet.
+#
+# Usage:
+#   cp .env.prod.example .env.prod   # edit secrets & settings
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#   docker compose -f docker-compose.prod.yml exec backend alembic upgrade head
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: spark-prod-postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-spark_site_planner}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - spark_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-spark_site_planner}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "5"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: spark-prod-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-spark_site_planner}
+      AUTH_MODE: ${AUTH_MODE:-tailscale}
+      REQUIRE_SECURE_CONFIG: ${REQUIRE_SECURE_CONFIG:-true}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be a random 32+ char string}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-720}
+      TAILSCALE_USER_HEADER: ${TAILSCALE_USER_HEADER:-Tailscale-User-Login}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS to https://<node>.<tailnet>.ts.net}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      MEDIA_LOCAL_ROOT: /data/media
+      MEDIA_MAX_UPLOAD_BYTES: ${MEDIA_MAX_UPLOAD_BYTES:-26214400}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      DEFAULT_FX_KES_PER_USD: ${DEFAULT_FX_KES_PER_USD:-129.0}
+      ENRICHMENT_TIMEOUT_SECONDS: ${ENRICHMENT_TIMEOUT_SECONDS:-6.0}
+      ENRICHMENT_BACKGROUND_ENABLED: ${ENRICHMENT_BACKGROUND_ENABLED:-true}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      AI_RATE_LIMIT_REQUESTS: ${AI_RATE_LIMIT_REQUESTS:-10}
+      AI_RATE_LIMIT_WINDOW_SECONDS: ${AI_RATE_LIMIT_WINDOW_SECONDS:-60}
+      CHASER_STALLED_DAYS: ${CHASER_STALLED_DAYS:-14}
+      CHASER_PERMIT_EXPIRY_DAYS: ${CHASER_PERMIT_EXPIRY_DAYS:-14}
+      CHASER_RING_SCOUTING_DAYS: ${CHASER_RING_SCOUTING_DAYS:-21}
+      CHASER_MIN_VIABLE_CANDIDATES: ${CHASER_MIN_VIABLE_CANDIDATES:-2}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-spark-alerts@spark.ke}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      ALERT_DIGEST_RECIPIENTS: ${ALERT_DIGEST_RECIPIENTS:-}
+    volumes:
+      - ./data/media:/data/media
+    networks:
+      - spark_internal
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "5"
+
+  caddy:
+    build:
+      context: .
+      dockerfile: deploy/caddy/Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: spark-prod-caddy
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Loopback-only binding: reachable exclusively via local Tailscale Serve
+      - "127.0.0.1:${CADDY_LOOPBACK_PORT:-8080}:8080"
+    networks:
+      - spark_internal
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+      - /data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "25m"
+        max-file: "5"
+
+networks:
+  spark_internal:
+    driver: bridge
+
+volumes:
+  pg_data:

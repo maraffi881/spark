@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
+import logging
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.db import engine
 from app.routers import (
+    alerts,
     audit_logs,
     auth,
     candidates,
@@ -26,9 +28,34 @@ from app.routers import (
     tss,
 )
 
+logger = logging.getLogger(__name__)
+
+_DEFAULT_DEV_JWT_SECRET = "spark-local-dev-secret-change-in-prod-9f8e7d6c5b4a"
+
+
+def validate_runtime_security_config(settings: Settings) -> None:
+    """Warn or fail fast if production Tailscale deployment still uses weak/default JWT secret."""
+    is_weak_secret = (
+        not settings.jwt_secret
+        or settings.jwt_secret == _DEFAULT_DEV_JWT_SECRET
+        or "change-me" in settings.jwt_secret.lower()
+        or len(settings.jwt_secret) < 32
+    )
+    if is_weak_secret and settings.require_secure_config:
+        raise RuntimeError(
+            "REQUIRE_SECURE_CONFIG=true refuses startup with default or short (<32 char) JWT_SECRET. "
+            "Generate a random secret via: openssl rand -hex 32"
+        )
+    if is_weak_secret and settings.auth_mode == "tailscale":
+        logger.warning(
+            "AUTH_MODE=tailscale is running with a weak or default JWT_SECRET; "
+            "set a 32+ byte random JWT_SECRET and REQUIRE_SECURE_CONFIG=true in production."
+        )
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+    validate_runtime_security_config(get_settings())
     yield
     await engine.dispose()
 
@@ -49,6 +76,19 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def add_security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy", "geolocation=(self), microphone=(self), camera=(self)"
+        )
+        return response
+
     app.include_router(health.router)
     app.include_router(auth.router)
     app.include_router(organizations.router)
@@ -64,6 +104,7 @@ def create_app() -> FastAPI:
     app.include_router(rubrics.router)
     app.include_router(map_geojson.router)
     app.include_router(audit_logs.router)
+    app.include_router(alerts.router)
 
     return app
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Award, ChevronDown, ChevronUp, DollarSign, GitCompare } from "lucide-react";
+import { Award, ChevronDown, ChevronUp, DollarSign, FileText, GitCompare } from "lucide-react";
 import { api } from "../../lib/api";
 import {
   formatCurrency,
@@ -10,6 +10,7 @@ import {
 } from "../../lib/domain";
 import type {
   CandidateScoresResponse,
+  ComparisonMemoResponse,
   CostDeltaBreakdownOut,
   RubricCategoryCode,
   RubricVersionOut,
@@ -22,6 +23,7 @@ import {
   StageBadge,
 } from "../common/Badges";
 import { EmptyState, ErrorBanner, LoadingBlock } from "../common/EmptyErrorState";
+import { ExecutiveMemoModal } from "./ExecutiveMemoModal";
 
 interface RingComparatorProps {
   ringId: string;
@@ -48,6 +50,23 @@ export function RingComparator({
   const [showCriteriaMatrix, setShowCriteriaMatrix] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [memo, setMemo] = useState<ComparisonMemoResponse | null>(null);
+  const [memoLoading, setMemoLoading] = useState(false);
+  const [memoError, setMemoError] = useState<string | null>(null);
+
+  const handleGenerateMemo = async () => {
+    if (selectedIds.length < 2) return;
+    setMemoLoading(true);
+    setMemoError(null);
+    try {
+      const res = await api.generateComparisonMemo(ringId, selectedIds);
+      setMemo(res);
+    } catch (err) {
+      setMemoError(err instanceof Error ? err.message : "Failed to generate executive memo");
+    } finally {
+      setMemoLoading(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -183,10 +202,27 @@ export function RingComparator({
               weights, and 3-Year Site Cost Delta (KES & USD).
             </p>
           </div>
-          <span className="font-mono text-xs text-slate-400">
-            Comparing {compared.length} / {Math.min(5, bundles.length)} max
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-xs text-slate-400">
+              Comparing {compared.length} / {Math.min(5, bundles.length)} max
+            </span>
+            <button
+              type="button"
+              onClick={() => void handleGenerateMemo()}
+              disabled={memoLoading || compared.length < 2}
+              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              {memoLoading ? "Generating Memo..." : "Generate Executive Memo"}
+            </button>
+          </div>
         </div>
+
+        {memoError && (
+          <div className="mt-3">
+            <ErrorBanner message={memoError} />
+          </div>
+        )}
 
         <div className="mt-3 flex flex-wrap gap-2">
           {bundles.map((b) => {
@@ -514,6 +550,15 @@ export function RingComparator({
             </div>
           )}
         </div>
+      )}
+
+      {memo && (
+        <ExecutiveMemoModal
+          memo={memo}
+          regenerating={memoLoading}
+          onRegenerate={() => void handleGenerateMemo()}
+          onClose={() => setMemo(null)}
+        />
       )}
     </div>
   );

@@ -16,6 +16,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 import { formatCurrency, formatShortDate, toNum } from "../lib/domain";
 import type {
@@ -69,6 +70,8 @@ type WorkspaceTab =
 
 export function CandidateDetailPage() {
   const { candidateId } = useParams<{ candidateId: string }>();
+  const { user } = useAuth();
+  const isScout = user?.role === "FIELD_SCOUT";
 
   const [candidate, setCandidate] = useState<SiteCandidateResponse | null>(null);
   const [ring, setRing] = useState<SearchRingResponse | null>(null);
@@ -125,15 +128,21 @@ export function CandidateDetailPage() {
         api.getActiveRubric(),
         api.getCandidateScores(candidateId),
         api.listSearchRings(),
-        api.listAuditLogs({ entity_type: "site_candidate", entity_id: candidateId, limit: 25 }),
-        api.listOrganizations(),
+        isScout
+          ? Promise.resolve([] as AuditLogOut[])
+          : api.listAuditLogs({ entity_type: "site_candidate", entity_id: candidateId, limit: 25 }),
+        isScout ? Promise.resolve([] as OrganizationResponse[]) : api.listOrganizations(),
         api.getTss(candidateId),
-        api.listContracts(candidateId),
+        isScout ? Promise.resolve([] as ContractLeaseResponse[]) : api.listContracts(candidateId),
         api.listPermits(candidateId),
         api.listCandidateMedia(candidateId),
         api.listCandidateSubmissions(candidateId),
-        api.getHandoffReadiness(candidateId),
-        api.getHandoffSnapshot(candidateId),
+        isScout
+          ? Promise.resolve(null as HandoffReadinessResponse | null)
+          : api.getHandoffReadiness(candidateId),
+        isScout
+          ? Promise.resolve(null as InventoryHandoffSnapshotResponse | null)
+          : api.getHandoffSnapshot(candidateId),
       ]);
       setCandidate(cand);
       setKnockouts(ko);
@@ -166,7 +175,7 @@ export function CandidateDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [candidateId]);
+  }, [candidateId, isScout, user?.id]);
 
   useEffect(() => {
     void loadWorkspace();

@@ -58,3 +58,38 @@
 .maplibregl-ctrl-attrib a {
   color: #cbd5e1 !important;
 }
+
+/* Printable 1-page Executive Memo isolation */
+@media print {
+  body.memo-print-open * {
+    visibility: hidden;
+  }
+
+  body.memo-print-open .memo-print-root,
+  body.memo-print-open .memo-print-root * {
+    visibility: visible;
+  }
+
+  body.memo-print-open .memo-print-root {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0.45in 0.5in !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  body.memo-print-open .memo-print-hide {
+    display: none !important;
+  }
+
+  @page {
+    size: A4 portrait;
+    margin: 0.35in;
+  }
+}

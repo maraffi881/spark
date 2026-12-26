@@ -57,12 +57,19 @@ from app.schemas.domain import (
 )
 from app.services.audit import record_audit_log
 from app.services.enrichment import enrich_candidate, run_background_enrichment
+from app.services.rate_limit import rate_limit_user
 from app.services.scoring import (
     CostDeltaBreakdown,
     compute_weighted_points,
     get_active_rubric,
     recalculate_candidate_cost_delta,
     recalculate_candidate_scores,
+)
+from app.services.security import (
+    apply_scout_candidate_filter,
+    assert_candidate_access,
+    assert_candidate_mutable,
+    mask_candidate_for_viewer,
 )
 from app.services.spatial import (
     GraveyardProximityHit,
@@ -286,10 +293,13 @@ async def list_candidates(
     knockout_status: KnockoutStatus | None = Query(default=None),
     landlord_org_id: uuid.UUID | None = Query(default=None),
     include_graveyard: bool = Query(default=True),
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> list[SiteCandidateResponse]:
-    stmt = select(SiteCandidate).order_by(SiteCandidate.created_at.desc())
+    stmt = apply_scout_candidate_filter(
+        select(SiteCandidate).order_by(SiteCandidate.created_at.desc()),
+        current_user,
+    )
     if search_ring_id is not None:
         stmt = stmt.where(SiteCandidate.search_ring_id == search_ring_id)
     if stage is not None:
@@ -304,16 +314,17 @@ async def list_candidates(
         stmt = stmt.where(SiteCandidate.landlord_org_id == landlord_org_id)
 
     rows = (await db.execute(stmt)).scalars().all()
-    return [_serialize_candidate(row) for row in rows]
+    return [mask_candidate_for_viewer(_serialize_candidate(row), current_user) for row in rows]
 
 
 @router.get("/{candidate_id}", response_model=SiteCandidateResponse)
 async def get_candidate(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> SiteCandidateResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     lng, lat = extract_lng_lat(candidate.location_point)
     assert lng is not None and lat is not None
     settings = get_settings()
@@ -325,8 +336,11 @@ async def get_candidate(
         exclude_candidate_id=candidate.id,
     )
     breakdown = await recalculate_candidate_cost_delta(db, candidate, persist=False)
-    return _serialize_candidate(
-        candidate, graveyard_warnings=hits, cost_delta=breakdown
+    return mask_candidate_for_viewer(
+        _serialize_candidate(
+            candidate, graveyard_warnings=hits, cost_delta=breakdown
+        ),
+        current_user,
     )
 
 
@@ -437,6 +451,7 @@ async def update_candidate(
     db: AsyncSession = Depends(get_db),
 ) -> SiteCandidateResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update")
     before = _candidate_snapshot(candidate)
     updates = body.model_dump(exclude_unset=True)
 
@@ -517,7 +532,18 @@ async def update_candidate(
     )
 
 
-@router.post("/{candidate_id}/enrich", response_model=SiteCandidateResponse)
+@router.post(
+    "/{candidate_id}/enrich",
+    response_model=SiteCandidateResponse,
+    dependencies=[
+        Depends(
+            rate_limit_user(
+                bucket="gis_enrichment",
+                limit_setting="enrich_rate_limit_requests",
+            )
+        )
+    ],
+)
 async def trigger_candidate_enrichment(
     candidate_id: uuid.UUID,
     current_user: User = Depends(
@@ -532,6 +558,7 @@ async def trigger_candidate_enrichment(
 ) -> SiteCandidateResponse:
     """Re-run PVGIS solar irradiance, OSM Overpass 500 m POIs, and PostGIS spatial enrichment."""
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     await enrich_candidate(db, candidate, actor_user_id=current_user.id, commit=True)
 
     lng, lat = extract_lng_lat(candidate.location_point)
@@ -650,10 +677,11 @@ async def _apply_knockout_updates(
 @router.get("/{candidate_id}/knockouts", response_model=CandidateKnockoutsResponse)
 async def get_candidate_knockouts(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> CandidateKnockoutsResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     rows = (
         await db.execute(
             select(KnockoutCheck).where(KnockoutCheck.candidate_id == candidate.id)
@@ -670,6 +698,7 @@ async def upsert_candidate_knockouts(
     db: AsyncSession = Depends(get_db),
 ) -> CandidateKnockoutsResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update knockouts on")
     return await _apply_knockout_updates(db, candidate, body.checks, current_user)
 
 
@@ -684,6 +713,7 @@ async def upsert_single_knockout(
     db: AsyncSession = Depends(get_db),
 ) -> CandidateKnockoutsResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update knockouts on")
     item = KnockoutCheckItemIn(
         rule_code=rule_code,
         result=body.result,
@@ -914,10 +944,11 @@ async def _build_scores_response(
 @router.get("/{candidate_id}/scores", response_model=CandidateScoresResponse)
 async def get_candidate_scores(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> CandidateScoresResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     return await _build_scores_response(db, candidate)
 
 
@@ -929,6 +960,7 @@ async def upsert_candidate_scores(
     db: AsyncSession = Depends(get_db),
 ) -> CandidateScoresResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update rubric scores on")
 
     rubric: RubricVersion | None = None
     if candidate.rubric_version_id is not None:
@@ -1050,10 +1082,11 @@ async def upsert_candidate_scores(
 @router.get("/{candidate_id}/cost-delta", response_model=CostDeltaBreakdownOut)
 async def get_candidate_cost_delta(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> CostDeltaBreakdownOut:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     breakdown = await recalculate_candidate_cost_delta(db, candidate, persist=False)
     out = _to_cost_delta_out(breakdown)
     assert out is not None
@@ -1067,6 +1100,7 @@ async def recalculate_cost_delta_endpoint(
     db: AsyncSession = Depends(get_db),
 ) -> CostDeltaBreakdownOut:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="recalculate cost delta on")
     before = {
         "cost_delta_3yr_local": float(candidate.cost_delta_3yr_local)
         if candidate.cost_delta_3yr_local is not None

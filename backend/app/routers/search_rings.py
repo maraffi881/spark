@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import ADMIN_ONLY, ALL_AUTHENTICATED, PIPELINE_WRITERS, require_roles
 from app.db import get_db
-from app.models.enums import DemandLeadStatus, SearchRingStatus, UserRole
+from app.models.enums import AuditActorType, DemandLeadStatus, SearchRingStatus, UserRole
 from app.models.site_planner import DemandLead, SearchRing, SearchRingLead, SiteCandidate, User
 from app.schemas.domain import (
     ApprovedRingConflictOut,
@@ -20,7 +20,11 @@ from app.schemas.domain import (
     SearchRingResponse,
     SearchRingUpdate,
 )
+from app.schemas.phase6 import ComparisonMemoRequest, ComparisonMemoResponse
 from app.services.audit import record_audit_log
+from app.services.comparison_memo import generate_executive_comparison_memo
+from app.services.rate_limit import rate_limit_user
+from app.services.security import NON_SCOUT_READERS, escape_like_pattern
 from app.services.spatial import (
     CannibalizationCheckResult,
     check_ring_cannibalization,
@@ -179,7 +183,9 @@ async def list_search_rings(
     if status_filter is not None:
         stmt = stmt.where(SearchRing.status == status_filter)
     if city_county is not None:
-        stmt = stmt.where(SearchRing.city_county.ilike(city_county.strip()))
+        stmt = stmt.where(
+            SearchRing.city_county.ilike(escape_like_pattern(city_county.strip()), escape="\\")
+        )
     if owner_user_id is not None:
         stmt = stmt.where(SearchRing.owner_user_id == owner_user_id)
 
@@ -561,3 +567,60 @@ async def unlink_search_ring_lead(
         demand_lead_ids=after_ids,
         candidate_count=await _get_candidate_count(db, ring.id),
     )
+
+
+@router.post(
+    "/{ring_id}/comparison-memo",
+    response_model=ComparisonMemoResponse,
+    dependencies=[
+        Depends(
+            rate_limit_user(
+                bucket="ai_comparison_memo",
+                limit_setting="ai_rate_limit_requests",
+            )
+        )
+    ],
+)
+async def create_comparison_memo(
+    ring_id: uuid.UUID,
+    body: ComparisonMemoRequest | None = None,
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
+    db: AsyncSession = Depends(get_db),
+) -> ComparisonMemoResponse:
+    ring = await db.get(SearchRing, ring_id)
+    if ring is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Search ring not found")
+
+    mask_pii = current_user.role == UserRole.VIEWER
+    try:
+        memo = await generate_executive_comparison_memo(
+            db,
+            ring,
+            candidate_ids=body.candidate_ids if body else None,
+            mask_pii=mask_pii,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    await record_audit_log(
+        db,
+        entity_type="search_ring",
+        entity_id=ring.id,
+        action="COMPARISON_MEMO_GENERATED",
+        actor_user_id=current_user.id,
+        actor_type=AuditActorType.AI_AGENT
+        if memo.provider == "gemini"
+        else AuditActorType.SYSTEM,
+        after={
+            "provider": memo.provider,
+            "model": memo.model,
+            "candidate_codes": [c.candidate_code for c in memo.candidates],
+            "recommended_candidate_code": memo.recommended_candidate_code,
+            "pii_masked": memo.pii_masked,
+        },
+    )
+    await db.commit()
+    return memo

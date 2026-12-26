@@ -1,7 +1,7 @@
 # SPARK Site Planner — Implementation Progress
 
-**Current Status:** Phase 5 Complete (Guided Offline-First Mobile PWA `/scout`, Voice-to-Field AI Pipeline & PVGIS/OSM/PostGIS Auto-Enrichment)  
-**Next Up:** Phase 6 — AI Executive Comparison Memo, Pipeline Chaser & Tailscale Production Hardening (see [implementation-prompts.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/implementation-prompts.md))
+**Current Status:** Phase 6 Complete — All 6 Delivery Phases Implemented, Audited, Tested & Ready for Tailscale Single-VPS Deployment  
+**Deployment Guide:** [DEPLOYMENT_TAILSCALE.md](file:///Users/marttiylikoski/web-projects/agy2-projects/SPARK/docs/DEPLOYMENT_TAILSCALE.md)
 
 ---
 
@@ -9,32 +9,40 @@
 
 ```text
 SPARK/
-├── docker-compose.yml              # PostgreSQL 16 + PostGIS (postgis/postgis:16-3.4) + media volume
-├── Makefile                        # Dev shortcuts: up, down, migrate, seed, test, backend, frontend
-├── .env.example                    # Environment template (copy to .env)
+├── docker-compose.yml              # Local dev PostgreSQL 16 + PostGIS (postgis/postgis:16-3.4) + media volume
+├── docker-compose.prod.yml         # Hardened single-VPS prod stack (Postgres + FastAPI + loopback Caddy)
+├── deploy/caddy/                   # Production Caddyfile + multi-stage SPA/PWA + Caddy Dockerfile
+├── scripts/                        # backup_postgres.sh (pg_dump + SHA-256 + verify) & restore_postgres.sh
+├── Makefile                        # Dev/ops shortcuts: up, down, migrate, seed, test, test-e2e, run-chaser, backup
+├── .env.example                    # Local dev environment template (copy to .env)
+├── .env.prod.example               # Production Tailscale VPS environment template (copy to .env.prod)
 ├── docs/
 │   ├── site-planner-requirements.md
 │   ├── site-planner-data-model.md
 │   ├── implementation-prompts.md
+│   ├── DEPLOYMENT_TAILSCALE.md     # Step-by-step single-VPS + Tailscale Serve deployment guide
 │   └── PROGRESS.md                 # This file
 ├── backend/                        # Python 3.12 + FastAPI + SQLAlchemy 2.0 + GeoAlchemy2 + Alembic
+│   ├── Dockerfile                  # Non-root multi-stage production image
 │   ├── pyproject.toml
 │   ├── alembic.ini
-│   ├── alembic/versions/0001_initial_site_planner_schema.py
+│   ├── alembic/versions/           # 0001_initial_site_planner + 0002_add_alerts_table
 │   ├── app/
-│   │   ├── config.py               # Pydantic settings (DATABASE_URL, AUTH_MODE, STORAGE_BACKEND)
+│   │   ├── config.py               # Pydantic settings (DATABASE_URL, AUTH_MODE, rate limits, SMTP, storage)
 │   │   ├── db.py                   # Async SQLAlchemy engine + site_planner schema Base
 │   │   ├── storage.py              # Pluggable StorageBackend (LocalStorageBackend + S3StorageBackend)
-│   │   ├── auth.py                 # Tailscale header + JWT dev auth + RBAC role guards
-│   │   ├── main.py                 # FastAPI app + CORS + lifespan
+│   │   ├── auth.py                 # Tailscale header + JWT auth + RBAC role guards
+│   │   ├── main.py                 # FastAPI app + CORS + security headers middleware + config guard
 │   │   ├── seed.py                 # Idempotent Nairobi demo & v1.0-kenya rubric seed script
-│   │   ├── models/                 # enums.py + site_planner.py (all 18 tables + GIST indexes)
-│   │   ├── schemas/                # auth.py + domain.py + phase4.py + phase5.py (Pydantic v2 models)
-│   │   ├── services/               # audit.py, spatial.py, scoring.py, stage_gate.py, handoff.py, voice_ai.py, enrichment.py
+│   │   ├── cli/                    # run_chaser.py standalone CLI / cron runner
+│   │   ├── models/                 # enums.py + site_planner.py (19 tables incl. alerts + GIST indexes)
+│   │   ├── schemas/                # auth.py + domain.py + phase4.py + phase5.py + phase6.py
+│   │   ├── services/               # audit, spatial, scoring, stage_gate, handoff, voice_ai, enrichment,
+│   │   │                           # comparison_memo, chaser, security, rate_limit
 │   │   └── routers/                # health, auth, organizations, demand_leads, search_rings,
 │   │                               # candidates, rubrics, map_geojson, audit_logs,
-│   │                               # media, tss, contracts, permits, handoff, scout
-│   └── tests/                      # pytest-asyncio integration & unit tests (23 passing)
+│   │                               # media, tss, contracts, permits, handoff, scout, alerts
+│   └── tests/                      # pytest-asyncio integration, unit, security & lifecycle tests (33 passing)
 └── frontend/                       # Vite + React 19 + TypeScript + Tailwind CSS v4 + MapLibre GL JS + vite-plugin-pwa + Dexie
     ├── package.json
     ├── vite.config.ts              # VitePWA manifest.webmanifest + Workbox SW caching
@@ -86,6 +94,11 @@ npm run dev
 | `GEMINI_API_KEY` | *(empty — stub fallback)* | Gemini API key for Swahili/English audio transcription & structured extraction |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model ID used by the Voice-to-Field extraction service |
 | `ENRICHMENT_TIMEOUT_SECONDS` | `6.0` | HTTP timeout for PVGIS and OSM Overpass auto-enrichment lookups |
+| `CHASER_STALLED_DAYS` | `14` | Pipeline Chaser threshold for candidates stalled in the same stage |
+| `CHASER_PERMIT_EXPIRY_DAYS` | `14` | Pipeline Chaser lookahead window for expiring KPLC quotes & permits |
+| `CHASER_RING_SCOUTING_DAYS` | `21` | Pipeline Chaser threshold for Search Rings stuck in `SCOUTING` |
+| `CHASER_MIN_VIABLE_CANDIDATES` | `2` | Minimum viable candidates required in an active `SCOUTING` ring |
+| `SMTP_HOST` / `SMTP_PORT` / `ALERT_DIGEST_RECIPIENTS` | *(empty — skip send)* | Optional SMTP server & comma-separated recipients for email digest |
 | `VITE_API_BASE_URL` | `http://localhost:8000` | Backend base URL for Vite frontend |
 
 ---
@@ -231,3 +244,54 @@ npm run dev
 | `/api/v1/scout/submissions/{id}/apply-ai-draft` | `POST` | Admin, Acq Mgr | 1-click apply of reviewed AI draft fields to Candidate, Landlord org, Knockouts & Cost Delta |
 | `/api/v1/scout/submissions/{id}/status` | `PATCH` | Admin, Acq Mgr | Update submission `review_status` (`RAW`, `NEEDS_FOLLOWUP`, `VERIFIED`, `DISCARDED`) |
 | `/api/v1/candidates/{id}/enrich` | `POST` | Admin, Acq Mgr, Engineer, Field Scout | On-demand PVGIS + OSM Overpass (500 m) + PostGIS spatial enrichment |
+
+---
+
+## Phase 6 Completed Checklist & API Reference
+
+- [x] **1-Page Executive Candidate Comparison Memo Generator (`app/services/comparison_memo.py`):**
+  - `POST /api/v1/search-rings/{id}/comparison-memo` compares 2–5 candidates inside a Search Ring using deterministic scores, Category A–E breakdown, top strengths/weaknesses, 3-Year Cost Delta (KES & USD + vs. lowest), TSS/KPLC findings (transformer ID, headroom, 3-phase distance, soil/Black Cotton warnings, quote/expiry), and lease/title/KYC risks (incl. clause warnings & knockout waivers).
+  - Calls Gemini REST API when `GEMINI_API_KEY` is configured and falls back cleanly to a deterministic 1-page Markdown template when unset or unavailable (`provider: "gemini"` vs `"template_fallback"`).
+  - Automatically redacts Landlord PII (`pii_masked: true`) for `VIEWER` role, blocks `FIELD_SCOUT` (`403`), enforces AI rate limiting (`429`), and records immutable `COMPARISON_MEMO_GENERATED` audit log entries.
+  - Added **"Generate Executive Memo"** button + crisp white-paper printable modal (`ExecutiveMemoModal.tsx`) in `RingComparator.tsx` with pure-React safe Markdown rendering, head-to-head KPI strip, Copy MD, Download `.md`, Regenerate, and isolated `@media print` PDF export.
+- [x] **Pipeline Chaser & Due-Diligence Alerts (`site_planner.alerts`, `app/services/chaser.py`, `app/routers/alerts.py`, `app/cli/run_chaser.py`):**
+  - Added Alembic migration `0002_add_alerts_table` with `alert_severity`, `alert_type`, `alert_status` PostgreSQL enums and `site_planner.alerts` table (unique `dedup_key`, indexes on status/severity & entity).
+  - Detects all 4 rules deterministically:
+    1. Candidates stalled in the same stage `> 14 days` (via `activity_audit_log` stage events, fallback `updated_at`)
+    2. Missing Ardhisasa title check or Landlord KYC in Stage 4A (`SITE_LOCKED_4A` / `RTB_NTP_4B`)
+    3. KPLC quotes or permits expiring within `14 days` (incl. already expired)
+    4. Approved Search Rings in `SCOUTING` for `> 21 days` with `< 2` viable candidates
+  - Deduplicates/updates open alerts by `dedup_key`, re-opens if cleared condition recurs, auto-resolves alerts once underlying issues are fixed, and supports optional SMTP email digest (`send_email`, graceful `skipped_unconfigured` fallback + digest preview).
+  - Added standalone CLI/cron runner (`python -m app.cli.run_chaser [--send-email] [--dry-run] [--json]` / `make run-chaser`).
+  - Added in-app **Notification Center bell** (`NotificationCenter.tsx`) in `AppShell.tsx` header with live open/critical badge, `Active` / `Open Only` / `Resolved` filters, entity deep-links, **Ack** / **Resolve** actions, and Admin/Acq Mgr **Run Chaser** + SMTP digest toggle.
+- [x] **Deep Security, Data Integrity & Tailscale Production Hardening (`app/services/security.py`, `app/services/rate_limit.py`):**
+  - **RBAC & `FIELD_SCOUT` Isolation:** Scoped `FIELD_SCOUT` queries across candidates, knockouts, scores, cost delta, TSS, permits, media, submissions, map GeoJSON `active_candidates`, and alerts strictly to own scouted candidates / assigned Search Rings; blocked `FIELD_SCOUT` (`403`) from landlord organizations, leases/contracts, handoff readiness/snapshots, global audit logs, and executive memos; made `CandidateDetailPage.tsx` role-aware so scouts cleanly view their own candidates.
+  - **Server-Side `VIEWER` PII Masking:** Enforced server-side redaction across organizations (`Masked (Investor View)`, null contacts/KRA PIN), candidates (`parcel_lr_number`), contracts (`landlord_org_name`), handoff snapshots & JSON downloads, scout submissions (AI payload & phone numbers), comparison memos, and audit logs (excluding `organization`/`auth` rows & scrubbing PII keys).
+  - **Immutability & `ADMIN`-Only Controls:** Verified `ADMIN`-only knockout waivers (with mandatory non-empty rationale) and Stage 4B NTP graduation; extended `GRADUATED_TO_INVENTORY` immutability guard (`409`) to block post-NTP edits across candidates, knockouts, scores, TSS, contracts, permits, and media uploads; added missing audit entries (`AUTH_LOGIN_SUCCESS`, `AUTH_LOGIN_FAILED`, `RING_FULFILLED`, and auto-created landlord `ORGANIZATION_CREATED`).
+  - **Upload, Injection & Rate-Limit Hardening:** Added dangerous-extension blocking and binary magic-byte inspection (`validate_file_magic_bytes`) on vault & scout uploads, per-submission photo count (max 10) & total payload caps (50 MB), sandboxed `Content-Security-Policy` on media downloads, SQL `ILIKE` wildcard escaping, strict finite WGS84 & polygon vertex caps, sliding-window rate limiting (`429` + `Retry-After`) on Gemini memo/voice/reprocess, GIS enrichment, and login, malformed Tailscale header rejection, security response headers middleware, and fail-fast `REQUIRE_SECURE_CONFIG` secret validation.
+  - **Backups & Tailscale Production Stack:** Added `scripts/backup_postgres.sh` (`pg_dump --format=custom`, SHA-256 checksum, `--verify` via `pg_restore --list`, optional `--include-media`, retention pruning), `scripts/restore_postgres.sh`, non-root `backend/Dockerfile`, multi-stage `deploy/caddy/Dockerfile` + `deploy/caddy/Caddyfile`, hardened `docker-compose.prod.yml` (internal-only Postgres/Backend, loopback-only `127.0.0.1:8080` Caddy for Tailscale Serve), `.env.prod.example`, and `docs/DEPLOYMENT_TAILSCALE.md`.
+- [x] **Final Verification:** `alembic upgrade head` (`0002_add_alerts_table`), `ruff check app tests` (`All checks passed!`), `pytest -v` (**33 passed in 17.22s**, including `test_full_lifecycle_smoke.py` end-to-end smoke test covering `Demand Lead → Search Ring → Mobile PWA Scout Submission → Knockouts → Scoring → TSS/Lease/Permits → Executive Memo → NTP Graduation → Pipeline Chaser`, `test_phase6_memo_and_chaser.py`, and `test_phase6_security_hardening.py`), CLI `run_chaser --dry-run --json` smoke test, `bash -n` on backup/restore scripts, `npm run build` (0 TypeScript errors + `dist/sw.js` & `dist/manifest.webmanifest` in 2.63s), and full Playwright E2E suite (**5 passed in 36.6s** across Phases 3–6, 0 console/API errors).
+
+### Phase 6 Backend Endpoints (`/api/v1/...`)
+
+| Endpoint | Method(s) | Auth / Role Guard | Purpose |
+| :--- | :--- | :--- | :--- |
+| `/api/v1/search-rings/{id}/comparison-memo` | `POST` | Non-Scout (`VIEWER` PII masked, rate-limited) | Generate 1-page executive comparison memo (Gemini AI or deterministic template fallback) |
+| `/api/v1/alerts` | `GET` | All authenticated (`FIELD_SCOUT` scoped) | List pipeline alerts filtered by status, severity, type, or entity |
+| `/api/v1/alerts/summary` | `GET` | All authenticated (`FIELD_SCOUT` scoped) | Lightweight open/acknowledged/critical counts for header bell badge |
+| `/api/v1/alerts/run-chaser` | `POST` | Admin, Acq Mgr | Run scanner job (dedup/auto-resolve + optional SMTP digest & preview) |
+| `/api/v1/alerts/{id}/acknowledge` | `POST` | Admin, Acq, Eng, Legal | Mark alert `ACKNOWLEDGED` with audit log |
+| `/api/v1/alerts/{id}/resolve` | `POST` | Admin, Acq, Eng, Legal | Mark alert `RESOLVED` with audit log |
+
+---
+
+## Final Release Verification Summary
+
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| **Database Schema & Migrations** | `backend/.venv/bin/alembic upgrade head` | `0002_add_alerts_table` (head), 19 tables + GIST indexes |
+| **Backend Lint** | `backend/.venv/bin/ruff check app tests` | `All checks passed!` (0 warnings) |
+| **Backend Tests + Full Lifecycle Smoke** | `backend/.venv/bin/pytest -v` | **33 passed in 17.22s** |
+| **Frontend Type-Check & Production PWA Build** | `cd frontend && npm run build` | `tsc -b && vite build` passed (`2.63s`, `dist/sw.js` + `dist/manifest.webmanifest`) |
+| **Playwright Headless E2E (Phases 3–6)** | `cd frontend && npm run test:e2e` | **5 passed in 36.6s** (0 page errors, 0 failed API calls) |
+| **CLI Chaser & Backup Scripts** | `python -m app.cli.run_chaser --dry-run --json` & `bash -n scripts/*.sh` | Exit `0`, valid JSON & shell syntax |

@@ -6,12 +6,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import ALL_AUTHENTICATED, LEGAL_WRITERS, require_roles
+from app.auth import LEGAL_WRITERS, require_roles
 from app.db import get_db
 from app.models.enums import KycStatus, OrganizationType
 from app.models.site_planner import Organization, User
 from app.schemas.domain import OrganizationCreate, OrganizationResponse, OrganizationUpdate
 from app.services.audit import record_audit_log
+from app.services.security import (
+    NON_SCOUT_READERS,
+    escape_like_pattern,
+    mask_organization_for_viewer,
+)
 
 router = APIRouter(prefix="/api/v1/organizations", tags=["organizations"])
 
@@ -36,7 +41,7 @@ async def list_organizations(
     kyc_status: KycStatus | None = Query(default=None),
     country_code: str | None = Query(default=None, min_length=2, max_length=2),
     q: str | None = Query(default=None, description="Case-insensitive name filter"),
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> list[OrganizationResponse]:
     stmt = select(Organization).order_by(Organization.name.asc())
@@ -47,21 +52,25 @@ async def list_organizations(
     if country_code is not None:
         stmt = stmt.where(Organization.country_code == country_code.upper())
     if q:
-        stmt = stmt.where(Organization.name.ilike(f"%{q.strip()}%"))
+        safe_q = escape_like_pattern(q.strip())
+        stmt = stmt.where(Organization.name.ilike(f"%{safe_q}%", escape="\\"))
     rows = (await db.execute(stmt)).scalars().all()
-    return [OrganizationResponse.model_validate(o) for o in rows]
+    return [
+        mask_organization_for_viewer(OrganizationResponse.model_validate(o), current_user)
+        for o in rows
+    ]
 
 
 @router.get("/{org_id}", response_model=OrganizationResponse)
 async def get_organization(
     org_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> OrganizationResponse:
     org = await db.get(Organization, org_id)
     if org is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization not found")
-    return OrganizationResponse.model_validate(org)
+    return mask_organization_for_viewer(OrganizationResponse.model_validate(org), current_user)
 
 
 @router.post("", response_model=OrganizationResponse, status_code=status.HTTP_201_CREATED)

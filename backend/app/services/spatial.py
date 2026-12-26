@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -11,9 +12,22 @@ from shapely.geometry import mapping, shape
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+MAX_POLYGON_VERTICES = 5000
+
+
+def _validate_wgs84(lng: float, lat: float) -> tuple[float, float]:
+    lng_f = float(lng)
+    lat_f = float(lat)
+    if not (math.isfinite(lng_f) and math.isfinite(lat_f)):
+        raise ValueError("Coordinates must be finite numbers")
+    if not (-180.0 <= lng_f <= 180.0) or not (-90.0 <= lat_f <= 90.0):
+        raise ValueError(f"Coordinates out of WGS84 bounds: ({lng_f}, {lat_f})")
+    return lng_f, lat_f
+
 
 def wkt_point(lng: float, lat: float) -> str:
-    return f"SRID=4326;POINT({lng} {lat})"
+    lng_f, lat_f = _validate_wgs84(lng, lat)
+    return f"SRID=4326;POINT({lng_f} {lat_f})"
 
 
 def wkt_polygon_from_geojson(geojson_geom: dict[str, Any]) -> str:
@@ -22,6 +36,14 @@ def wkt_polygon_from_geojson(geojson_geom: dict[str, Any]) -> str:
         raise ValueError(f"Expected GeoJSON Polygon geometry, got '{geom.geom_type}'")
     if not geom.is_valid:
         raise ValueError("Invalid GeoJSON Polygon geometry")
+    vertex_count = len(geom.exterior.coords) + sum(len(ring.coords) for ring in geom.interiors)
+    if vertex_count > MAX_POLYGON_VERTICES:
+        raise ValueError(
+            f"GeoJSON Polygon exceeds maximum allowed vertices ({MAX_POLYGON_VERTICES})"
+        )
+    minx, miny, maxx, maxy = geom.bounds
+    _validate_wgs84(minx, miny)
+    _validate_wgs84(maxx, maxy)
     return f"SRID=4326;{geom.wkt}"
 
 

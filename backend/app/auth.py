@@ -90,6 +90,11 @@ async def get_current_user(
     if settings.auth_mode == "tailscale":
         ts_email = request.headers.get(settings.tailscale_user_header)
         if ts_email:
+            if "," in ts_email or "\n" in ts_email or "\r" in ts_email:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Malformed Tailscale identity header",
+                )
             user = await _load_user_by_email(db, ts_email)
             if user is None:
                 raise HTTPException(

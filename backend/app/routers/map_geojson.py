@@ -10,9 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import ALL_AUTHENTICATED, require_roles
 from app.db import get_db
-from app.models.enums import CandidateStage, DecisionTier, SearchRingStatus
+from app.models.enums import CandidateStage, DecisionTier, SearchRingStatus, UserRole
 from app.models.site_planner import User
 from app.schemas.domain import GeoJsonFeature, MapGeoJsonResponse
+from app.services.security import escape_like_pattern
 
 router = APIRouter(prefix="/api/v1/map", tags=["map"])
 
@@ -61,20 +62,21 @@ async def get_map_geojson(
     decision_tier: DecisionTier | None = Query(default=None),
     stage: CandidateStage | None = Query(default=None),
     ring_status: SearchRingStatus | None = Query(default=None),
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> MapGeoJsonResponse:
     active_layers = _parse_layers(layers)
     features: list[GeoJsonFeature] = []
     counts: dict[str, int] = {layer: 0 for layer in active_layers}
+    safe_city = escape_like_pattern(city_county.strip()) if city_county is not None else None
 
     # 1. Demand Leads
     if "demand_leads" in active_layers:
         dl_where = ["COALESCE(dl.area_polygon, dl.location_point) IS NOT NULL"]
         dl_params: dict[str, Any] = {}
-        if city_county is not None:
-            dl_where.append("dl.city_county ILIKE :city_county")
-            dl_params["city_county"] = city_county
+        if safe_city is not None:
+            dl_where.append(r"dl.city_county ILIKE :city_county ESCAPE '\'")
+            dl_params["city_county"] = safe_city
         rows = (
             await db.execute(
                 text(
@@ -123,9 +125,9 @@ async def get_map_geojson(
     if "search_rings" in active_layers:
         sr_where = ["1 = 1"]
         sr_params: dict[str, Any] = {}
-        if city_county is not None:
-            sr_where.append("sr.city_county ILIKE :city_county")
-            sr_params["city_county"] = city_county
+        if safe_city is not None:
+            sr_where.append(r"sr.city_county ILIKE :city_county ESCAPE '\'")
+            sr_params["city_county"] = safe_city
         if search_ring_id is not None:
             sr_where.append("sr.id = :ring_id")
             sr_params["ring_id"] = search_ring_id
@@ -184,13 +186,25 @@ async def get_map_geojson(
             )
         counts["search_rings"] = len(rows)
 
-    # 3. Active Candidates (all non-graveyard stages)
+    # 3. Active Candidates (all non-graveyard stages; scoped for FIELD_SCOUT)
     if "active_candidates" in active_layers:
         ac_where = ["c.stage <> 'REJECTED_GRAVEYARD'"]
         ac_params: dict[str, Any] = {}
-        if city_county is not None:
-            ac_where.append("sr.city_county ILIKE :city_county")
-            ac_params["city_county"] = city_county
+        if current_user.role == UserRole.FIELD_SCOUT:
+            ac_where.append(
+                """(
+                    c.scouted_by = :scout_user_id
+                    OR sr.owner_user_id = :scout_user_id
+                    OR EXISTS (
+                        SELECT 1 FROM site_planner.scout_submissions ss
+                        WHERE ss.candidate_id = c.id AND ss.submitted_by = :scout_user_id
+                    )
+                )"""
+            )
+            ac_params["scout_user_id"] = current_user.id
+        if safe_city is not None:
+            ac_where.append(r"sr.city_county ILIKE :city_county ESCAPE '\'")
+            ac_params["city_county"] = safe_city
         if search_ring_id is not None:
             ac_where.append("c.search_ring_id = :ring_id")
             ac_params["ring_id"] = search_ring_id
@@ -265,9 +279,9 @@ async def get_map_geojson(
     if "graveyard_lots" in active_layers:
         gy_where = ["c.stage = 'REJECTED_GRAVEYARD'"]
         gy_params: dict[str, Any] = {}
-        if city_county is not None:
-            gy_where.append("sr.city_county ILIKE :city_county")
-            gy_params["city_county"] = city_county
+        if safe_city is not None:
+            gy_where.append(r"sr.city_county ILIKE :city_county ESCAPE '\'")
+            gy_params["city_county"] = safe_city
         if search_ring_id is not None:
             gy_where.append("c.search_ring_id = :ring_id")
             gy_params["ring_id"] = search_ring_id

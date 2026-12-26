@@ -1,4 +1,9 @@
 import type {
+  AlertResponse,
+  AlertSeverity,
+  AlertStatus,
+  AlertSummaryResponse,
+  AlertType,
   ApplyAiDraftRequest,
   ApplyAiDraftResponse,
   AuditLogOut,
@@ -7,6 +12,7 @@ import type {
   CandidateStage,
   CandidateTransitionResponse,
   CannibalizationCheckOut,
+  ComparisonMemoResponse,
   ContractLeasePayload,
   ContractLeaseResponse,
   CostDeltaBreakdownOut,
@@ -30,6 +36,8 @@ import type {
   PermitUtilityTaskResponse,
   ProvisionChecklistResponse,
   RubricVersionOut,
+  RunChaserRequest,
+  RunChaserResponse,
   ScoutSubmissionCreatePayload,
   ScoutSubmissionIngestResponse,
   ScoutSubmissionResponse,
@@ -560,6 +568,41 @@ export const api = {
 
   enrichCandidate: (candidateId: string) =>
     request<SiteCandidateResponse>(`/api/v1/candidates/${candidateId}/enrich`, {
+      method: "POST",
+    }),
+
+  // Phase 6: Executive Comparison Memo & Pipeline Chaser Alerts
+  generateComparisonMemo: (ringId: string, candidateIds?: string[]) =>
+    request<ComparisonMemoResponse>(`/api/v1/search-rings/${ringId}/comparison-memo`, {
+      method: "POST",
+      body: JSON.stringify(candidateIds?.length ? { candidate_ids: candidateIds } : {}),
+    }),
+
+  listAlerts: (params?: {
+    status?: AlertStatus;
+    severity?: AlertSeverity;
+    alert_type?: AlertType;
+    entity_type?: string;
+    entity_id?: string;
+    include_resolved?: boolean;
+    limit?: number;
+  }) => request<AlertResponse[]>(`/api/v1/alerts${buildQuery(params ?? {})}`),
+
+  getAlertsSummary: () => request<AlertSummaryResponse>("/api/v1/alerts/summary"),
+
+  runPipelineChaser: (payload?: RunChaserRequest) =>
+    request<RunChaserResponse>("/api/v1/alerts/run-chaser", {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    }),
+
+  acknowledgeAlert: (alertId: string) =>
+    request<AlertResponse>(`/api/v1/alerts/${alertId}/acknowledge`, {
+      method: "POST",
+    }),
+
+  resolveAlert: (alertId: string) =>
+    request<AlertResponse>(`/api/v1/alerts/${alertId}/resolve`, {
       method: "POST",
     }),
 };

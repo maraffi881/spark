@@ -60,6 +60,7 @@ from app.routers.media import (
     _resolve_and_validate_mime,
     _sanitize_filename,
     _serialize_media,
+    validate_file_magic_bytes,
 )
 from app.schemas.phase5 import (
     ApplyAiDraftRequest,
@@ -72,7 +73,13 @@ from app.schemas.phase5 import (
 )
 from app.services.audit import record_audit_log
 from app.services.enrichment import run_background_enrichment
+from app.services.rate_limit import rate_limit_user
 from app.services.scoring import get_active_rubric, recalculate_candidate_cost_delta
+from app.services.security import (
+    assert_candidate_access,
+    assert_candidate_mutable,
+    mask_submission_for_viewer,
+)
 from app.services.spatial import check_graveyard_proximity, extract_lng_lat, wkt_point
 from app.services.stage_gate import ALL_KNOCKOUT_RULES, compute_knockout_status
 from app.services.voice_ai import extract_voice_submission, normalize_kenyan_phone
@@ -282,6 +289,7 @@ async def _store_upload_bytes(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"File '{safe_name}' exceeds maximum upload limit",
         )
+    validate_file_magic_bytes(data, mime_type, safe_name)
     key = f"{storage_key_prefix}/{safe_name}"
     try:
         stored_key = await storage.put(key, data, content_type=mime_type)
@@ -297,6 +305,14 @@ async def _store_upload_bytes(
     "/api/v1/scout/submissions",
     response_model=ScoutSubmissionIngestResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[
+        Depends(
+            rate_limit_user(
+                bucket="scout_submission_ai",
+                limit_setting="scout_submit_rate_limit_requests",
+            )
+        )
+    ],
 )
 async def create_scout_submission(
     request: Request,
@@ -309,6 +325,15 @@ async def create_scout_submission(
     """Idempotent offline-first Mobile PWA submission intake keyed on (submitted_by, client_local_id)."""
     payload, paired_photos, voice_upload = await _parse_submission_request(request)
     settings = get_settings()
+
+    if len(paired_photos) > settings.scout_max_photos_per_submission:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                f"Too many photos in a single submission "
+                f"(max {settings.scout_max_photos_per_submission})."
+            ),
+        )
 
     # 1. Serialize concurrent retries for the same (user, client_local_id) via PostgreSQL advisory lock
     lock_key = f"scout:{current_user.id}:{payload.client_local_id}"
@@ -361,6 +386,8 @@ async def create_scout_submission(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Target site candidate not found"
             )
+        await assert_candidate_access(db, candidate, current_user)
+        assert_candidate_mutable(candidate, action="attach scout submissions to")
         graveyard_hits = await check_graveyard_proximity(
             db,
             lng=payload.lng,
@@ -465,16 +492,26 @@ async def create_scout_submission(
             graveyard_warnings=[],
         )
 
-    # 4. Persist uploaded photos & voice note via StorageBackend
+    # 4. Persist uploaded photos & voice note via StorageBackend (with total payload cap)
     uploaded_photo_tags: set[MediaTag] = set()
+    total_uploaded_bytes = 0
     for upload, meta in paired_photos:
         media_id = uuid.uuid4()
-        stored_key, mime_type, _safe_name, _bytes = await _store_upload_bytes(
+        stored_key, mime_type, _safe_name, photo_bytes = await _store_upload_bytes(
             upload=upload,
             storage=storage,
             storage_key_prefix=f"candidates/{candidate.id}/scout/{submission.id}/{media_id}",
             max_bytes=settings.media_max_upload_bytes,
         )
+        total_uploaded_bytes += len(photo_bytes)
+        if total_uploaded_bytes > settings.scout_max_total_upload_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                detail=(
+                    "Total submission upload size exceeds maximum allowed budget of "
+                    f"{settings.scout_max_total_upload_bytes // (1024 * 1024)} MB."
+                ),
+            )
         photo_lat = meta.exif_lat if meta.exif_lat is not None else payload.lat
         photo_lng = meta.exif_lng if meta.exif_lng is not None else payload.lng
         media_row = SiteMedia(
@@ -501,6 +538,15 @@ async def create_scout_submission(
             storage_key_prefix=f"candidates/{candidate.id}/scout/{submission.id}/voice_{voice_media_id}",
             max_bytes=settings.media_max_upload_bytes,
         )
+        total_uploaded_bytes += len(audio_bytes)
+        if total_uploaded_bytes > settings.scout_max_total_upload_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                detail=(
+                    "Total submission upload size exceeds maximum allowed budget of "
+                    f"{settings.scout_max_total_upload_bytes // (1024 * 1024)} MB."
+                ),
+            )
         audio_mime_type = mime_type
         submission.voice_note_url = stored_key
         voice_media_row = SiteMedia(
@@ -616,7 +662,10 @@ async def list_scout_submissions(
         stmt = stmt.where(ScoutSubmission.review_status == review_status)
 
     rows = (await db.execute(stmt)).scalars().all()
-    return [await _serialize_submission(db, row, storage) for row in rows]
+    return [
+        mask_submission_for_viewer(await _serialize_submission(db, row, storage), current_user)
+        for row in rows
+    ]
 
 
 @router.get(
@@ -634,6 +683,7 @@ async def list_candidate_submissions(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Site candidate not found"
         )
+    await assert_candidate_access(db, candidate, current_user)
     stmt = (
         select(ScoutSubmission)
         .where(ScoutSubmission.candidate_id == candidate_id)
@@ -642,12 +692,26 @@ async def list_candidate_submissions(
     if current_user.role == UserRole.FIELD_SCOUT:
         stmt = stmt.where(ScoutSubmission.submitted_by == current_user.id)
     rows = (await db.execute(stmt)).scalars().all()
-    return [await _serialize_submission(db, row, storage, candidate=candidate) for row in rows]
+    return [
+        mask_submission_for_viewer(
+            await _serialize_submission(db, row, storage, candidate=candidate),
+            current_user,
+        )
+        for row in rows
+    ]
 
 
 @router.post(
     "/api/v1/scout/submissions/{submission_id}/reprocess-ai",
     response_model=ScoutSubmissionResponse,
+    dependencies=[
+        Depends(
+            rate_limit_user(
+                bucket="ai_voice_reprocess",
+                limit_setting="ai_rate_limit_requests",
+            )
+        )
+    ],
 )
 async def reprocess_submission_ai(
     submission_id: uuid.UUID,
@@ -816,6 +880,19 @@ async def apply_ai_draft(
             )
             db.add(new_org)
             await db.flush()
+            await record_audit_log(
+                db,
+                entity_type="organization",
+                entity_id=new_org.id,
+                action="ORGANIZATION_CREATED",
+                actor_user_id=current_user.id,
+                after={
+                    "name": new_org.name,
+                    "org_type": new_org.org_type.value,
+                    "kyc_status": new_org.kyc_status.value,
+                    "source": f"scout_submission:{submission.id}",
+                },
+            )
             candidate.landlord_org_id = new_org.id
             landlord_org_id = new_org.id
             landlord_org_created = True

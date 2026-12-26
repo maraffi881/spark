@@ -25,6 +25,17 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 720
     tailscale_user_header: str = "Tailscale-User-Login"
+    require_secure_config: bool = False
+
+    # Rate limiting (Phase 6 hardening)
+    rate_limit_enabled: bool = True
+    ai_rate_limit_requests: int = 10
+    ai_rate_limit_window_seconds: int = 60
+    scout_submit_rate_limit_requests: int = 20
+    enrich_rate_limit_requests: int = 15
+    auth_login_rate_limit_requests: int = 30
+    scout_max_photos_per_submission: int = 10
+    scout_max_total_upload_bytes: int = 50 * 1024 * 1024  # 50 MB total per submission
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -47,6 +58,24 @@ class Settings(BaseSettings):
     pvgis_api_url: str = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc"
     overpass_api_url: str = "https://overpass-api.de/api/interpreter"
     enrichment_background_enabled: bool = True
+
+    # Phase 6: Pipeline Chaser & Optional SMTP Email Digest
+    chaser_stalled_days: int = 14
+    chaser_permit_expiry_days: int = 14
+    chaser_ring_scouting_days: int = 21
+    chaser_min_viable_candidates: int = 2
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "spark-alerts@localhost"
+    smtp_use_tls: bool = True
+    alert_digest_recipients: str = ""
+
+    @property
+    def alert_digest_recipient_list(self) -> list[str]:
+        return [r.strip() for r in self.alert_digest_recipients.split(",") if r.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

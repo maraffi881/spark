@@ -1,5 +1,6 @@
 from app.models.site_planner import (
     ActivityAuditLog,
+    Alert,
     CandidateScore,
     ContractLease,
     DemandLead,
@@ -21,6 +22,7 @@ from app.models.site_planner import (
 
 __all__ = [
     "ActivityAuditLog",
+    "Alert",
     "CandidateScore",
     "ContractLease",
     "DemandLead",

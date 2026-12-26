@@ -20,6 +20,7 @@ from app.schemas.phase4 import (
 )
 from app.services.audit import record_audit_log
 from app.services.scoring import CostDeltaBreakdown, recalculate_candidate_cost_delta
+from app.services.security import assert_candidate_access, assert_candidate_mutable
 
 router = APIRouter(prefix="/api/v1/candidates/{candidate_id}/tss", tags=["tss"])
 
@@ -131,10 +132,11 @@ async def _sync_binding_capex_to_candidate(
 @router.get("", response_model=TechnicalSiteSurveyResponse | None)
 async def get_candidate_tss(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> TechnicalSiteSurveyResponse | None:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     tss = await db.scalar(
         select(TechnicalSiteSurvey).where(TechnicalSiteSurvey.candidate_id == candidate_id)
     )
@@ -152,6 +154,7 @@ async def create_candidate_tss(
     db: AsyncSession = Depends(get_db),
 ) -> TechnicalSiteSurveyResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="create TSS on")
     existing = await db.scalar(
         select(TechnicalSiteSurvey).where(TechnicalSiteSurvey.candidate_id == candidate_id)
     )
@@ -217,6 +220,7 @@ async def upsert_candidate_tss(
     db: AsyncSession = Depends(get_db),
 ) -> TechnicalSiteSurveyResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="modify TSS on")
     tss = await db.scalar(
         select(TechnicalSiteSurvey).where(TechnicalSiteSurvey.candidate_id == candidate_id)
     )
@@ -292,6 +296,7 @@ async def patch_candidate_tss(
     db: AsyncSession = Depends(get_db),
 ) -> TechnicalSiteSurveyResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="modify TSS on")
     tss = await db.scalar(
         select(TechnicalSiteSurvey).where(TechnicalSiteSurvey.candidate_id == candidate_id)
     )

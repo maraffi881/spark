@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import ALL_AUTHENTICATED, LEGAL_WRITERS, require_roles
+from app.auth import LEGAL_WRITERS, require_roles
 from app.db import get_db
 from app.models.enums import CandidateStage
 from app.models.site_planner import (
@@ -25,6 +25,11 @@ from app.schemas.phase4 import (
 )
 from app.services.audit import record_audit_log
 from app.services.scoring import CostDeltaBreakdown, recalculate_candidate_cost_delta
+from app.services.security import (
+    NON_SCOUT_READERS,
+    assert_candidate_mutable,
+    mask_contract_for_viewer,
+)
 
 router = APIRouter(prefix="/api/v1/candidates/{candidate_id}/contracts", tags=["contracts"])
 
@@ -141,7 +146,7 @@ async def _validate_media_belongs_to_candidate(
 @router.get("", response_model=list[ContractLeaseResponse])
 async def list_candidate_contracts(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> list[ContractLeaseResponse]:
     candidate = await _get_candidate_or_404(db, candidate_id)
@@ -160,10 +165,13 @@ async def list_candidate_contracts(
 
     breakdown = await recalculate_candidate_cost_delta(db, candidate, persist=False)
     return [
-        _serialize_contract(
-            r,
-            landlord=orgs_by_id.get(r.landlord_org_id) if r.landlord_org_id else None,
-            breakdown=breakdown,
+        mask_contract_for_viewer(
+            _serialize_contract(
+                r,
+                landlord=orgs_by_id.get(r.landlord_org_id) if r.landlord_org_id else None,
+                breakdown=breakdown,
+            ),
+            current_user,
         )
         for r in rows
     ]
@@ -177,6 +185,7 @@ async def create_candidate_contract(
     db: AsyncSession = Depends(get_db),
 ) -> ContractLeaseResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="add contracts to")
     landlord_org_id = body.landlord_org_id or candidate.landlord_org_id
     landlord: Organization | None = None
     if landlord_org_id is not None:
@@ -240,6 +249,7 @@ async def update_candidate_contract(
     db: AsyncSession = Depends(get_db),
 ) -> ContractLeaseResponse:
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update contracts on")
     contract = await db.get(ContractLease, contract_id)
     if contract is None or contract.candidate_id != candidate_id:
         raise HTTPException(

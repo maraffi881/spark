@@ -824,3 +824,128 @@ export interface ApplyAiDraftResponse {
   landlord_org_created: boolean;
   knockouts_flagged: string[];
 }
+
+// ---------------------------------------------------------------------------
+// Phase 6: Executive Comparison Memo & Pipeline Chaser Alerts
+// ---------------------------------------------------------------------------
+
+export interface MemoCategoryBreakdown {
+  category_code: string;
+  category_label: string;
+  earned_points: number;
+  max_weight: number;
+  attainment_pct: number;
+}
+
+export interface MemoCandidateSummary {
+  candidate_id: string;
+  candidate_code: string;
+  name: string;
+  stage: string;
+  knockout_status: string;
+  decision_tier: string;
+  score_type: "FINAL" | "PROVISIONAL" | "UNSCORED" | string;
+  effective_score: number | null;
+  completeness_pct: number;
+  cost_delta_3yr_local: number;
+  cost_delta_3yr_usd: number;
+  currency_code: string;
+  cost_vs_lowest_local: number;
+  cost_vs_lowest_usd: number;
+  rent_source: string;
+  monthly_base_rent: number | null;
+  rent_free_grace_months: number;
+  escalation_pct: number | null;
+  usable_area_sqm: number | null;
+  strengths: string[];
+  weaknesses: string[];
+  categories: MemoCategoryBreakdown[];
+  tss_summary: Record<string, unknown>;
+  kplc_summary: Record<string, unknown>;
+  lease_risks: string[];
+  ardhisasa_title_verified: boolean;
+  landlord_kyc_status: string | null;
+  landlord_name: string | null;
+}
+
+export interface ComparisonMemoResponse {
+  search_ring_id: string;
+  ring_code: string;
+  ring_name: string;
+  city_county: string;
+  rubric_version: string | null;
+  generated_at: string;
+  provider: "gemini" | "template_fallback" | string;
+  model: string | null;
+  fallback_reason: string | null;
+  recommended_candidate_id: string | null;
+  recommended_candidate_code: string | null;
+  runner_up_candidate_code: string | null;
+  pii_masked: boolean;
+  memo_markdown: string;
+  candidates: MemoCandidateSummary[];
+}
+
+export type AlertSeverity = "INFO" | "WARNING" | "CRITICAL";
+
+export type AlertType =
+  | "CANDIDATE_STALLED"
+  | "MISSING_TITLE_OR_KYC_4A"
+  | "PERMIT_OR_QUOTE_EXPIRING"
+  | "RING_SCOUTING_LOW_CANDIDATES";
+
+export type AlertStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+
+export interface AlertResponse {
+  id: string;
+  dedup_key: string;
+  alert_type: AlertType;
+  severity: AlertSeverity;
+  status: AlertStatus;
+  entity_type: string;
+  entity_id: string;
+  title: string;
+  message: string;
+  metadata_json: Record<string, unknown> | null;
+  due_date: string | null;
+  detected_at: string;
+  last_seen_at: string;
+  acknowledged_by: string | null;
+  acknowledged_at: string | null;
+  resolved_at: string | null;
+  email_sent_at: string | null;
+}
+
+export interface AlertSummaryResponse {
+  open_count: number;
+  acknowledged_count: number;
+  critical_open_count: number;
+  warning_open_count: number;
+  info_open_count: number;
+  by_type_open: Record<string, number>;
+}
+
+export interface RunChaserRequest {
+  send_email?: boolean;
+  dry_run?: boolean;
+  stalled_days?: number;
+  permit_expiry_days?: number;
+  ring_scouting_days?: number;
+  min_viable_candidates?: number;
+}
+
+export interface RunChaserResponse {
+  ran_at: string;
+  dry_run: boolean;
+  thresholds: Record<string, number>;
+  total_detected: number;
+  created_count: number;
+  updated_count: number;
+  resolved_count: number;
+  by_type: Record<string, number>;
+  email_status: string;
+  email_detail: string | null;
+  digest_subject: string | null;
+  digest_text: string | null;
+  alerts: AlertResponse[];
+}

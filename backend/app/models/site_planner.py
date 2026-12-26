@@ -27,6 +27,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import SITE_PLANNER_SCHEMA, Base
 from app.models.enums import (
+    AlertSeverity,
+    AlertStatus,
+    AlertType,
     AuditActorType,
     CandidateStage,
     CollectionStage,
@@ -690,3 +693,46 @@ class ActivityAuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class Alert(Base):
+    __tablename__ = "alerts"
+    __table_args__ = (
+        Index("ix_alerts_status_severity", "status", "severity"),
+        Index("ix_alerts_entity", "entity_type", "entity_id"),
+        {"schema": SITE_PLANNER_SCHEMA},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    dedup_key: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    alert_type: Mapped[AlertType] = mapped_column(
+        pg_enum(AlertType, "alert_type"), nullable=False
+    )
+    severity: Mapped[AlertSeverity] = mapped_column(
+        pg_enum(AlertSeverity, "alert_severity"),
+        nullable=False,
+        server_default=AlertSeverity.WARNING.value,
+    )
+    status: Mapped[AlertStatus] = mapped_column(
+        pg_enum(AlertStatus, "alert_status"),
+        nullable=False,
+        server_default=AlertStatus.OPEN.value,
+    )
+    entity_type: Mapped[str] = mapped_column(Text, nullable=False)
+    entity_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    metadata_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    acknowledged_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey(f"{SITE_PLANNER_SCHEMA}.users.id"), nullable=True
+    )
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    email_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

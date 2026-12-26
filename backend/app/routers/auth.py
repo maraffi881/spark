@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,19 +15,34 @@ from app.auth import (
 )
 from app.config import Settings, get_settings
 from app.db import get_db
+from app.models.enums import AuditActorType
 from app.models.site_planner import User
 from app.schemas.auth import LoginRequest, TokenResponse, UserResponse
+from app.services.audit import record_audit_log
+from app.services.rate_limit import rate_limit_ip
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    dependencies=[
+        Depends(
+            rate_limit_ip(
+                bucket="auth_login",
+                limit_setting="auth_login_rate_limit_requests",
+            )
+        )
+    ],
+)
 async def login(
     body: LoginRequest,
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
-    stmt = select(User).where(func.lower(User.email) == body.email.strip().lower())
+    normalized_email = body.email.strip().lower()
+    stmt = select(User).where(func.lower(User.email) == normalized_email)
     result = await db.execute(stmt)
     user = result.scalar_one_or_none()
 
@@ -34,16 +51,46 @@ async def login(
         or not user.password_hash
         or not verify_password(body.password, user.password_hash)
     ):
+        await record_audit_log(
+            db,
+            entity_type="auth",
+            entity_id=user.id if user is not None else uuid.uuid5(uuid.NAMESPACE_DNS, normalized_email),
+            action="AUTH_LOGIN_FAILED",
+            actor_user_id=user.id if user is not None else None,
+            actor_type=AuditActorType.HUMAN,
+            after={"reason": "invalid_credentials"},
+        )
+        await db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
     if not user.is_active:
+        await record_audit_log(
+            db,
+            entity_type="auth",
+            entity_id=user.id,
+            action="AUTH_LOGIN_FAILED",
+            actor_user_id=user.id,
+            actor_type=AuditActorType.HUMAN,
+            after={"reason": "inactive_account"},
+        )
+        await db.commit()
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is inactive",
         )
 
+    await record_audit_log(
+        db,
+        entity_type="auth",
+        entity_id=user.id,
+        action="AUTH_LOGIN_SUCCESS",
+        actor_user_id=user.id,
+        actor_type=AuditActorType.HUMAN,
+        after={"role": user.role.value, "auth_mode": settings.auth_mode},
+    )
+    await db.commit()
     token = create_access_token(user, settings)
     return TokenResponse(access_token=token, user=UserResponse.model_validate(user))
 

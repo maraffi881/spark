@@ -7,14 +7,17 @@ from app.config import get_settings
 from app.db import async_session_factory, engine
 from app.main import create_app
 from app.seed import seed_database
+from app.services.rate_limit import reset_rate_limiter
 
 
 @pytest.fixture(autouse=True)
 def _reset_settings_cache(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("ENRICHMENT_BACKGROUND_ENABLED", "false")
     get_settings.cache_clear()
+    reset_rate_limiter()
     yield
     get_settings.cache_clear()
+    reset_rate_limiter()
 
 
 @pytest.fixture(scope="session", autouse=True)

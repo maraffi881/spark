@@ -30,6 +30,7 @@ from app.schemas.phase4 import (
     ProvisionChecklistResponse,
 )
 from app.services.audit import record_audit_log
+from app.services.security import assert_candidate_access, assert_candidate_mutable
 
 router = APIRouter(prefix="/api/v1/candidates/{candidate_id}/permits", tags=["permits"])
 
@@ -112,10 +113,11 @@ def _sort_permits(rows: list[PermitUtilityTask]) -> list[PermitUtilityTask]:
 @router.get("", response_model=list[PermitUtilityTaskResponse])
 async def list_candidate_permits(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
     db: AsyncSession = Depends(get_db),
 ) -> list[PermitUtilityTaskResponse]:
-    await _get_candidate_or_404(db, candidate_id)
+    candidate = await _get_candidate_or_404(db, candidate_id)
+    await assert_candidate_access(db, candidate, current_user)
     rows = list(
         (
             await db.execute(
@@ -138,6 +140,7 @@ async def provision_kenya_starter_checklist(
 ) -> ProvisionChecklistResponse:
     """Idempotently create the Kenya starter regulatory & DSO permit checklist."""
     candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="provision permits on")
     ring = await db.get(SearchRing, candidate.search_ring_id)
     county = _county_authority(ring.city_county if ring else "Nairobi")
 
@@ -201,7 +204,8 @@ async def create_candidate_permit(
     current_user: User = Depends(require_roles(*PERMIT_WRITERS)),
     db: AsyncSession = Depends(get_db),
 ) -> PermitUtilityTaskResponse:
-    await _get_candidate_or_404(db, candidate_id)
+    candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="add permits to")
     await _validate_certificate_media(db, candidate_id, body.certificate_media_id)
 
     approved_at = body.approved_at
@@ -251,7 +255,8 @@ async def update_candidate_permit(
     current_user: User = Depends(require_roles(*PERMIT_WRITERS)),
     db: AsyncSession = Depends(get_db),
 ) -> PermitUtilityTaskResponse:
-    await _get_candidate_or_404(db, candidate_id)
+    candidate = await _get_candidate_or_404(db, candidate_id)
+    assert_candidate_mutable(candidate, action="update permits on")
     permit = await db.get(PermitUtilityTask, permit_id)
     if permit is None or permit.candidate_id != candidate_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Permit task not found")

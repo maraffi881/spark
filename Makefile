@@ -1,4 +1,4 @@
-.PHONY: up down migrate seed test test-e2e backend frontend
+.PHONY: up down migrate seed test test-e2e backend frontend run-chaser backup
 
 up:
 	docker compose up -d
@@ -23,3 +23,9 @@ backend:
 
 frontend:
 	cd frontend && npm run dev
+
+run-chaser:
+	cd backend && uv run python -m app.cli.run_chaser
+
+backup:
+	./scripts/backup_postgres.sh --verify

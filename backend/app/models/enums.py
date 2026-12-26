@@ -211,3 +211,22 @@ class AuditActorType(str, enum.Enum):
     HUMAN = "HUMAN"
     AI_AGENT = "AI_AGENT"
     SYSTEM = "SYSTEM"
+
+
+class AlertSeverity(str, enum.Enum):
+    INFO = "INFO"
+    WARNING = "WARNING"
+    CRITICAL = "CRITICAL"
+
+
+class AlertType(str, enum.Enum):
+    CANDIDATE_STALLED = "CANDIDATE_STALLED"
+    MISSING_TITLE_OR_KYC_4A = "MISSING_TITLE_OR_KYC_4A"
+    PERMIT_OR_QUOTE_EXPIRING = "PERMIT_OR_QUOTE_EXPIRING"
+    RING_SCOUTING_LOW_CANDIDATES = "RING_SCOUTING_LOW_CANDIDATES"
+
+
+class AlertStatus(str, enum.Enum):
+    OPEN = "OPEN"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    RESOLVED = "RESOLVED"

@@ -17,6 +17,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { ROLE_LABELS } from "../../lib/domain";
 import { ViewerReadOnlyNotice } from "../common/Badges";
+import { NotificationCenter } from "./NotificationCenter";
 
 const NAV_ITEMS = [
   { to: "/", label: "Map View", icon: MapIcon, end: true },
@@ -125,6 +126,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </div>
           )}
+
+          <NotificationCenter />
 
           <Link
             to="/scout"

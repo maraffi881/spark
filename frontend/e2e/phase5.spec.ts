@@ -157,7 +157,10 @@ test.describe("SPARK Site Planner — Phase 5 Offline Mobile PWA (/scout), AI Dr
     await page.locator("#scout-audio-upload").setInputFiles({
       name: "swahili-memo.webm",
       mimeType: "audio/webm",
-      buffer: Buffer.from("fake-webm-audio-payload"),
+      buffer: Buffer.concat([
+        Buffer.from([0x1a, 0x45, 0xdf, 0xa3]),
+        Buffer.from("webm-audio-payload"),
+      ]),
     });
     await expect(page.getByText(/Voice memo saved/i)).toBeVisible();
 

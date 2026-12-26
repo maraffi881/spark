@@ -22,9 +22,11 @@ blob-report/
 .env
 .env.*
 !.env.example
+!.env.prod.example
 
-# Local media uploads & runtime data
+# Local media uploads, backups & runtime data
 data/
+backups/
 media_uploads/
 *.db
 *.sqlite3

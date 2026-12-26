@@ -9,7 +9,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import ADMIN_ONLY, ALL_AUTHENTICATED, require_roles
+from app.auth import ADMIN_ONLY, require_roles
 from app.db import get_db
 from app.models.enums import (
     CandidateStage,
@@ -38,6 +38,7 @@ from app.services.handoff import (
     evaluate_ntp_readiness,
     generate_next_inventory_site_id,
 )
+from app.services.security import NON_SCOUT_READERS, mask_handoff_payload_for_viewer
 
 router = APIRouter(prefix="/api/v1/candidates/{candidate_id}", tags=["handoff"])
 
@@ -61,7 +62,7 @@ async def _get_candidate_and_ring(
 @router.get("/handoff-readiness", response_model=HandoffReadinessResponse)
 async def get_handoff_readiness(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    _user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> HandoffReadinessResponse:
     candidate, ring = await _get_candidate_and_ring(db, candidate_id)
@@ -231,11 +232,26 @@ async def graduate_candidate_ntp(
     )
     db.add(mirror)
 
+    previous_ring_status = ring.status
     candidate.inventory_site_id = inventory_site_id
     candidate.stage = CandidateStage.GRADUATED_TO_INVENTORY
     ring.status = SearchRingStatus.FULFILLED
 
     await db.flush()
+
+    await record_audit_log(
+        db,
+        entity_type="search_ring",
+        entity_id=ring.id,
+        action="RING_FULFILLED",
+        actor_user_id=current_user.id,
+        before={"status": previous_ring_status.value},
+        after={
+            "status": ring.status.value,
+            "winning_candidate_id": str(candidate.id),
+            "inventory_site_id": inventory_site_id,
+        },
+    )
 
     await record_audit_log(
         db,
@@ -272,7 +288,7 @@ async def graduate_candidate_ntp(
 @router.get("/handoff-snapshot", response_model=InventoryHandoffSnapshotResponse | None)
 async def get_handoff_snapshot(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> InventoryHandoffSnapshotResponse | None:
     candidate = await db.get(SiteCandidate, candidate_id)
@@ -287,13 +303,20 @@ async def get_handoff_snapshot(
     )
     if snap is None:
         return None
-    return InventoryHandoffSnapshotResponse.model_validate(snap)
+    out = InventoryHandoffSnapshotResponse.model_validate(snap)
+    return out.model_copy(
+        update={
+            "snapshot_payload": mask_handoff_payload_for_viewer(
+                out.snapshot_payload, current_user
+            )
+        }
+    )
 
 
 @router.get("/handoff-snapshot/json")
 async def download_handoff_snapshot_json(
     candidate_id: uuid.UUID,
-    _user: User = Depends(require_roles(*ALL_AUTHENTICATED)),
+    current_user: User = Depends(require_roles(*NON_SCOUT_READERS)),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     candidate = await db.get(SiteCandidate, candidate_id)
@@ -313,12 +336,14 @@ async def download_handoff_snapshot_json(
         )
 
     filename = f"{snap.inventory_site_id}-handoff.json"
-    body = json.dumps(snap.snapshot_payload, indent=2, sort_keys=False)
+    safe_payload = mask_handoff_payload_for_viewer(snap.snapshot_payload, current_user)
+    body = json.dumps(safe_payload, indent=2, sort_keys=False)
     return Response(
         content=body.encode("utf-8"),
         media_type="application/json",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
+            "X-Content-Type-Options": "nosniff",
             "Cache-Control": "private, max-age=300",
         },
     )

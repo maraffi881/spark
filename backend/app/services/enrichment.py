@@ -196,12 +196,19 @@ def parse_overpass_response(
 
 
 def build_overpass_query(lat: float, lng: float, radius_m: int = DEFAULT_POI_RADIUS_M) -> str:
+    lat_f = float(lat)
+    lng_f = float(lng)
+    if not (math.isfinite(lat_f) and math.isfinite(lng_f)) or not (
+        -90.0 <= lat_f <= 90.0 and -180.0 <= lng_f <= 180.0
+    ):
+        raise ValueError("Invalid WGS84 coordinates for Overpass query")
+    safe_radius = max(10, min(5000, int(radius_m)))
     return (
         f"[out:json][timeout:10];"
         f"("
-        f'nwr["amenity"~"^(marketplace|fuel|bus_station|hospital|clinic)$"](around:{radius_m},{lat:.6f},{lng:.6f});'
-        f'nwr["shop"="supermarket"](around:{radius_m},{lat:.6f},{lng:.6f});'
-        f'node["highway"="bus_stop"](around:{radius_m},{lat:.6f},{lng:.6f});'
+        f'nwr["amenity"~"^(marketplace|fuel|bus_station|hospital|clinic)$"](around:{safe_radius},{lat_f:.6f},{lng_f:.6f});'
+        f'nwr["shop"="supermarket"](around:{safe_radius},{lat_f:.6f},{lng_f:.6f});'
+        f'node["highway"="bus_stop"](around:{safe_radius},{lat_f:.6f},{lng_f:.6f});'
         f");"
         f"out center 40;"
     )
