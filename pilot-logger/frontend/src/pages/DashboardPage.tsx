@@ -4,6 +4,7 @@ import {
   Clock,
   Coffee,
   Download,
+  FlaskConical,
   Printer,
   ShieldCheck,
   TrendingUp,
@@ -25,7 +26,7 @@ import {
   formatUSD,
   todayEAT,
 } from "../lib/format";
-import type { DashboardResponse } from "../types";
+import type { AppMode, DashboardResponse } from "../types";
 
 const RANGE_PRESETS = [
   { label: "7D", days: 6 },
@@ -34,7 +35,15 @@ const RANGE_PRESETS = [
   { label: "60D", days: 59 },
 ] as const;
 
-export function DashboardPage({ refreshKey }: { refreshKey: number }) {
+export function DashboardPage({
+  mode,
+  refreshKey,
+  onEnterPlayground,
+}: {
+  mode: AppMode;
+  refreshKey: number;
+  onEnterPlayground: () => void;
+}) {
   const [startDate, setStartDate] = useState(() => daysAgoEAT(29));
   const [endDate, setEndDate] = useState(todayEAT);
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -122,8 +131,15 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
       {/* Export Bar */}
       <div className="no-print themed-card flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
         <div className="flex items-center gap-2 text-xs text-muted">
-          <Download className="h-3.5 w-3.5" style={{ color: "var(--emerald-text)" }} />
-          <span>Investor Data Room Exports (CSV &amp; Print)</span>
+          <Download
+            className="h-3.5 w-3.5"
+            style={{ color: mode === "playground" ? "var(--violet-text)" : "var(--emerald-text)" }}
+          />
+          <span>
+            {mode === "playground"
+              ? "Playground Sample Exports (CSV & Print — Not Live Data)"
+              : "Investor Data Room Exports (CSV & Print)"}
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
@@ -175,8 +191,18 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                 No completed sessions in this date range yet.
               </p>
               <p className="mt-1 text-xs text-muted">
-                Check out a session from the Attendant Desk, or load realistic 35-day Nairobi demo data from Settings.
+                Check out a session from the Attendant Desk, or switch to Playground Mode to explore 35 days of sample unit economics.
               </p>
+              {mode === "live" && (
+                <button
+                  type="button"
+                  onClick={onEnterPlayground}
+                  className="accent-violet-soft mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold hover:brightness-95 transition cursor-pointer"
+                >
+                  <FlaskConical className="h-3.5 w-3.5" />
+                  Open Playground Mode
+                </button>
+              )}
             </div>
           )}
 

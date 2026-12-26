@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
+import { api, getAppMode, setAppMode } from "./api";
 import { AppShell, type AppTab } from "./components/AppShell";
 import { SettingsModal } from "./components/SettingsModal";
 import { AttendantDeskPage } from "./pages/AttendantDeskPage";
 import { DailyLogsPage } from "./pages/DailyLogsPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import type { StationSettings } from "./types";
+import type { AppMode, StationSettings } from "./types";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>(() => {
@@ -13,6 +13,9 @@ export default function App() {
     if (hash === "logs" || hash === "dashboard" || hash === "desk") return hash;
     return "desk";
   });
+  const [mode, setMode] = useState<AppMode>(getAppMode);
+  const [modeVersion, setModeVersion] = useState(0);
+  const [resettingPlayground, setResettingPlayground] = useState(false);
   const [station, setStation] = useState<StationSettings | null>(null);
   const [actor, setActor] = useState("attendant@local");
   const [activeCount, setActiveCount] = useState(0);
@@ -37,6 +40,29 @@ export default function App() {
     return () => {
       alive = false;
     };
+  }, [mode, modeVersion]);
+
+  const handleModeChange = useCallback(
+    (next: AppMode) => {
+      if (next === mode) return;
+      setAppMode(next);
+      setMode(next);
+      setActiveCount(0);
+      setModeVersion((v) => v + 1);
+      setRefreshKey((k) => k + 1);
+    },
+    [mode]
+  );
+
+  const handleResetPlayground = useCallback(async () => {
+    setResettingPlayground(true);
+    try {
+      await api.resetPlayground();
+      setModeVersion((v) => v + 1);
+      setRefreshKey((k) => k + 1);
+    } finally {
+      setResettingPlayground(false);
+    }
   }, []);
 
   const handleDataChanged = useCallback((count: number) => {
@@ -44,24 +70,52 @@ export default function App() {
     setRefreshKey((k) => k + 1);
   }, []);
 
+  const scopeKey = `${mode}-${modeVersion}`;
+
   return (
     <AppShell
       activeTab={activeTab}
       onTabChange={setActiveTab}
+      mode={mode}
+      onModeChange={handleModeChange}
+      onResetPlayground={() => void handleResetPlayground()}
+      resettingPlayground={resettingPlayground}
       station={station}
       activeCount={activeCount}
       actor={actor}
       onOpenSettings={() => setSettingsOpen(true)}
     >
       {activeTab === "desk" && (
-        <AttendantDeskPage station={station} onDataChanged={handleDataChanged} />
+        <AttendantDeskPage
+          key={scopeKey}
+          mode={mode}
+          station={station}
+          onDataChanged={handleDataChanged}
+          onEnterPlayground={() => handleModeChange("playground")}
+        />
       )}
-      {activeTab === "logs" && <DailyLogsPage station={station} />}
-      {activeTab === "dashboard" && <DashboardPage refreshKey={refreshKey} />}
+      {activeTab === "logs" && <DailyLogsPage key={scopeKey} station={station} />}
+      {activeTab === "dashboard" && (
+        <DashboardPage
+          key={scopeKey}
+          mode={mode}
+          refreshKey={refreshKey}
+          onEnterPlayground={() => handleModeChange("playground")}
+        />
+      )}
 
       <SettingsModal
         open={settingsOpen}
+        mode={mode}
         station={station}
+        resettingPlayground={resettingPlayground}
+        onEnterPlayground={() => {
+          handleModeChange("playground");
+          setSettingsOpen(false);
+        }}
+        onResetPlayground={async () => {
+          await handleResetPlayground();
+        }}
         onClose={() => setSettingsOpen(false)}
         onSaved={(next) => {
           setStation(next);

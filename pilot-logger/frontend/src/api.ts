@@ -1,4 +1,5 @@
 import type {
+  AppMode,
   BaySuggestion,
   ChargingSession,
   DashboardResponse,
@@ -13,12 +14,36 @@ import type {
 } from "./types";
 
 const BASE = "/api/v1";
+const MODE_STORAGE_KEY = "spark_pilot_mode";
+
+let currentMode: AppMode = (() => {
+  try {
+    const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
+    return stored === "playground" ? "playground" : "live";
+  } catch {
+    return "live";
+  }
+})();
+
+export function getAppMode(): AppMode {
+  return currentMode;
+}
+
+export function setAppMode(mode: AppMode): void {
+  currentMode = mode;
+  try {
+    window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      "X-App-Mode": currentMode,
       ...(init?.headers ?? {}),
     },
   });
@@ -54,7 +79,7 @@ function qs(params: Record<string, string | number | boolean | undefined | null>
 }
 
 export const api = {
-  getMe: () => request<{ actor: string; auth_mode: string }>("/me"),
+  getMe: () => request<{ actor: string; auth_mode: string; mode: AppMode }>("/me"),
   getSettings: () => request<StationSettings>("/settings"),
   updateSettings: (payload: Partial<StationSettings>) =>
     request<StationSettings>("/settings", {
@@ -204,6 +229,15 @@ export const api = {
       { method: "POST" }
     ),
 
+  resetPlayground: () =>
+    request<{ seeded: boolean; sessions_created?: number }>("/playground/reset", {
+      method: "POST",
+    }),
+
   exportUrl: (type: "sessions" | "daily-logs" | "unit-economics", start?: string, end?: string) =>
-    `${BASE}/export/${type}.csv${qs({ start_date: start, end_date: end })}`,
+    `${BASE}/export/${type}.csv${qs({
+      start_date: start,
+      end_date: end,
+      mode: currentMode === "playground" ? "playground" : undefined,
+    })}`,
 };

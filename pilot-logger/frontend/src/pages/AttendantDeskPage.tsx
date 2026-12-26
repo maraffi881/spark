@@ -5,6 +5,7 @@ import {
   Clock,
   Coffee,
   Droplets,
+  FlaskConical,
   LogOut,
   Plus,
   Search,
@@ -29,6 +30,7 @@ import {
   nowEATInput,
 } from "../lib/format";
 import type {
+  AppMode,
   BaySuggestion,
   ChargingSession,
   RiderSuggestion,
@@ -36,11 +38,15 @@ import type {
 } from "../types";
 
 export function AttendantDeskPage({
+  mode,
   station,
   onDataChanged,
+  onEnterPlayground,
 }: {
+  mode: AppMode;
   station: StationSettings | null;
   onDataChanged: (activeCount: number) => void;
+  onEnterPlayground: () => void;
 }) {
   const [bays, setBays] = useState<BaySuggestion[]>([]);
   const [sessions, setSessions] = useState<ChargingSession[]>([]);
@@ -175,6 +181,28 @@ export function AttendantDeskPage({
             className="text-xs font-semibold underline cursor-pointer"
           >
             Retry
+          </button>
+        </div>
+      )}
+
+      {/* Clean Live Onboarding Banner (when Live DB is empty) */}
+      {mode === "live" && !loading && !error && sessions.length === 0 && (
+        <div className="themed-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-4">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-primary">
+              Live station logs are ready — no sessions recorded yet
+            </p>
+            <p className="text-xs text-muted">
+              Tap any bay below to log your first real rider, or open Playground Mode to explore 35 days of sample data and practice safely without affecting live records.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onEnterPlayground}
+            className="accent-violet-soft inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold hover:brightness-95 transition cursor-pointer shrink-0"
+          >
+            <FlaskConical className="h-3.5 w-3.5" />
+            Try Playground Mode
           </button>
         </div>
       )}
@@ -702,7 +730,7 @@ function CheckInModal({
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. James Mwangi"
+              placeholder="e.g. Rider #01"
               className={inputCls}
             />
           </label>

@@ -1,4 +1,4 @@
-"""Idempotent Nairobi Vocational School Pilot #1 seed data (last 35 days)."""
+"""Idempotent Playground sample seed data (last 35 days) using generic synthetic identities."""
 
 import random
 from datetime import datetime, timedelta, timezone
@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.models import (
     ChargingSession,
     GridMeterLog,
@@ -16,20 +17,20 @@ from app.services.analytics import EAT, get_or_create_settings
 
 
 RIDERS = [
-    ("+254712340101", "James Mwangi", "Roam Air", "2.2 kWh LFP"),
-    ("+254722881204", "Peter Otieno", "Spiro EK1", "3.24 kWh Li-ion"),
-    ("+254701552319", "Brian Kamau", "Ampersand", "2.4 kWh LFP"),
-    ("+254798114422", "Kevin Ochieng", "Roam Air", "Dual 2.2 kWh"),
-    ("+254711903344", "Samuel Kiprop", "Arc Ride", "2.6 kWh Li-ion"),
-    ("+254724667788", "Dennis Wanjala", "Spiro EK1", "3.24 kWh Li-ion"),
-    ("+254708445511", "Joseph Mutua", "Roam Air", "2.2 kWh LFP"),
-    ("+254790332211", "Daniel Njoroge", "Ampersand", "2.4 kWh LFP"),
-    ("+254715229900", "David Onyango", "BasiGo E-Boda", "2.8 kWh LFP"),
-    ("+254727810045", "Patrick Kiplagat", "Roam Air", "Dual 2.2 kWh"),
-    ("+254704998877", "Anthony Kariuki", "Spiro EK1", "3.24 kWh Li-ion"),
-    ("+254718776655", "George Omondi", "Arc Ride", "2.6 kWh Li-ion"),
-    ("+254729554433", "Moses Barasa", "Ampersand", "2.4 kWh LFP"),
-    ("+254702112233", "Felix Chege", "Roam Air", "2.2 kWh LFP"),
+    ("+254700000101", "Sample Rider 01", "Roam Air", "2.2 kWh LFP"),
+    ("+254700000102", "Sample Rider 02", "Spiro EK1", "3.24 kWh Li-ion"),
+    ("+254700000103", "Sample Rider 03", "Ampersand", "2.4 kWh LFP"),
+    ("+254700000104", "Sample Rider 04", "Roam Air", "Dual 2.2 kWh"),
+    ("+254700000105", "Sample Rider 05", "Arc Ride", "2.6 kWh Li-ion"),
+    ("+254700000106", "Sample Rider 06", "Spiro EK1", "3.24 kWh Li-ion"),
+    ("+254700000107", "Sample Rider 07", "Roam Air", "2.2 kWh LFP"),
+    ("+254700000108", "Sample Rider 08", "Ampersand", "2.4 kWh LFP"),
+    ("+254700000109", "Sample Rider 09", "BasiGo E-Boda", "2.8 kWh LFP"),
+    ("+254700000110", "Sample Rider 10", "Roam Air", "Dual 2.2 kWh"),
+    ("+254700000111", "Sample Rider 11", "Spiro EK1", "3.24 kWh Li-ion"),
+    ("+254700000112", "Sample Rider 12", "Arc Ride", "2.6 kWh Li-ion"),
+    ("+254700000113", "Sample Rider 13", "Ampersand", "2.4 kWh LFP"),
+    ("+254700000114", "Sample Rider 14", "Roam Air", "2.2 kWh LFP"),
 ]
 
 # Typical arrival hours weighted toward boda morning, midday, and evening peaks
@@ -47,14 +48,30 @@ def _make_mpesa_code(rng: random.Random, idx: int) -> str:
     return f"{prefix}{idx % 9}{tail}{idx % 10}"
 
 
-def seed_demo_data(db: Session, force: bool = False) -> dict:
+def seed_demo_data(db: Session, force: bool = False, is_playground: bool = False) -> dict:
     station = get_or_create_settings(db)
     existing_sessions = db.scalar(select(func.count(ChargingSession.id))) or 0
     if existing_sessions > 0 and not force:
+        if is_playground and station.station_code != "PLAYGROUND-001":
+            station.station_name = "SPARK Pilot #1 — Playground Sandbox"
+            station.station_code = "PLAYGROUND-001"
+            db.commit()
         return {
             "seeded": False,
             "reason": f"Database already contains {existing_sessions} sessions.",
         }
+
+    if is_playground:
+        cfg = get_settings()
+        station.station_name = "SPARK Pilot #1 — Playground Sandbox"
+        station.station_code = "PLAYGROUND-001"
+        station.num_bays = cfg.default_num_bays
+        station.kes_per_usd = cfg.default_kes_per_usd
+        station.kplc_tariff_kes_per_kwh = cfg.default_kplc_tariff_kes_per_kwh
+        station.default_charge_rate_kes_per_kwh = cfg.default_charge_rate_kes_per_kwh
+        station.default_cafe_rent_kes = 500.0
+        station.default_mechanic_rent_kes = 600.0
+        station.default_shower_rent_kes = 350.0
 
     if force:
         db.query(ChargingSession).delete()
@@ -171,9 +188,9 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     used_bike_repair=used_bike_repair,
                     used_shower=used_shower,
                     used_phone_charge=used_phone_charge,
-                    notes="Demo training session" if payment_status == "WAIVED" else None,
-                    checked_in_by=rng.choice(["grace@voltbay.ke", "david@voltbay.ke"]),
-                    checked_out_by=rng.choice(["grace@voltbay.ke", "david@voltbay.ke"]),
+                    notes="Sample training session" if payment_status == "WAIVED" else None,
+                    checked_in_by=rng.choice(["attendant-a@demo.local", "attendant-b@demo.local"]),
+                    checked_out_by=rng.choice(["attendant-a@demo.local", "attendant-b@demo.local"]),
                 )
             )
             sessions_created += 1
@@ -215,7 +232,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     outage_minutes=outage_min,
                     outage_count=outage_cnt,
                     outage_notes=outage_note,
-                    logged_by="grace@voltbay.ke",
+                    logged_by="attendant-a@demo.local",
                 )
             )
             grid_created += 1
@@ -227,13 +244,13 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                 TenantRentLog(
                     log_date=d,
                     tenant_type="CAFE",
-                    tenant_name="Mama Njeri Tea & Mandazi",
+                    tenant_name="Sample Café Stall",
                     period_type="DAILY",
                     period_start=d,
                     period_end=d,
                     amount_kes=station.default_cafe_rent_kes,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
-                    logged_by="grace@voltbay.ke",
+                    logged_by="attendant-a@demo.local",
                 )
             )
             rent_created += 1
@@ -243,13 +260,13 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                 TenantRentLog(
                     log_date=d,
                     tenant_type="SHOWER",
-                    tenant_name="Safisha Rider Wash",
+                    tenant_name="Sample Wash & Shower",
                     period_type="DAILY",
                     period_start=d,
                     period_end=d,
                     amount_kes=station.default_shower_rent_kes,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
-                    logged_by="grace@voltbay.ke",
+                    logged_by="attendant-a@demo.local",
                 )
             )
             rent_created += 1
@@ -260,14 +277,14 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                 TenantRentLog(
                     log_date=d,
                     tenant_type="MECHANIC",
-                    tenant_name="Jua Kali E-Boda Tech",
+                    tenant_name="Sample Mechanic Bay",
                     period_type="WEEKLY",
                     period_start=d,
                     period_end=d + timedelta(days=6),
                     amount_kes=station.default_mechanic_rent_kes * 6,
                     mpesa_code=_make_mpesa_code(rng, mpesa_seq),
                     notes="Weekly stall rent (Mon–Sat)",
-                    logged_by="david@voltbay.ke",
+                    logged_by="attendant-b@demo.local",
                 )
             )
             rent_created += 1
@@ -291,7 +308,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                         description=desc if d.day == 1 else f"{desc} (prorated)",
                         amount_kes=round((amt * prorate) / 50.0) * 50.0,
                         is_recurring_monthly=True,
-                        logged_by="ops@voltbay.ke",
+                        logged_by="ops@demo.local",
                     )
                 )
                 opex_created += 1
@@ -312,7 +329,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                     description=item[1],
                     amount_kes=item[2],
                     is_recurring_monthly=False,
-                    logged_by="david@voltbay.ke",
+                    logged_by="attendant-b@demo.local",
                 )
             )
             opex_created += 1
@@ -336,7 +353,7 @@ def seed_demo_data(db: Session, force: bool = False) -> dict:
                 start_soc_pct=soc,
                 initial_meter_kwh=bay_meters[bay],
                 payment_status="PENDING",
-                checked_in_by="grace@voltbay.ke",
+                checked_in_by="attendant-a@demo.local",
             )
         )
         sessions_created += 1

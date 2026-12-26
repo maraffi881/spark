@@ -12,7 +12,16 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.database import SessionLocal, get_db, init_db
+from app.database import (
+    AppMode,
+    PlaygroundSessionLocal,
+    SessionLocal,
+    get_app_mode,
+    get_db,
+    get_playground_db,
+    init_db,
+    playground_engine,
+)
 from app.models import (
     ChargingSession,
     GridMeterLog,
@@ -59,6 +68,10 @@ async def lifespan(_app: FastAPI):
         get_or_create_settings(db)
         if settings.auto_seed_demo_data:
             seed_demo_data(db, force=False)
+
+    init_db(playground_engine)
+    with PlaygroundSessionLocal() as playground_db:
+        seed_demo_data(playground_db, force=False, is_playground=True)
     yield
 
 
@@ -113,8 +126,11 @@ def health_check(db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/me")
-def get_me(actor: str = Depends(get_current_actor)):
-    return {"actor": actor, "auth_mode": settings.auth_mode}
+def get_me(
+    actor: str = Depends(get_current_actor),
+    mode: AppMode = Depends(get_app_mode),
+):
+    return {"actor": actor, "auth_mode": settings.auth_mode, "mode": mode}
 
 
 # --- Station Settings ---
@@ -686,10 +702,12 @@ def download_sessions_csv(
     start_date: Optional[date] = Query(default=None),
     end_date: Optional[date] = Query(default=None),
     db: Session = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
     _actor: str = Depends(get_current_actor),
 ):
     content = export_sessions_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"voltbay-pilot-sessions-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
+    prefix = "playground-" if mode == "playground" else ""
+    filename = f"{prefix}spark-pilot-sessions-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",
@@ -702,10 +720,12 @@ def download_daily_logs_csv(
     start_date: Optional[date] = Query(default=None),
     end_date: Optional[date] = Query(default=None),
     db: Session = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
     _actor: str = Depends(get_current_actor),
 ):
     content = export_daily_logs_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"voltbay-pilot-daily-logs-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
+    prefix = "playground-" if mode == "playground" else ""
+    filename = f"{prefix}spark-pilot-daily-logs-{start_date or 'all'}-to-{end_date or 'latest'}.csv"
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",
@@ -718,15 +738,30 @@ def download_unit_economics_csv(
     start_date: Optional[date] = Query(default=None),
     end_date: Optional[date] = Query(default=None),
     db: Session = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
     _actor: str = Depends(get_current_actor),
 ):
     content = export_unit_economics_csv(db, start_date=start_date, end_date=end_date)
-    filename = f"voltbay-pilot-unit-economics-{start_date or '30d'}-to-{end_date or 'latest'}.csv"
+    prefix = "playground-" if mode == "playground" else ""
+    filename = (
+        f"{prefix}spark-pilot-unit-economics-{start_date or '30d'}-to-{end_date or 'latest'}.csv"
+    )
     return StreamingResponse(
         iter([content]),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+# --- Playground Sandbox Reset (strictly scoped to isolated playground DB) ---
+
+
+@app.post("/api/v1/playground/reset")
+def reset_playground(
+    playground_db: Session = Depends(get_playground_db),
+    _actor: str = Depends(get_current_actor),
+):
+    return seed_demo_data(playground_db, force=True, is_playground=True)
 
 
 # --- Demo Seed Endpoint (non-production convenience) ---
@@ -736,14 +771,15 @@ def download_unit_economics_csv(
 def trigger_demo_seed(
     force: bool = Query(default=False),
     db: Session = Depends(get_db),
+    mode: AppMode = Depends(get_app_mode),
     _actor: str = Depends(get_current_actor),
 ):
-    if settings.environment.lower() == "production" and force:
+    if settings.environment.lower() == "production" and force and mode != "playground":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Force reseeding is disabled in production mode.",
         )
-    return seed_demo_data(db, force=force)
+    return seed_demo_data(db, force=force, is_playground=(mode == "playground"))
 
 
 # --- Optional Single-Container Static SPA Serving ---

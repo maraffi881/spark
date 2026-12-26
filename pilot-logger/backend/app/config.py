@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     #   postgresql+psycopg://pilot:pilot@postgres:5432/pilot_logger
     database_url: str = "sqlite:///./data/pilot_logger.db"
 
+    # Optional isolated database URL for Playground (sandbox) mode.
+    # When empty, defaults to a sibling SQLite file next to database_url
+    # (or ./data/pilot_logger_playground.db when live uses PostgreSQL).
+    playground_database_url: str = ""
+
     # Auth modes:
     #   "open"      -> local dev / trusted LAN without header enforcement
     #   "tailscale" -> reads Tailscale-User-Login header (injected by Tailscale Serve)
@@ -37,6 +42,19 @@ class Settings(BaseSettings):
     default_kplc_tariff_kes_per_kwh: float = 24.5
     default_charge_rate_kes_per_kwh: float = 40.0
     auto_seed_demo_data: bool = False
+
+    @property
+    def resolved_playground_database_url(self) -> str:
+        if self.playground_database_url.strip():
+            return self.playground_database_url.strip()
+        if self.database_url.startswith("sqlite:///") and not self.database_url.startswith(
+            "sqlite:///:memory:"
+        ):
+            raw_path = self.database_url.replace("sqlite:///", "", 1)
+            if raw_path.endswith(".db"):
+                return f"sqlite:///{raw_path[:-3]}_playground.db"
+            return f"sqlite:///{raw_path}_playground.db"
+        return "sqlite:///./data/pilot_logger_playground.db"
 
     @property
     def cors_origin_list(self) -> List[str]:

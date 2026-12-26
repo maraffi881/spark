@@ -1,11 +1,14 @@
 from pathlib import Path
-from typing import Generator
+from typing import Generator, Literal
 
+from fastapi import Depends, Request
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
+
+AppMode = Literal["live", "playground"]
 
 
 class Base(DeclarativeBase):
@@ -48,6 +51,11 @@ settings = get_settings()
 engine = build_engine(settings.database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
+playground_engine = build_engine(settings.resolved_playground_database_url)
+PlaygroundSessionLocal = sessionmaker(
+    bind=playground_engine, autoflush=False, autocommit=False, future=True
+)
+
 
 def init_db(target_engine: Engine = engine) -> None:
     from app import models  # noqa: F401
@@ -55,8 +63,22 @@ def init_db(target_engine: Engine = engine) -> None:
     Base.metadata.create_all(bind=target_engine)
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
+def get_app_mode(request: Request) -> AppMode:
+    raw = request.headers.get("X-App-Mode") or request.query_params.get("mode") or "live"
+    return "playground" if raw.strip().lower() == "playground" else "live"
+
+
+def get_db(mode: AppMode = Depends(get_app_mode)) -> Generator[Session, None, None]:
+    session_factory = PlaygroundSessionLocal if mode == "playground" else SessionLocal
+    db = session_factory()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def get_playground_db() -> Generator[Session, None, None]:
+    db = PlaygroundSessionLocal()
     try:
         yield db
     finally:

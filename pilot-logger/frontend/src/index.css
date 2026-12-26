@@ -60,6 +60,13 @@
   --rose-soft-border: #fecdd3;
   --rose-bar: #e11d48;
 
+  --violet-text: #5b21b6;
+  --violet-soft-bg: #f5f3ff;
+  --violet-soft-border: #c4b5fd;
+  --violet-banner-bg: #ede9fe;
+  --violet-solid: #7c3aed;
+  --violet-solid-hover: #6d28d9;
+
   /* Charts */
   --chart-grid: #e2e8f0;
   --chart-baseline: #cbd5e1;
@@ -126,6 +133,13 @@
   --rose-soft-bg: rgba(244, 63, 94, 0.14);
   --rose-soft-border: rgba(244, 63, 94, 0.34);
   --rose-bar: #f43f5e;
+
+  --violet-text: #ddd6fe;
+  --violet-soft-bg: rgba(139, 92, 246, 0.16);
+  --violet-soft-border: rgba(167, 139, 250, 0.38);
+  --violet-banner-bg: rgba(91, 33, 182, 0.28);
+  --violet-solid: #8b5cf6;
+  --violet-solid-hover: #7c3aed;
 
   --chart-grid: #1e293b;
   --chart-baseline: #334155;
@@ -236,6 +250,22 @@
   color: var(--rose-text);
 }
 
+.accent-violet-soft {
+  background-color: var(--violet-soft-bg);
+  border-color: var(--violet-soft-border);
+  color: var(--violet-text);
+}
+
+.playground-banner {
+  background-color: var(--violet-banner-bg);
+  border-color: var(--violet-soft-border);
+  color: var(--violet-text);
+}
+
+.print-only {
+  display: none;
+}
+
 /* Safe area padding for phone bottom tab bar */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -267,6 +297,10 @@
 
   .no-print {
     display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
   }
 
   .print-card {

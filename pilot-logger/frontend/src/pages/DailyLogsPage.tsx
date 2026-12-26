@@ -31,9 +31,9 @@ import type {
 type LogTab = "rent" | "grid" | "opex";
 
 const TENANT_PRESETS: { type: TenantType; label: string; defaultName: string }[] = [
-  { type: "CAFE", label: "Café", defaultName: "Mama Njeri Tea & Mandazi" },
-  { type: "MECHANIC", label: "Mechanic", defaultName: "Jua Kali E-Boda Tech" },
-  { type: "SHOWER", label: "Shower", defaultName: "Safisha Rider Wash" },
+  { type: "CAFE", label: "Café", defaultName: "Station Café" },
+  { type: "MECHANIC", label: "Mechanic", defaultName: "Station Mechanic Stall" },
+  { type: "SHOWER", label: "Shower", defaultName: "Rider Wash & Shower" },
   { type: "OTHER", label: "Other", defaultName: "" },
 ];
 
@@ -211,7 +211,7 @@ function TenantRentSection({
 }) {
   const [logDate, setLogDate] = useState(todayEAT);
   const [tenantType, setTenantType] = useState<TenantType>("CAFE");
-  const [tenantName, setTenantName] = useState("Mama Njeri Tea & Mandazi");
+  const [tenantName, setTenantName] = useState("Station Café");
   const [periodType, setPeriodType] = useState<RentPeriodType>("DAILY");
   const [amount, setAmount] = useState(String(station?.default_cafe_rent_kes ?? 500));
   const [mpesaCode, setMpesaCode] = useState("");
@@ -330,7 +330,7 @@ function TenantRentSection({
             required
             value={tenantName}
             onChange={(e) => setTenantName(e.target.value)}
-            placeholder="e.g. Mama Njeri Café"
+            placeholder="e.g. Station Café"
             className={inputCls}
           />
         </label>

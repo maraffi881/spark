@@ -7,8 +7,9 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.config import get_settings
-from app.database import Base, get_db
+from app.database import AppMode, Base, get_app_mode, get_db, get_playground_db
 from app.main import app
+from app.seed import seed_demo_data
 from app.services.analytics import get_or_create_settings
 
 
@@ -66,8 +67,8 @@ def test_checkin_checkout_math_and_guards(client):
     r1 = client.post(
         "/api/v1/sessions/check-in",
         json={
-            "rider_phone": "0712345678",
-            "rider_name": "James Mwangi",
+            "rider_phone": "0700000101",
+            "rider_name": "Sample Rider 01",
             "bike_model": "Roam Air",
             "battery_model": "2.2 kWh LFP",
             "bay_number": 1,
@@ -78,7 +79,7 @@ def test_checkin_checkout_math_and_guards(client):
     )
     assert r1.status_code == 201
     s1 = r1.json()
-    assert s1["rider_phone"] == "+254712345678"
+    assert s1["rider_phone"] == "+254700000101"
     assert s1["status"] == "ACTIVE"
 
     # Double-booking Bay 1 must return 409
@@ -141,10 +142,10 @@ def test_checkin_checkout_math_and_guards(client):
     assert bay1["is_occupied"] is False
     assert bay1["last_meter_kwh"] == pytest.approx(103.0)
 
-    # Rider lookup finds James Mwangi
-    riders = client.get("/api/v1/riders/lookup?q=712345").json()
+    # Rider lookup finds Sample Rider 01
+    riders = client.get("/api/v1/riders/lookup?q=700000101").json()
     assert len(riders) == 1
-    assert riders[0]["rider_name"] == "James Mwangi"
+    assert riders[0]["rider_name"] == "Sample Rider 01"
     assert riders[0]["bike_model"] == "Roam Air"
 
     # Duplicate M-Pesa code on second session returns 409
@@ -248,7 +249,7 @@ def test_unit_economics_dashboard_and_csv_exports(client):
         json={
             "log_date": "2026-12-20",
             "tenant_type": "CAFE",
-            "tenant_name": "Mama Njeri",
+            "tenant_name": "Station Café",
             "period_type": "DAILY",
             "amount_kes": 50.0,
             "mpesa_code": "RENT00001",
@@ -319,7 +320,7 @@ def test_unit_economics_dashboard_and_csv_exports(client):
 def test_tailscale_auth_mode_enforced(client, monkeypatch):
     cfg = get_settings()
     monkeypatch.setattr(cfg, "auth_mode", "tailscale")
-    monkeypatch.setattr(cfg, "tailscale_allowed_users", "grace@voltbay.ke,investor@voltbay.ke")
+    monkeypatch.setattr(cfg, "tailscale_allowed_users", "attendant@spark.local,investor@spark.local")
 
     assert client.get("/api/health").status_code == 200
     assert client.get("/api/v1/me").status_code == 401
@@ -327,6 +328,125 @@ def test_tailscale_auth_mode_enforced(client, monkeypatch):
         client.get("/api/v1/me", headers={"Tailscale-User-Login": "stranger@other.org"}).status_code
         == 403
     )
-    ok = client.get("/api/v1/me", headers={"Tailscale-User-Login": "grace@voltbay.ke"})
+    ok = client.get("/api/v1/me", headers={"Tailscale-User-Login": "attendant@spark.local"})
     assert ok.status_code == 200
-    assert ok.json()["actor"] == "grace@voltbay.ke"
+    assert ok.json()["actor"] == "attendant@spark.local"
+
+
+def test_playground_mode_is_isolated_from_live_and_uses_generic_names():
+    live_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        future=True,
+    )
+    play_engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        future=True,
+    )
+    LiveSession = sessionmaker(bind=live_engine, autoflush=False, autocommit=False, future=True)
+    PlaySession = sessionmaker(bind=play_engine, autoflush=False, autocommit=False, future=True)
+    Base.metadata.create_all(bind=live_engine)
+    Base.metadata.create_all(bind=play_engine)
+
+    with LiveSession() as db:
+        get_or_create_settings(db)
+    with PlaySession() as db:
+        seed_demo_data(db, force=False, is_playground=True)
+
+    from fastapi import Depends
+
+    def dual_get_db(mode: AppMode = Depends(get_app_mode)):
+        factory = PlaySession if mode == "playground" else LiveSession
+        db = factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    def only_playground_db():
+        db = PlaySession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = dual_get_db
+    app.dependency_overrides[get_playground_db] = only_playground_db
+    try:
+        with TestClient(app) as tc:
+            # Live starts completely empty
+            live_sessions = tc.get("/api/v1/sessions").json()
+            assert live_sessions == []
+            assert tc.get("/api/v1/me").json()["mode"] == "live"
+
+            # Playground is populated with generic sample riders
+            play_headers = {"X-App-Mode": "playground"}
+            assert tc.get("/api/v1/me", headers=play_headers).json()["mode"] == "playground"
+            play_settings = tc.get("/api/v1/settings", headers=play_headers).json()
+            assert play_settings["station_code"] == "PLAYGROUND-001"
+
+            play_sessions = tc.get("/api/v1/sessions", headers=play_headers).json()
+            assert len(play_sessions) > 10
+            rider_names = {s["rider_name"] for s in play_sessions if s["rider_name"]}
+            assert all(name.startswith("Sample Rider ") for name in rider_names)
+
+            # Writing a real session in Live does not leak into Playground, and vice-versa
+            live_created = tc.post(
+                "/api/v1/sessions/check-in",
+                json={
+                    "rider_phone": "0700000999",
+                    "rider_name": "Real Shift Rider",
+                    "bike_model": "Roam Air",
+                    "battery_model": "2.2 kWh LFP",
+                    "bay_number": 1,
+                    "initial_meter_kwh": 10.0,
+                },
+            )
+            assert live_created.status_code == 201
+
+            play_created = tc.post(
+                "/api/v1/sessions/check-in",
+                headers=play_headers,
+                json={
+                    "rider_phone": "0700000888",
+                    "rider_name": "Sandbox Test Rider",
+                    "bike_model": "Spiro EK1",
+                    "battery_model": "3.24 kWh Li-ion",
+                    "bay_number": 1,
+                    "initial_meter_kwh": 2000.0,
+                },
+            )
+            assert play_created.status_code == 201
+
+            # Live still has only 1 session (Real Shift Rider)
+            live_after = tc.get("/api/v1/sessions").json()
+            assert len(live_after) == 1
+            assert live_after[0]["rider_name"] == "Real Shift Rider"
+
+            # Resetting Playground wipes Sandbox Test Rider & re-seeds, while Live is untouched
+            reset_res = tc.post("/api/v1/playground/reset")
+            assert reset_res.status_code == 200
+            assert reset_res.json()["seeded"] is True
+
+            play_after_reset = tc.get("/api/v1/sessions", headers=play_headers).json()
+            assert all(s["rider_name"] != "Sandbox Test Rider" for s in play_after_reset)
+
+            live_still_intact = tc.get("/api/v1/sessions").json()
+            assert len(live_still_intact) == 1
+            assert live_still_intact[0]["rider_name"] == "Real Shift Rider"
+
+            # CSV export via query param mode=playground gets playground- filename prefix
+            csv_play = tc.get("/api/v1/export/sessions.csv?mode=playground")
+            assert csv_play.status_code == 200
+            assert "playground-spark-pilot-sessions" in csv_play.headers["content-disposition"]
+
+            csv_live = tc.get("/api/v1/export/sessions.csv")
+            assert csv_live.status_code == 200
+            assert "playground-" not in csv_live.headers["content-disposition"]
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(bind=live_engine)
+        Base.metadata.drop_all(bind=play_engine)

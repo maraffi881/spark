@@ -1,17 +1,26 @@
+import { FlaskConical, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import type { StationSettings } from "../types";
+import type { AppMode, StationSettings } from "../types";
 import { Modal } from "./Modal";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export function SettingsModal({
   open,
+  mode,
   station,
+  resettingPlayground,
+  onEnterPlayground,
+  onResetPlayground,
   onClose,
   onSaved,
 }: {
   open: boolean;
+  mode: AppMode;
   station: StationSettings | null;
+  resettingPlayground: boolean;
+  onEnterPlayground: () => void;
+  onResetPlayground: () => Promise<void>;
   onClose: () => void;
   onSaved: (next: StationSettings) => void;
 }) {
@@ -25,9 +34,9 @@ export function SettingsModal({
   const [mechRent, setMechRent] = useState("600");
   const [showerRent, setShowerRent] = useState("350");
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const isPlayground = mode === "playground";
 
   useEffect(() => {
     if (!open || !station) return;
@@ -70,22 +79,14 @@ export function SettingsModal({
     }
   }
 
-  async function handleSeedDemo() {
-    setSeeding(true);
+  async function handleResetPlayground() {
     setError(null);
     setNotice(null);
     try {
-      const res = await api.seedDemo(false);
-      if (res.seeded) {
-        setNotice(`Seeded ${res.sessions_created ?? 0} demo pilot sessions across 35 days.`);
-        if (station) onSaved({ ...station });
-      } else {
-        setNotice(res.reason ?? "Database already contains data.");
-      }
+      await onResetPlayground();
+      setNotice("Playground reset to a fresh 35-day sample dataset.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to seed demo data");
-    } finally {
-      setSeeding(false);
+      setError(err instanceof Error ? err.message : "Failed to reset playground data");
     }
   }
 
@@ -95,8 +96,12 @@ export function SettingsModal({
   return (
     <Modal
       open={open}
-      title="Station Parameters"
-      subtitle="Used for appearance, bay layout, quick-fill pricing, and investor USD / energy margin math."
+      title={isPlayground ? "Station Parameters (Playground)" : "Station Parameters"}
+      subtitle={
+        isPlayground
+          ? "Changes saved here apply only to the isolated Playground sandbox."
+          : "Used for appearance, bay layout, quick-fill pricing, and investor USD / energy margin math."
+      }
       onClose={onClose}
     >
       <form onSubmit={handleSave} className="space-y-4">
@@ -237,14 +242,26 @@ export function SettingsModal({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-4">
-          <button
-            type="button"
-            disabled={seeding}
-            onClick={handleSeedDemo}
-            className="rounded-lg border border-edge-strong bg-surface-subtle px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
-          >
-            {seeding ? "Seeding..." : "Load Demo Data (if empty)"}
-          </button>
+          {isPlayground ? (
+            <button
+              type="button"
+              disabled={resettingPlayground}
+              onClick={() => void handleResetPlayground()}
+              className="accent-violet-soft inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:brightness-95 cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className={`h-3.5 w-3.5 ${resettingPlayground ? "animate-spin" : ""}`} />
+              {resettingPlayground ? "Resetting..." : "Reset Playground Data"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onEnterPlayground}
+              className="accent-violet-soft inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:brightness-95 cursor-pointer"
+            >
+              <FlaskConical className="h-3.5 w-3.5" />
+              Try Playground (Sample Data)
+            </button>
+          )}
 
           <div className="flex items-center gap-2">
             <button

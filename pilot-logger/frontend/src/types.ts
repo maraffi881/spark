@@ -1,3 +1,4 @@
+export type AppMode = "live" | "playground";
 export type SessionStatus = "ACTIVE" | "COMPLETED" | "CANCELLED";
 export type PaymentStatus = "PENDING" | "PAID" | "UNRECONCILED" | "WAIVED";
 export type TenantType = "CAFE" | "MECHANIC" | "SHOWER" | "OTHER";
