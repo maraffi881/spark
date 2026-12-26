@@ -26,31 +26,31 @@ export function RingComparePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-4">
         <div>
           <Link
             to="/rings"
-            className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+            className="inline-flex items-center gap-1 text-xs text-muted hover:text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Search Rings
           </Link>
           <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-xl font-bold text-white">Candidate Decision Comparator</h1>
+            <h1 className="text-xl font-bold text-primary">Candidate Decision Comparator</h1>
             {currentRing && <RingStatusBadge status={currentRing.status} />}
           </div>
         </div>
 
         {rings.length > 0 && currentRing && (
           <div className="flex items-center gap-2">
-            <label htmlFor="compare-ring-select" className="text-xs text-slate-400">
+            <label htmlFor="compare-ring-select" className="text-xs text-muted">
               Search Ring:
             </label>
             <select
               id="compare-ring-select"
               value={currentRing.id}
               onChange={(e) => navigate(`/rings/${e.target.value}/compare`)}
-              className="rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white focus:border-emerald-500 focus:outline-none"
+              className="rounded-md border border-edge-strong bg-surface px-3 py-1.5 text-xs font-medium text-primary focus:border-emerald-500 focus:outline-none"
             >
               {rings.map((r) => (
                 <option key={r.id} value={r.id}>

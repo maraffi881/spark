@@ -27,19 +27,19 @@ const STATUS_BADGE_MAP: Record<
 > = {
   SAVED_OFFLINE: {
     label: "Saved Offline",
-    cls: "border-amber-400/70 bg-amber-500/20 text-amber-200",
+    cls: "border-amber-300 dark:border-amber-400/70 bg-amber-50 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200",
   },
   SYNCING: {
     label: "Syncing",
-    cls: "border-sky-400/70 bg-sky-500/20 text-sky-200",
+    cls: "border-sky-300 dark:border-sky-400/70 bg-sky-50 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200",
   },
   SYNCED: {
     label: "Synced",
-    cls: "border-emerald-400/70 bg-emerald-500/20 text-emerald-200",
+    cls: "border-emerald-300 dark:border-emerald-400/70 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200",
   },
   FAILED: {
     label: "Retry Needed",
-    cls: "border-rose-400/70 bg-rose-500/25 text-rose-100",
+    cls: "border-rose-300 dark:border-rose-400/70 bg-rose-50 dark:bg-rose-500/25 text-rose-800 dark:text-rose-100",
   },
 };
 
@@ -60,11 +60,11 @@ export function SyncQueueView({
   return (
     <div className="space-y-4">
       {/* Queue Status Strip */}
-      <section className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-white">Offline Sync Queue</h2>
-            <p className="text-xs text-slate-300">
+            <h2 className="text-lg font-bold text-primary">Offline Sync Queue</h2>
+            <p className="text-xs text-secondary">
               Stored safely in IndexedDB. Retries are idempotent by UUID.
             </p>
           </div>
@@ -84,21 +84,21 @@ export function SyncQueueView({
         </div>
 
         <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-          <div className="rounded-lg border border-amber-500/40 bg-slate-950 py-2">
-            <p className="font-mono text-lg font-extrabold text-amber-300">{savedOfflineCount}</p>
-            <p className="text-[10px] font-bold uppercase text-slate-300">Offline</p>
+          <div className="rounded-lg border border-amber-300 dark:border-amber-500/40 bg-surface-input py-2">
+            <p className="font-mono text-lg font-extrabold text-amber-900 dark:text-amber-300">{savedOfflineCount}</p>
+            <p className="text-[10px] font-bold uppercase text-secondary">Offline</p>
           </div>
-          <div className="rounded-lg border border-sky-500/40 bg-slate-950 py-2">
-            <p className="font-mono text-lg font-extrabold text-sky-300">{syncingCount}</p>
-            <p className="text-[10px] font-bold uppercase text-slate-300">Syncing</p>
+          <div className="rounded-lg border border-sky-300 dark:border-sky-500/40 bg-surface-input py-2">
+            <p className="font-mono text-lg font-extrabold text-sky-800 dark:text-sky-300">{syncingCount}</p>
+            <p className="text-[10px] font-bold uppercase text-secondary">Syncing</p>
           </div>
-          <div className="rounded-lg border border-emerald-500/40 bg-slate-950 py-2">
-            <p className="font-mono text-lg font-extrabold text-emerald-300">{syncedCount}</p>
-            <p className="text-[10px] font-bold uppercase text-slate-300">Synced</p>
+          <div className="rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-surface-input py-2">
+            <p className="font-mono text-lg font-extrabold text-emerald-800 dark:text-emerald-300">{syncedCount}</p>
+            <p className="text-[10px] font-bold uppercase text-secondary">Synced</p>
           </div>
-          <div className="rounded-lg border border-rose-500/40 bg-slate-950 py-2">
-            <p className="font-mono text-lg font-extrabold text-rose-300">{failedCount}</p>
-            <p className="text-[10px] font-bold uppercase text-slate-300">Retry</p>
+          <div className="rounded-lg border border-rose-300 dark:border-rose-500/40 bg-surface-input py-2">
+            <p className="font-mono text-lg font-extrabold text-rose-800 dark:text-rose-300">{failedCount}</p>
+            <p className="text-[10px] font-bold uppercase text-secondary">Retry</p>
           </div>
         </div>
       </section>
@@ -107,11 +107,11 @@ export function SyncQueueView({
       {items.length === 0 ? (
         <div
           role="status"
-          className="rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/60 px-4 py-10 text-center"
+          className="rounded-xl border-2 border-dashed border-edge-strong bg-surface px-4 py-10 text-center"
         >
-          <CloudOff className="mx-auto h-8 w-8 text-slate-500" />
-          <p className="mt-2 text-sm font-bold text-slate-200">No submissions in local queue</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <CloudOff className="mx-auto h-8 w-8 text-faint" />
+          <p className="mt-2 text-sm font-bold text-primary">No submissions in local queue</p>
+          <p className="mt-1 text-xs text-muted">
             Completed surveys appear here with offline persistence and sync status.
           </p>
         </div>
@@ -123,14 +123,14 @@ export function SyncQueueView({
             return (
               <li
                 key={item.client_local_id}
-                className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4"
+                className="rounded-xl border-2 border-edge-strong bg-surface p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-white">
+                    <h3 className="truncate text-sm font-bold text-primary">
                       {item.site_name || "Unnamed Scout Pin"}
                     </h3>
-                    <p className="mt-0.5 truncate text-xs text-slate-300">
+                    <p className="mt-0.5 truncate text-xs text-secondary">
                       {item.search_ring_label ?? "Auto-assign nearest ring"}
                     </p>
                   </div>
@@ -146,40 +146,40 @@ export function SyncQueueView({
                   </span>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-300">
-                  <span className="rounded bg-slate-950 px-2 py-0.5">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-secondary">
+                  <span className="rounded bg-surface-input px-2 py-0.5">
                     {item.lat.toFixed(4)}, {item.lng.toFixed(4)}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-slate-950 px-2 py-0.5">
-                    <Camera className="h-3 w-3 text-emerald-400" />
+                  <span className="inline-flex items-center gap-1 rounded bg-surface-input px-2 py-0.5">
+                    <Camera className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
                     {photoCount}/5 photos
                   </span>
                   {item.voice_note && (
-                    <span className="inline-flex items-center gap-1 rounded bg-slate-950 px-2 py-0.5">
-                      <Mic className="h-3 w-3 text-emerald-400" />
+                    <span className="inline-flex items-center gap-1 rounded bg-surface-input px-2 py-0.5">
+                      <Mic className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
                       {item.voice_note.duration_sec}s
                     </span>
                   )}
-                  <span className="rounded bg-slate-950 px-2 py-0.5 text-slate-400">
+                  <span className="rounded bg-surface-input px-2 py-0.5 text-muted">
                     ID {item.client_local_id.slice(0, 8)}
                   </span>
                 </div>
 
                 {item.last_error && (
-                  <p className="mt-2 rounded border border-rose-500/40 bg-rose-950/60 px-2.5 py-1.5 text-xs text-rose-100">
+                  <p className="mt-2 rounded border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1.5 text-xs text-rose-800 dark:text-rose-100">
                     {item.last_error}
                   </p>
                 )}
 
                 {item.sync_status === "SYNCED" && item.server_candidate_id && (
-                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/35 px-3 py-2 text-xs">
-                    <span className="font-mono font-bold text-emerald-200">
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/35 px-3 py-2 text-xs">
+                    <span className="font-mono font-bold text-emerald-800 dark:text-emerald-200">
                       Draft {item.server_candidate_code}
                       {item.idempotent_replay ? " (idempotent replay)" : ""}
                     </span>
                     <Link
                       to={`/candidates/${item.server_candidate_id}`}
-                      className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline"
+                      className="inline-flex items-center gap-1 font-bold text-emerald-800 dark:text-emerald-300 hover:underline"
                     >
                       Open Candidate
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -187,8 +187,8 @@ export function SyncQueueView({
                   </div>
                 )}
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-                  <span className="font-mono text-[10px] text-slate-400">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-edge pt-2.5">
+                  <span className="font-mono text-[10px] text-muted">
                     Captured {new Date(item.captured_offline_at).toLocaleString()}
                   </span>
                   <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export function SyncQueueView({
                       type="button"
                       onClick={() => void onDeleteOne(item.client_local_id)}
                       aria-label={`Remove ${item.site_name || "submission"} from queue`}
-                      className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-slate-300 hover:border-rose-500/50 hover:text-rose-200"
+                      className="inline-flex min-h-9 items-center justify-center rounded-lg border border-edge-strong bg-surface-input px-2.5 text-secondary hover:border-rose-500/50 hover:text-rose-800 dark:hover:text-rose-200"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

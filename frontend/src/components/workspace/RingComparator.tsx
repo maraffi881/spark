@@ -188,22 +188,22 @@ export function RingComparator({
   return (
     <div className="space-y-4">
       {/* Candidate Picker Bar (2–5 candidates) */}
-      <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <div className="rounded-lg border border-edge bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-semibold text-primary">
               Search Ring Side-by-Side Comparator
               {ringCode && (
-                <span className="ml-2 font-mono text-xs text-emerald-400">{ringCode}</span>
+                <span className="ml-2 font-mono text-xs text-emerald-700 dark:text-emerald-400">{ringCode}</span>
               )}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-muted">
               {ringName ? `${ringName} — ` : ""}Select 2–5 candidates to compare Score, Category A–E
               weights, and 3-Year Site Cost Delta (KES & USD).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-xs text-slate-400">
+            <span className="font-mono text-xs text-muted">
               Comparing {compared.length} / {Math.min(5, bundles.length)} max
             </span>
             <button
@@ -235,13 +235,13 @@ export function RingComparator({
                 onClick={() => toggleSelect(b.candidate.id)}
                 className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs transition ${
                   active
-                    ? "border-emerald-500/60 bg-emerald-500/15 text-white"
-                    : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                    ? "border-emerald-300 dark:border-emerald-500/60 bg-emerald-50 dark:bg-emerald-500/15 text-primary"
+                    : "border-edge-strong bg-surface-input text-muted hover:border-edge-strong hover:text-primary"
                 }`}
               >
                 <span className="font-mono font-semibold">{b.candidate.candidate_code}</span>
                 <span className="max-w-[140px] truncate">{b.candidate.name}</span>
-                <span className="font-mono text-[11px] text-slate-300">
+                <span className="font-mono text-[11px] text-secondary">
                   {score !== null ? score.toFixed(1) : "—"}
                 </span>
               </button>
@@ -251,11 +251,11 @@ export function RingComparator({
       </div>
 
       {/* Side-by-Side Comparison Matrix */}
-      <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/60">
+      <div className="overflow-x-auto rounded-lg border border-edge bg-surface">
         <table className="w-full min-w-[680px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-800 bg-slate-950/90">
-              <th className="w-52 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <tr className="border-b border-edge bg-surface-subtle">
+              <th className="w-52 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
                 Metric / Dimension
               </th>
               {compared.map((b) => {
@@ -264,29 +264,29 @@ export function RingComparator({
                 return (
                   <th
                     key={b.candidate.id}
-                    className={`min-w-[200px] border-l border-slate-800 px-4 py-3 align-top ${
-                      b.candidate.id === highlightCandidateId ? "bg-emerald-950/20" : ""
+                    className={`min-w-[200px] border-l border-edge px-4 py-3 align-top ${
+                      b.candidate.id === highlightCandidateId ? "bg-emerald-50 dark:bg-emerald-950/20" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         to={`/candidates/${b.candidate.id}`}
-                        className="font-mono text-xs font-bold text-emerald-400 hover:underline"
+                        className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
                       >
                         {b.candidate.candidate_code}
                       </Link>
                       <DecisionTierPill tier={b.scores.decision_tier} size="xs" />
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-white">{b.candidate.name}</p>
+                    <p className="mt-1 text-sm font-semibold text-primary">{b.candidate.name}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {isTopScore && (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded bg-emerald-50 dark:bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                           <Award className="h-3 w-3" />
                           Top Score
                         </span>
                       )}
                       {isLowestCost && (
-                        <span className="inline-flex items-center gap-1 rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                        <span className="inline-flex items-center gap-1 rounded bg-sky-50 dark:bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800 dark:text-sky-300">
                           <DollarSign className="h-3 w-3" />
                           Lowest 3-Yr Cost
                         </span>
@@ -298,12 +298,12 @@ export function RingComparator({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-800/80">
+          <tbody className="divide-y divide-edge-subtle">
             {/* Stage & Knockouts */}
             <tr>
-              <td className="px-4 py-2.5 font-medium text-slate-400">Stage & Knockouts</td>
+              <td className="px-4 py-2.5 font-medium text-muted">Stage & Knockouts</td>
               {compared.map((b) => (
-                <td key={b.candidate.id} className="border-l border-slate-800 px-4 py-2.5">
+                <td key={b.candidate.id} className="border-l border-edge px-4 py-2.5">
                   <div className="flex flex-wrap gap-1.5">
                     <StageBadge stage={b.candidate.stage} />
                     <KnockoutStatusBadge status={b.candidate.knockout_status} />
@@ -313,19 +313,19 @@ export function RingComparator({
             </tr>
 
             {/* Total Score */}
-            <tr className="bg-slate-950/40">
-              <td className="px-4 py-3 font-semibold text-white">Total Rubric Score</td>
+            <tr className="bg-surface-subtle">
+              <td className="px-4 py-3 font-semibold text-primary">Total Rubric Score</td>
               {compared.map((b) => {
                 const isFinal = b.scores.final_score !== null;
                 const score = toNum(b.scores.final_score) ?? toNum(b.scores.provisional_score);
                 const comp = toNum(b.scores.score_completeness_pct) ?? 0;
                 return (
-                  <td key={b.candidate.id} className="border-l border-slate-800 px-4 py-3">
+                  <td key={b.candidate.id} className="border-l border-edge px-4 py-3">
                     <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-lg font-bold text-white tabular-nums">
+                      <span className="font-mono text-lg font-bold text-primary tabular-nums">
                         {score !== null ? score.toFixed(2) : "—"}
                       </span>
-                      <span className="text-[10px] uppercase text-slate-400">
+                      <span className="text-[10px] uppercase text-muted">
                         {isFinal ? "Final" : "Provisional"} · {Math.round(comp)}%
                       </span>
                     </div>
@@ -338,10 +338,10 @@ export function RingComparator({
             </tr>
 
             {/* 3-YEAR SITE COST DELTA (KES & USD) */}
-            <tr className="bg-emerald-950/15">
+            <tr className="bg-emerald-50 dark:bg-emerald-950/15">
               <td className="px-4 py-3">
-                <div className="font-semibold text-white">3-Year Site Cost Delta</div>
-                <div className="text-[10px] text-slate-400">CapEx Deltas + 36m Net Rent</div>
+                <div className="font-semibold text-primary">3-Year Site Cost Delta</div>
+                <div className="text-[10px] text-muted">CapEx Deltas + 36m Net Rent</div>
               </td>
               {compared.map((b) => {
                 const local = toNum(b.costDelta.cost_delta_3yr_local);
@@ -352,21 +352,21 @@ export function RingComparator({
                   usd !== null && lowestCost.minUsd !== null ? usd - lowestCost.minUsd : null;
 
                 return (
-                  <td key={b.candidate.id} className="border-l border-slate-800 px-4 py-3">
-                    <div className="font-mono text-sm font-bold text-white tabular-nums">
+                  <td key={b.candidate.id} className="border-l border-edge px-4 py-3">
+                    <div className="font-mono text-sm font-bold text-primary tabular-nums">
                       {formatCurrency(local, b.costDelta.currency_code)}
                     </div>
-                    <div className="font-mono text-xs text-emerald-300 tabular-nums">
+                    <div className="font-mono text-xs text-emerald-800 dark:text-emerald-300 tabular-nums">
                       {formatCurrency(usd, "USD")}
                     </div>
                     {diffLocal !== null && diffLocal > 0 && (
-                      <div className="mt-1 inline-block rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
+                      <div className="mt-1 inline-block rounded bg-amber-50 dark:bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-900 dark:text-amber-300">
                         +{formatCurrency(diffLocal, b.costDelta.currency_code, true)} (+
                         {formatCurrency(diffUsd, "USD")}) vs lowest
                       </div>
                     )}
                     {b.candidate.id === lowestCost.minId && (
-                      <div className="mt-1 inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                      <div className="mt-1 inline-block rounded bg-emerald-50 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-800 dark:text-emerald-300">
                         Baseline (Lowest 3-Yr Cost)
                       </div>
                     )}
@@ -377,14 +377,14 @@ export function RingComparator({
 
             {/* Cost Delta Sub-Rows */}
             <tr>
-              <td className="px-4 py-2 text-slate-400">↳ 36-Month Net Rent</td>
+              <td className="px-4 py-2 text-muted">↳ 36-Month Net Rent</td>
               {compared.map((b) => (
                 <td
                   key={b.candidate.id}
-                  className="border-l border-slate-800 px-4 py-2 font-mono text-slate-200 tabular-nums"
+                  className="border-l border-edge px-4 py-2 font-mono text-primary tabular-nums"
                 >
                   <div>{formatCurrency(b.costDelta.rent_36m_local, b.costDelta.currency_code)}</div>
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-faint">
                     {formatCurrency(b.costDelta.monthly_base_rent, b.costDelta.currency_code)}/mo ·{" "}
                     {b.costDelta.rent_free_grace_months}m grace
                     {b.costDelta.escalation_pct ? ` · +${b.costDelta.escalation_pct}% esc` : ""}
@@ -393,7 +393,7 @@ export function RingComparator({
               ))}
             </tr>
             <tr>
-              <td className="px-4 py-2 text-slate-400">↳ Extra Civil + Grid + Solar CapEx</td>
+              <td className="px-4 py-2 text-muted">↳ Extra Civil + Grid + Solar CapEx</td>
               {compared.map((b) => {
                 const civil = toNum(b.costDelta.extra_civil_capex) ?? 0;
                 const grid = toNum(b.costDelta.grid_tiein_capex) ?? 0;
@@ -402,10 +402,10 @@ export function RingComparator({
                 return (
                   <td
                     key={b.candidate.id}
-                    className="border-l border-slate-800 px-4 py-2 font-mono text-slate-200 tabular-nums"
+                    className="border-l border-edge px-4 py-2 font-mono text-primary tabular-nums"
                   >
                     <div>{formatCurrency(totalCapex, b.costDelta.currency_code)}</div>
-                    <div className="text-[10px] text-slate-500">
+                    <div className="text-[10px] text-faint">
                       Civil {formatCurrency(civil, b.costDelta.currency_code, true)} · Grid{" "}
                       {formatCurrency(grid, b.costDelta.currency_code, true)}
                     </div>
@@ -414,16 +414,16 @@ export function RingComparator({
               })}
             </tr>
             <tr>
-              <td className="px-4 py-2 text-slate-400">Usable Footprint & Partner</td>
+              <td className="px-4 py-2 text-muted">Usable Footprint & Partner</td>
               {compared.map((b) => (
-                <td key={b.candidate.id} className="border-l border-slate-800 px-4 py-2">
-                  <span className="font-mono text-slate-200">
+                <td key={b.candidate.id} className="border-l border-edge px-4 py-2">
+                  <span className="font-mono text-primary">
                     {toNum(b.candidate.usable_area_sqm) !== null
                       ? `${toNum(b.candidate.usable_area_sqm)} m²`
                       : "—"}
                   </span>
                   {b.candidate.is_host_site_partner && (
-                    <span className="ml-2 rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] text-cyan-300">
+                    <span className="ml-2 rounded bg-cyan-50 dark:bg-cyan-500/15 px-1.5 py-0.5 text-[10px] text-cyan-800 dark:text-cyan-300">
                       Host Partner
                     </span>
                   )}
@@ -432,10 +432,10 @@ export function RingComparator({
             </tr>
 
             {/* Category A-E Breakdown Section Header */}
-            <tr className="bg-slate-950/70">
+            <tr className="bg-surface-subtle">
               <td
                 colSpan={compared.length + 1}
-                className="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-300"
+                className="px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-secondary"
               >
                 Category A–E Rubric Breakdown (100 Points)
               </td>
@@ -446,9 +446,9 @@ export function RingComparator({
               return (
                 <tr key={catCode}>
                   <td className="px-4 py-2.5">
-                    <span className="font-mono font-bold text-emerald-400">{meta.letter}.</span>{" "}
-                    <span className="font-medium text-slate-200">{meta.label}</span>{" "}
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">{meta.letter}.</span>{" "}
+                    <span className="font-medium text-primary">{meta.label}</span>{" "}
+                    <span className="font-mono text-[10px] text-faint">
                       ({meta.targetWeight}%)
                     </span>
                   </td>
@@ -460,16 +460,16 @@ export function RingComparator({
                     );
                     const pct = meta.targetWeight > 0 ? (earned / meta.targetWeight) * 100 : 0;
                     return (
-                      <td key={b.candidate.id} className="border-l border-slate-800 px-4 py-2.5">
+                      <td key={b.candidate.id} className="border-l border-edge px-4 py-2.5">
                         <div className="flex items-center justify-between font-mono text-xs tabular-nums">
-                          <span className="font-semibold text-white">
+                          <span className="font-semibold text-primary">
                             {catScores.length > 0 ? earned.toFixed(2) : "—"}
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-faint">
                             / {meta.targetWeight} pts
                           </span>
                         </div>
-                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
                           <div
                             className="h-full bg-emerald-500/80"
                             style={{ width: `${Math.min(100, pct)}%` }}
@@ -487,39 +487,39 @@ export function RingComparator({
 
       {/* Expandable 14-Criterion Granular Matrix */}
       {rubric && (
-        <div className="rounded-lg border border-slate-800 bg-slate-900/50">
+        <div className="rounded-lg border border-edge bg-surface">
           <button
             type="button"
             onClick={() => setShowCriteriaMatrix((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-900"
+            className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-primary hover:bg-surface-hover"
           >
             <span>Detailed 14-Criterion Score Matrix ({rubric.version_label})</span>
             {showCriteriaMatrix ? (
-              <ChevronUp className="h-4 w-4 text-slate-400" />
+              <ChevronUp className="h-4 w-4 text-muted" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-slate-400" />
+              <ChevronDown className="h-4 w-4 text-muted" />
             )}
           </button>
 
           {showCriteriaMatrix && (
-            <div className="overflow-x-auto border-t border-slate-800">
+            <div className="overflow-x-auto border-t border-edge">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-slate-950/80 text-[11px] text-slate-400">
+                  <tr className="border-b border-edge bg-surface-subtle text-[11px] text-muted">
                     <th className="px-4 py-2">Criterion (Weight)</th>
                     {compared.map((b) => (
-                      <th key={b.candidate.id} className="border-l border-slate-800 px-4 py-2 font-mono">
+                      <th key={b.candidate.id} className="border-l border-edge px-4 py-2 font-mono">
                         {b.candidate.candidate_code}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-edge-subtle">
                   {rubric.criteria.map((crit) => (
                     <tr key={crit.id}>
-                      <td className="px-4 py-2 text-slate-300">
+                      <td className="px-4 py-2 text-secondary">
                         {crit.display_name}{" "}
-                        <span className="font-mono text-[10px] text-slate-500">
+                        <span className="font-mono text-[10px] text-faint">
                           ({toNum(crit.weight_points)}%)
                         </span>
                       </td>
@@ -528,17 +528,17 @@ export function RingComparator({
                         return (
                           <td
                             key={b.candidate.id}
-                            className="border-l border-slate-800 px-4 py-2 font-mono tabular-nums"
+                            className="border-l border-edge px-4 py-2 font-mono tabular-nums"
                           >
                             {sc ? (
-                              <span className="text-slate-100">
+                              <span className="text-primary">
                                 <strong>{sc.score_1_to_5}/5</strong>{" "}
-                                <span className="text-slate-400">
+                                <span className="text-muted">
                                   ({toNum(sc.weighted_points)?.toFixed(2)} pts)
                                 </span>
                               </span>
                             ) : (
-                              <span className="text-slate-600">—</span>
+                              <span className="text-faint">—</span>
                             )}
                           </td>
                         );

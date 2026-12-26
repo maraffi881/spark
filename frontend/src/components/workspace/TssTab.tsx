@@ -45,13 +45,13 @@ const TSS_STATUSES: TssStatus[] = [
 function statusPillClasses(status: TssStatus): string {
   switch (status) {
     case "APPROVED":
-      return "border-emerald-500/45 bg-emerald-500/15 text-emerald-300";
+      return "border-emerald-300 dark:border-emerald-500/45 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
     case "FAILED_TECHNICAL":
-      return "border-rose-500/45 bg-rose-500/15 text-rose-300";
+      return "border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300";
     case "SUBMITTED":
-      return "border-sky-500/45 bg-sky-500/15 text-sky-300";
+      return "border-sky-300 dark:border-sky-500/45 bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300";
     default:
-      return "border-amber-500/45 bg-amber-500/15 text-amber-300";
+      return "border-amber-300 dark:border-amber-500/45 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300";
   }
 }
 
@@ -180,8 +180,8 @@ export function TssTab({
     <div className="space-y-5">
       {/* KPI Summary Header */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <span className="text-[10px] font-semibold uppercase text-slate-400">TSS Status</span>
+        <div className="rounded-lg border border-edge bg-surface p-3">
+          <span className="text-[10px] font-semibold uppercase text-muted">TSS Status</span>
           <div className="mt-1.5">
             <span
               className={`inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${statusPillClasses(
@@ -192,33 +192,33 @@ export function TssTab({
             </span>
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <span className="text-[10px] font-semibold uppercase text-slate-400">
+        <div className="rounded-lg border border-edge bg-surface p-3">
+          <span className="text-[10px] font-semibold uppercase text-muted">
             KPLC Transformer
           </span>
-          <p className="mt-1 font-mono text-xs font-bold text-white">
+          <p className="mt-1 font-mono text-xs font-bold text-primary">
             {tss?.kplc_transformer_id ?? "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <span className="text-[10px] font-semibold uppercase text-slate-400">3-Ph Tie-In</span>
-          <p className="mt-1 font-mono text-xs font-bold text-white">
+        <div className="rounded-lg border border-edge bg-surface p-3">
+          <span className="text-[10px] font-semibold uppercase text-muted">3-Ph Tie-In</span>
+          <p className="mt-1 font-mono text-xs font-bold text-primary">
             {tss?.distance_to_3phase_m != null ? `${tss.distance_to_3phase_m} m` : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <span className="text-[10px] font-semibold uppercase text-slate-400">Headroom</span>
-          <p className="mt-1 font-mono text-xs font-bold text-emerald-300">
+        <div className="rounded-lg border border-edge bg-surface p-3">
+          <span className="text-[10px] font-semibold uppercase text-muted">Headroom</span>
+          <p className="mt-1 font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
             {toNum(tss?.transformer_headroom_kva) != null
               ? `${toNum(tss?.transformer_headroom_kva)} kVA`
               : "—"}
           </p>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-          <span className="text-[10px] font-semibold uppercase text-slate-400">
+        <div className="rounded-lg border border-edge bg-surface p-3">
+          <span className="text-[10px] font-semibold uppercase text-muted">
             Bays / Solar / BESS
           </span>
-          <p className="mt-1 font-mono text-xs font-bold text-white">
+          <p className="mt-1 font-mono text-xs font-bold text-primary">
             {tss?.planned_charging_bays ?? "—"} / {toNum(tss?.planned_solar_kwp) ?? "—"} kWp /{" "}
             {toNum(tss?.planned_bess_kwh) ?? "—"} kWh
           </p>
@@ -228,9 +228,9 @@ export function TssTab({
       {soilType === "BLACK_COTTON" && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-md border border-amber-500/50 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-100"
+          className="flex items-start gap-2 rounded-md border border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-100"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
           <div>
             <strong>Black Cotton Soil Warning:</strong> Expansive clay requires deep excavation and
             murram/hardcore backfill. Verify binding civil CapEx covers foundation and drainage.
@@ -241,17 +241,17 @@ export function TssTab({
       {/* Main TSS Form */}
       <form
         onSubmit={handleSave}
-        className="space-y-5 rounded-lg border border-slate-800 bg-slate-900/70 p-5"
+        className="space-y-5 rounded-lg border border-edge bg-surface p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge pb-3">
           <div className="flex items-center gap-2">
-            <Wrench className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-white">
+            <Wrench className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+            <h2 className="text-sm font-semibold text-primary">
               Technical Site Survey (Engineering Sign-Off)
             </h2>
           </div>
           {tss?.approved_at && (
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Approved {formatShortDate(tss.approved_at)}
             </span>
@@ -260,7 +260,7 @@ export function TssTab({
 
         {error && <ErrorBanner message={error} />}
         {notice && (
-          <div className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200">
+          <div className="rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
             {notice}
           </div>
         )}
@@ -268,7 +268,7 @@ export function TssTab({
         {/* Section 1: Survey Meta & KPLC Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label htmlFor="tss-status" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-status" className="block text-[11px] text-muted">
               TSS Status
             </label>
             <select
@@ -276,7 +276,7 @@ export function TssTab({
               disabled={!canEdit}
               value={tssStatus}
               onChange={(e) => setTssStatus(e.target.value as TssStatus)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             >
               {TSS_STATUSES.map((st) => (
                 <option key={st} value={st}>
@@ -286,7 +286,7 @@ export function TssTab({
             </select>
           </div>
           <div>
-            <label htmlFor="tss-date" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-date" className="block text-[11px] text-muted">
               Survey Date
             </label>
             <input
@@ -295,11 +295,11 @@ export function TssTab({
               disabled={!canEdit}
               value={surveyDate}
               onChange={(e) => setSurveyDate(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
           <div>
-            <label htmlFor="tss-tx" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-tx" className="block text-[11px] text-muted">
               KPLC Transformer ID
             </label>
             <input
@@ -309,11 +309,11 @@ export function TssTab({
               placeholder="e.g. KPLC-NBO-KAS-TX204"
               value={transformerId}
               onChange={(e) => setTransformerId(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
           <div>
-            <label htmlFor="tss-dist" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-dist" className="block text-[11px] text-muted">
               3-Phase Tie-In Distance (m)
             </label>
             <input
@@ -323,11 +323,11 @@ export function TssTab({
               disabled={!canEdit}
               value={distance3ph}
               onChange={(e) => setDistance3ph(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
           <div>
-            <label htmlFor="tss-kva" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-kva" className="block text-[11px] text-muted">
               Transformer Headroom (kVA)
             </label>
             <input
@@ -338,15 +338,15 @@ export function TssTab({
               disabled={!canEdit}
               value={headroomKva}
               onChange={(e) => setHeadroomKva(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
         </div>
 
         {/* Section 2: Soil & Planned Capacity */}
-        <div className="grid grid-cols-1 gap-4 border-t border-slate-800 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 border-t border-edge pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label htmlFor="tss-soil" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-soil" className="block text-[11px] text-muted">
               Soil Type
             </label>
             <select
@@ -354,7 +354,7 @@ export function TssTab({
               disabled={!canEdit}
               value={soilType}
               onChange={(e) => setSoilType(e.target.value as SoilType | "")}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             >
               <option value="">Select soil...</option>
               {SOIL_TYPES.map((s) => (
@@ -365,7 +365,7 @@ export function TssTab({
             </select>
           </div>
           <div>
-            <label htmlFor="tss-bays" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-bays" className="block text-[11px] text-muted">
               Planned Charging Bays
             </label>
             <input
@@ -375,11 +375,11 @@ export function TssTab({
               disabled={!canEdit}
               value={chargingBays}
               onChange={(e) => setChargingBays(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
           <div>
-            <label htmlFor="tss-solar" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-solar" className="block text-[11px] text-muted">
               Planned Solar Canopy (kWp)
             </label>
             <input
@@ -390,11 +390,11 @@ export function TssTab({
               disabled={!canEdit}
               value={solarKwp}
               onChange={(e) => setSolarKwp(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
           <div>
-            <label htmlFor="tss-bess" className="block text-[11px] text-slate-400">
+            <label htmlFor="tss-bess" className="block text-[11px] text-muted">
               Planned BESS Buffer (kWh)
             </label>
             <input
@@ -405,13 +405,13 @@ export function TssTab({
               disabled={!canEdit}
               value={bessKwh}
               onChange={(e) => setBessKwh(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="tss-drainage" className="block text-[11px] text-slate-400">
+          <label htmlFor="tss-drainage" className="block text-[11px] text-muted">
             Drainage & Civil Plan
           </label>
           <textarea
@@ -421,25 +421,25 @@ export function TssTab({
             value={drainagePlan}
             onChange={(e) => setDrainagePlan(e.target.value)}
             placeholder="Stormwater runoff culvert tie-in, septic tank capacity, excavation notes..."
-            className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+            className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
           />
         </div>
 
         {/* Section 3: Ecosystem Stall m² Breakdown */}
-        <div className="space-y-3 border-t border-slate-800 pt-4">
+        <div className="space-y-3 border-t border-edge pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
               Pumzika Zone Ecosystem Stall Allocation (m²)
             </h3>
-            <span className="font-mono text-[11px] text-slate-400">
-              Stalls total: <strong className="text-white">{totalStallsSqm} m²</strong>
+            <span className="font-mono text-[11px] text-muted">
+              Stalls total: <strong className="text-primary">{totalStallsSqm} m²</strong>
               {usableArea != null && (
                 <>
                   {" "}
                   / {usableArea} m² usable (
                   <strong
                     className={
-                      usableArea - totalStallsSqm < 180 ? "text-amber-300" : "text-emerald-300"
+                      usableArea - totalStallsSqm < 180 ? "text-amber-900 dark:text-amber-300" : "text-emerald-800 dark:text-emerald-300"
                     }
                   >
                     {Math.round(usableArea - totalStallsSqm)} m² left for bays/circulation
@@ -451,7 +451,7 @@ export function TssTab({
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <label htmlFor="tss-cafe" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-cafe" className="block text-[11px] text-muted">
                 Pumzika Zone Café Kiosk (m²)
               </label>
               <input
@@ -462,11 +462,11 @@ export function TssTab({
                 disabled={!canEdit}
                 value={cafeSqm}
                 onChange={(e) => setCafeSqm(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
             <div>
-              <label htmlFor="tss-repair" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-repair" className="block text-[11px] text-muted">
                 Repair Bay (m²)
               </label>
               <input
@@ -477,11 +477,11 @@ export function TssTab({
                 disabled={!canEdit}
                 value={repairSqm}
                 onChange={(e) => setRepairSqm(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
             <div>
-              <label htmlFor="tss-shower" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-shower" className="block text-[11px] text-muted">
                 Pumzika Zone Shower Block (m²)
               </label>
               <input
@@ -492,11 +492,11 @@ export function TssTab({
                 disabled={!canEdit}
                 value={showerSqm}
                 onChange={(e) => setShowerSqm(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
             <div>
-              <label htmlFor="tss-restroom" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-restroom" className="block text-[11px] text-muted">
                 Restroom Block (m²)
               </label>
               <input
@@ -507,35 +507,35 @@ export function TssTab({
                 disabled={!canEdit}
                 value={restroomSqm}
                 onChange={(e) => setRestroomSqm(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
           </div>
         </div>
 
         {/* Section 4: Binding CapEx (Refreshes 3-Yr Cost Delta) */}
-        <div className="space-y-3 border-t border-slate-800 pt-4">
+        <div className="space-y-3 border-t border-edge pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-amber-400" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <Zap className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Binding CapEx ({candidate.currency_code})
               </h3>
             </div>
-            <span className="font-mono text-[11px] text-emerald-300">
+            <span className="font-mono text-[11px] text-emerald-800 dark:text-emerald-300">
               Current 3-Yr Cost Delta:{" "}
               {formatCurrency(candidate.cost_delta_3yr_local, candidate.currency_code)} (
               {formatCurrency(candidate.cost_delta_3yr_usd, "USD")})
             </span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-[11px] text-muted">
             Saving binding Civil &amp; Grid CapEx automatically updates the candidate&apos;s
             3-Year Cost Delta on the server.
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="tss-capex-civil" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-capex-civil" className="block text-[11px] text-muted">
                 Binding Civil CapEx ({candidate.currency_code})
               </label>
               <input
@@ -545,11 +545,11 @@ export function TssTab({
                 disabled={!canEdit}
                 value={capexCivil}
                 onChange={(e) => setCapexCivil(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
             <div>
-              <label htmlFor="tss-capex-grid" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-capex-grid" className="block text-[11px] text-muted">
                 Binding Grid Tie-In CapEx ({candidate.currency_code})
               </label>
               <input
@@ -559,11 +559,11 @@ export function TssTab({
                 disabled={!canEdit}
                 value={capexGrid}
                 onChange={(e) => setCapexGrid(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
             <div>
-              <label htmlFor="tss-capex-solar" className="block text-[11px] text-slate-400">
+              <label htmlFor="tss-capex-solar" className="block text-[11px] text-muted">
                 Binding Solar / Power CapEx ({candidate.currency_code})
               </label>
               <input
@@ -573,18 +573,18 @@ export function TssTab({
                 disabled={!canEdit}
                 value={capexSolar}
                 onChange={(e) => setCapexSolar(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none disabled:opacity-60"
               />
             </div>
           </div>
 
           {canEdit && (
-            <label className="inline-flex items-center gap-2 text-[11px] text-slate-400">
+            <label className="inline-flex items-center gap-2 text-[11px] text-muted">
               <input
                 type="checkbox"
                 checked={applySolarDelta}
                 onChange={(e) => setApplySolarDelta(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-950 text-emerald-500"
+                className="rounded border-edge-strong bg-surface-input text-emerald-500"
               />
               Also copy Binding Solar/Power CapEx into 3-Year Cost Delta (only if this represents
               extra delta above baseline)
@@ -593,7 +593,7 @@ export function TssTab({
         </div>
 
         {canEdit && (
-          <div className="flex items-center justify-end border-t border-slate-800 pt-4">
+          <div className="flex items-center justify-end border-t border-edge pt-4">
             <button
               type="submit"
               disabled={saving}

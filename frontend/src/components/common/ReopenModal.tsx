@@ -68,7 +68,7 @@ export function ReopenModal({
         {error && <ErrorBanner message={error} />}
 
         <div>
-          <label htmlFor="reopen-stage" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="reopen-stage" className="block text-xs font-medium text-secondary">
             Re-entry Stage
           </label>
           <select
@@ -77,7 +77,7 @@ export function ReopenModal({
             onChange={(e) =>
               setTargetStage(e.target.value as "DRAFT_INTAKE" | "KNOCKOUT_REVIEW")
             }
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-sm text-primary focus:border-emerald-500 focus:outline-none"
           >
             <option value="KNOCKOUT_REVIEW">Knockout Review</option>
             <option value="DRAFT_INTAKE">Draft Intake</option>
@@ -85,14 +85,14 @@ export function ReopenModal({
         </div>
 
         <div>
-          <label htmlFor="reopen-ring" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="reopen-ring" className="block text-xs font-medium text-secondary">
             Assign to Search Ring (Optional)
           </label>
           <select
             id="reopen-ring"
             value={targetRingId}
             onChange={(e) => setTargetRingId(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-sm text-primary focus:border-emerald-500 focus:outline-none"
           >
             <option value="">Keep current Search Ring</option>
             {rings.map((r) => (
@@ -104,7 +104,7 @@ export function ReopenModal({
         </div>
 
         <div>
-          <label htmlFor="reopen-notes" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="reopen-notes" className="block text-xs font-medium text-secondary">
             What Changed? *
           </label>
           <textarea
@@ -114,15 +114,15 @@ export function ReopenModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. KPLC commissioned new 315 kVA transformer 40m away; landlord reduced asking rent to KES 80,000/mo."
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-sm text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+        <div className="flex items-center justify-end gap-2 border-t border-edge pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            className="cursor-pointer rounded-md border border-edge-strong bg-surface-subtle px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary"
           >
             Cancel
           </button>

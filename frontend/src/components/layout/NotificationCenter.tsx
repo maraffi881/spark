@@ -31,9 +31,11 @@ const ALERT_TYPE_LABELS: Record<AlertType, string> = {
 };
 
 const SEVERITY_BADGE: Record<AlertSeverity, string> = {
-  CRITICAL: "border-rose-500/40 bg-rose-500/15 text-rose-300",
-  WARNING: "border-amber-500/40 bg-amber-500/15 text-amber-300",
-  INFO: "border-sky-500/40 bg-sky-500/15 text-sky-300",
+  CRITICAL:
+    "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300",
+  WARNING:
+    "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300",
+  INFO: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300",
 };
 
 type FilterMode = "OPEN" | "ACTIVE" | "RESOLVED";
@@ -180,10 +182,10 @@ export function NotificationCenter() {
         onClick={() => setOpen((v) => !v)}
         aria-label={`Pipeline alerts (${openCount} open)`}
         aria-expanded={open}
-        className={`relative rounded-md border p-1.5 transition ${
+        className={`relative cursor-pointer rounded-md border p-1.5 transition ${
           open
-            ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
-            : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 hover:text-white"
+            ? "border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-500/60 dark:bg-emerald-500/15 dark:text-emerald-300"
+            : "border-edge bg-surface text-secondary hover:border-edge-strong hover:bg-surface-hover hover:text-primary"
         }`}
       >
         <Bell className="h-3.5 w-3.5" />
@@ -202,20 +204,21 @@ export function NotificationCenter() {
         <div
           role="region"
           aria-label="Notification Center"
-          className="fixed inset-x-3 top-16 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-xl border border-slate-700 bg-slate-950 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[410px]"
+          style={{ boxShadow: "var(--modal-shadow)" }}
+          className="fixed inset-x-3 top-16 z-50 flex max-h-[80vh] flex-col overflow-hidden rounded-xl border border-edge-strong bg-surface sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[410px]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-2.5">
+          <div className="flex items-center justify-between border-b border-edge bg-surface-subtle px-3.5 py-2.5">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xs font-bold text-white">Pipeline Alerts</h2>
+                <h2 className="text-xs font-bold text-primary">Pipeline Alerts</h2>
                 {summary && (
-                  <span className="font-mono text-[10px] text-slate-400">
+                  <span className="font-mono text-[10px] text-muted">
                     {summary.open_count} open · {summary.critical_open_count} crit
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-slate-400">
+              <p className="text-[10px] text-muted">
                 Stalls (&gt;14d), 4A KYC/title, permit expiry, low-pipeline rings
               </p>
             </div>
@@ -223,7 +226,7 @@ export function NotificationCenter() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close notifications"
-              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="rounded p-1 text-muted hover:bg-surface-hover hover:text-primary"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -231,22 +234,22 @@ export function NotificationCenter() {
 
           {/* Admin / Acq Mgr Chaser Controls */}
           {capabilities.canWritePipeline && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/40 px-3.5 py-2">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-surface-input px-3.5 py-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-secondary">
                 <input
                   type="checkbox"
                   checked={sendEmailDigest}
                   onChange={(e) => setSendEmailDigest(e.target.checked)}
-                  className="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500"
+                  className="rounded border-edge-strong bg-surface text-emerald-600 focus:ring-emerald-500"
                 />
-                <Mail className="h-3 w-3 text-slate-400" />
+                <Mail className="h-3 w-3 text-muted" />
                 SMTP digest
               </label>
               <button
                 type="button"
                 onClick={() => void handleRunChaser()}
                 disabled={runningChaser}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
               >
                 <Play className="h-3 w-3" />
                 {runningChaser ? "Scanning..." : "Run Chaser"}
@@ -256,22 +259,26 @@ export function NotificationCenter() {
 
           {/* Last Chaser Run Summary */}
           {lastRun && (
-            <div className="border-b border-emerald-500/20 bg-emerald-950/30 px-3.5 py-2 text-[10.5px] text-emerald-200">
+            <div className="border-b border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[10.5px] text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/30 dark:text-emerald-200">
               <div className="flex items-center justify-between font-mono">
                 <span>
                   Found {lastRun.total_detected} · +{lastRun.created_count} new ·{" "}
                   {lastRun.resolved_count} resolved
                 </span>
-                <span className="text-emerald-300/80">{lastRun.email_status}</span>
+                <span className="text-emerald-700 dark:text-emerald-300/80">
+                  {lastRun.email_status}
+                </span>
               </div>
               {lastRun.email_detail && (
-                <p className="mt-0.5 text-[10px] text-emerald-300/80">{lastRun.email_detail}</p>
+                <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-300/80">
+                  {lastRun.email_detail}
+                </p>
               )}
             </div>
           )}
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 border-b border-slate-800 px-3.5 py-2">
+          <div className="flex items-center gap-1 border-b border-edge px-3.5 py-2">
             {(
               [
                 { id: "ACTIVE", label: "Active" },
@@ -283,10 +290,10 @@ export function NotificationCenter() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`rounded px-2 py-1 text-[11px] font-medium transition ${
+                className={`cursor-pointer rounded px-2 py-1 text-[11px] font-medium transition ${
                   filter === tab.id
-                    ? "bg-slate-800 text-white"
-                    : "text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                    ? "bg-surface-subtle text-primary ring-1 ring-inset ring-edge"
+                    : "text-muted hover:bg-surface-hover hover:text-primary"
                 }`}
               >
                 {tab.label}
@@ -295,22 +302,20 @@ export function NotificationCenter() {
           </div>
 
           {error && (
-            <div className="border-b border-rose-500/30 bg-rose-950/40 px-3.5 py-2 text-[11px] text-rose-200">
+            <div className="border-b border-rose-200 bg-rose-50 px-3.5 py-2 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
               {error}
             </div>
           )}
 
           {/* Alert List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/80">
+          <div className="flex-1 divide-y divide-edge-subtle overflow-y-auto">
             {loading ? (
-              <div className="px-4 py-8 text-center text-xs text-slate-400">
-                Loading alerts...
-              </div>
+              <div className="px-4 py-8 text-center text-xs text-muted">Loading alerts...</div>
             ) : alerts.length === 0 ? (
               <div className="px-4 py-8 text-center">
-                <CheckCheck className="mx-auto h-6 w-6 text-emerald-500/70" />
-                <p className="mt-2 text-xs font-medium text-slate-200">No alerts in this view</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <CheckCheck className="mx-auto h-6 w-6 text-emerald-600/70 dark:text-emerald-500/70" />
+                <p className="mt-2 text-xs font-medium text-primary">No alerts in this view</p>
+                <p className="mt-0.5 text-[11px] text-muted">
                   {capabilities.canWritePipeline
                     ? "Click Run Chaser above to scan the pipeline now."
                     : "All clear for now."}
@@ -328,7 +333,7 @@ export function NotificationCenter() {
                 return (
                   <div
                     key={alert.id}
-                    className={`px-3.5 py-2.5 transition hover:bg-slate-900/60 ${
+                    className={`px-3.5 py-2.5 transition hover:bg-surface-hover ${
                       alert.status === "ACKNOWLEDGED" ? "opacity-80" : ""
                     }`}
                   >
@@ -340,34 +345,36 @@ export function NotificationCenter() {
                           <SevIcon className="h-2.5 w-2.5" />
                           {alert.severity}
                         </span>
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-300">
+                        <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-[9.5px] font-medium text-secondary">
                           {ALERT_TYPE_LABELS[alert.alert_type] ?? alert.alert_type}
                         </span>
                         {alert.status !== "OPEN" && (
-                          <span className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[9px] text-slate-400 ring-1 ring-inset ring-slate-700">
+                          <span className="rounded bg-surface-input px-1.5 py-0.5 font-mono text-[9px] text-muted ring-1 ring-inset ring-edge">
                             {alert.status}
                           </span>
                         )}
                       </div>
                       {alert.due_date && (
-                        <span className="shrink-0 font-mono text-[9.5px] text-amber-300">
+                        <span className="shrink-0 font-mono text-[9.5px] text-amber-700 dark:text-amber-300">
                           Due {formatShortDate(alert.due_date)}
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-1.5 text-xs font-semibold text-white">{alert.title}</p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-slate-300">{alert.message}</p>
+                    <p className="mt-1.5 text-xs font-semibold text-primary">{alert.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-secondary">
+                      {alert.message}
+                    </p>
 
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[9.5px] text-slate-500">
+                      <span className="font-mono text-[9.5px] text-faint">
                         Seen {formatDateTime(alert.last_seen_at)}
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleOpenLink(alert)}
-                          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:border-slate-500 hover:text-white"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded border border-edge-strong bg-surface px-2 py-0.5 text-[10px] font-medium text-secondary hover:bg-surface-hover hover:text-primary"
                         >
                           Open
                           <ExternalLink className="h-2.5 w-2.5" />
@@ -377,7 +384,7 @@ export function NotificationCenter() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleAck(alert.id)}
-                            className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20 disabled:opacity-50"
                           >
                             <Check className="h-2.5 w-2.5" />
                             Ack
@@ -388,7 +395,7 @@ export function NotificationCenter() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleResolve(alert.id)}
-                            className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20 disabled:opacity-50"
                           >
                             Resolve
                           </button>

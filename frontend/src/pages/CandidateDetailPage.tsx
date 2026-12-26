@@ -198,7 +198,7 @@ export function CandidateDetailPage() {
         />
         <Link
           to="/candidates"
-          className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:underline"
+          className="mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-700 hover:underline dark:text-emerald-400"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Candidates Pipeline
@@ -213,55 +213,58 @@ export function CandidateDetailPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 lg:px-6">
       {/* Breadcrumb */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <div className="flex items-center gap-2">
-          <Link to="/candidates" className="inline-flex items-center gap-1 hover:text-white">
+          <Link to="/candidates" className="inline-flex items-center gap-1 hover:text-primary">
             <ArrowLeft className="h-3.5 w-3.5" />
             Candidates
           </Link>
           <span>/</span>
           {ring && (
             <>
-              <Link to="/rings" className="font-mono hover:text-emerald-300">
+              <Link
+                to="/rings"
+                className="font-mono hover:text-emerald-700 dark:hover:text-emerald-300"
+              >
                 {ring.ring_code}
               </Link>
               <span>/</span>
             </>
           )}
-          <span className="font-mono text-slate-200">{candidate.candidate_code}</span>
+          <span className="font-mono text-primary">{candidate.candidate_code}</span>
         </div>
 
         <Link
           to={`/?lat=${candidate.lat}&lng=${candidate.lng}`}
-          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+          className="inline-flex items-center gap-1 rounded-md border border-edge-strong bg-surface px-2.5 py-1 text-xs font-medium text-secondary hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300"
         >
-          <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+          <MapPin className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           Locate on GIS Map
         </Link>
       </div>
 
       {/* Workspace Header Card */}
-      <header className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/80 p-5">
+      <header className="space-y-4 rounded-xl border border-edge bg-surface p-5 shadow-xs dark:shadow-none">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-bold text-emerald-400">
+              <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                 {candidate.candidate_code}
               </span>
               <StageBadge stage={candidate.stage} />
               <KnockoutStatusBadge status={candidate.knockout_status} />
               {candidate.is_host_site_partner && (
-                <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-cyan-300">
+                <span className="rounded border border-cyan-200 bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-cyan-800 dark:border-cyan-500/35 dark:bg-cyan-500/10 dark:text-cyan-300">
                   Host Partner
                 </span>
               )}
             </div>
-            <h1 className="mt-1.5 text-xl font-bold text-white">{candidate.name}</h1>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h1 className="mt-1.5 text-xl font-bold text-primary">{candidate.name}</h1>
+            <p className="mt-0.5 text-xs text-muted">
               {candidate.address_description ?? "No address description"}
               {ring && (
-                <span className="ml-2 text-slate-500">
-                  · Ring: <strong className="text-slate-300">{ring.name}</strong>
+                <span className="ml-2 text-faint">
+                  · Ring: <strong className="text-secondary">{ring.name}</strong>
                 </span>
               )}
             </p>
@@ -269,18 +272,18 @@ export function CandidateDetailPage() {
 
           {/* Score Badge + Completeness + Decision Tier + 3-Yr Cost Delta */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-md border border-slate-800 bg-slate-950 px-3.5 py-2">
+            <div className="rounded-lg border border-edge bg-surface-subtle/60 px-3.5 py-2">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                   {candidate.final_score !== null ? "Final Score" : "Provisional Score"}
                 </span>
                 <DecisionTierPill tier={candidate.decision_tier} size="xs" />
               </div>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-bold text-white tabular-nums">
+                <span className="font-mono text-2xl font-bold text-primary tabular-nums">
                   {headlineScore !== null ? headlineScore.toFixed(2) : "—"}
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-muted">
                   / 100 · {Math.round(completeness)}% scored
                 </span>
               </div>
@@ -289,14 +292,14 @@ export function CandidateDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-md border border-slate-800 bg-slate-950 px-3.5 py-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-edge bg-surface-subtle/60 px-3.5 py-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                 3-Yr Cost Delta
               </span>
-              <div className="mt-1 font-mono text-base font-bold text-white tabular-nums">
+              <div className="mt-1 font-mono text-base font-bold text-primary tabular-nums">
                 {formatCurrency(candidate.cost_delta_3yr_local, candidate.currency_code, true)}
               </div>
-              <div className="font-mono text-xs text-emerald-400 tabular-nums">
+              <div className="font-mono text-xs text-emerald-700 dark:text-emerald-400 tabular-nums">
                 {formatCurrency(candidate.cost_delta_3yr_usd, "USD")}
               </div>
             </div>
@@ -307,10 +310,10 @@ export function CandidateDetailPage() {
         {candidate.graveyard_warnings.length > 0 && (
           <div
             role="alert"
-            className="rounded-md border border-rose-500/50 bg-rose-950/45 px-3.5 py-2.5 text-xs text-rose-100"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-500/50 dark:bg-rose-950/45 dark:text-rose-100"
           >
-            <div className="flex items-center gap-2 font-semibold text-rose-200">
-              <AlertTriangle className="h-4 w-4 text-rose-400" />
+            <div className="flex items-center gap-2 font-semibold text-rose-900 dark:text-rose-200">
+              <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               50 m Graveyard Proximity Warning
             </div>
             <div className="mt-1 flex flex-wrap gap-3 text-[11px]">
@@ -329,9 +332,9 @@ export function CandidateDetailPage() {
         {submissions.some(
           (s) => s.review_status === "RAW" || s.review_status === "NEEDS_FOLLOWUP"
         ) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-500/45 bg-emerald-950/35 px-3.5 py-2.5 text-xs text-emerald-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-500/45 dark:bg-emerald-950/35 dark:text-emerald-100">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               <span>
                 <strong>Mobile Scout AI Draft ready for review</strong> — transcript and extracted
                 landlord/rent/area fields awaiting Acquisition Manager verification.
@@ -340,7 +343,7 @@ export function CandidateDetailPage() {
             <button
               type="button"
               onClick={() => setActiveTab("scout_ai")}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+              className="cursor-pointer rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500"
             >
               Review &amp; Apply AI Draft
             </button>
@@ -364,7 +367,7 @@ export function CandidateDetailPage() {
 
       {/* Workspace Tabs */}
       <div
-        className="flex flex-wrap gap-1 border-b border-slate-800"
+        className="flex flex-wrap gap-1 border-b border-edge"
         role="tablist"
         aria-label="Candidate workspace sections"
       >
@@ -452,16 +455,16 @@ export function CandidateDetailPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+              className={`inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
                 active
-                  ? "border-emerald-400 text-emerald-300"
-                  : "border-transparent text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  ? "border-emerald-600 text-emerald-800 dark:border-emerald-400 dark:text-emerald-300"
+                  : "border-transparent text-muted hover:border-edge-strong hover:text-primary"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
               {tab.label}
               {tab.badge && (
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-secondary ring-1 ring-inset ring-edge">
                   {tab.badge}
                 </span>
               )}

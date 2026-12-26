@@ -95,27 +95,27 @@ export function CandidatesPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-edge pb-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
             Stage 3–4 Acquisition Funnel
           </p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">Active Candidates Pipeline</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="mt-0.5 text-xl font-bold text-primary">Active Candidates Pipeline</h1>
+          <p className="mt-1 text-xs text-muted">
             Score, clear knockouts, compare 3-year site economics, and advance finalists through
             LOI, 4A Site Lock, and 4B RTB/NTP.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex overflow-hidden rounded-md border border-slate-700 bg-slate-900">
+          <div className="inline-flex overflow-hidden rounded-md border border-edge-strong bg-surface">
             <button
               type="button"
               onClick={() => setViewMode("table")}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium ${
+              className={`inline-flex cursor-pointer items-center gap-1 px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "table"
                   ? "bg-emerald-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
+                  : "text-secondary hover:bg-surface-hover"
               }`}
             >
               <TableIcon className="h-3.5 w-3.5" />
@@ -124,10 +124,10 @@ export function CandidatesPage() {
             <button
               type="button"
               onClick={() => setViewMode("board")}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium ${
+              className={`inline-flex cursor-pointer items-center gap-1 px-2.5 py-1.5 text-xs font-medium ${
                 viewMode === "board"
                   ? "bg-emerald-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
+                  : "text-secondary hover:bg-surface-hover"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -138,7 +138,7 @@ export function CandidatesPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-edge-strong bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -147,7 +147,7 @@ export function CandidatesPage() {
           {capabilities.canDropCandidate && (
             <Link
               to="/?mode=drop_pin"
-              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Drop Pin on Map
@@ -157,16 +157,16 @@ export function CandidatesPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-900/60 p-3">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-edge bg-surface p-3 shadow-xs dark:shadow-none">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+          <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-faint" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search candidates"
             placeholder="Search by code, plot name, or street..."
-            className="w-full rounded-md border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-md border border-edge-strong bg-surface-input py-1.5 pl-8 pr-3 text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
@@ -174,7 +174,7 @@ export function CandidatesPage() {
           aria-label="Filter by Search Ring"
           value={ringFilter}
           onChange={(e) => handleRingChange(e.target.value)}
-          className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+          className="rounded-md border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
         >
           <option value="ALL">All Search Rings</option>
           {rings.map((r) => (
@@ -188,7 +188,7 @@ export function CandidatesPage() {
           aria-label="Filter by Decision Tier"
           value={tierFilter}
           onChange={(e) => setTierFilter(e.target.value as DecisionTier | "ALL")}
-          className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+          className="rounded-md border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
         >
           <option value="ALL">All Tiers</option>
           <option value="GREEN">Green (≥80)</option>
@@ -201,7 +201,7 @@ export function CandidatesPage() {
           aria-label="Filter by Stage"
           value={stageFilter}
           onChange={(e) => setStageFilter(e.target.value as CandidateStage | "ALL")}
-          className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+          className="rounded-md border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
         >
           <option value="ALL">All Active Stages</option>
           {LINEAR_STAGES.map((s) => (
@@ -224,10 +224,10 @@ export function CandidatesPage() {
           description="Try clearing filters or drop a new candidate pin on the GIS Map."
         />
       ) : viewMode === "table" ? (
-        <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/60">
+        <div className="overflow-x-auto rounded-xl border border-edge bg-surface shadow-xs dark:shadow-none">
           <table className="w-full min-w-[880px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
                 <th className="px-4 py-3">Candidate</th>
                 <th className="px-4 py-3">Ring</th>
                 <th className="px-4 py-3">Stage & KO</th>
@@ -237,22 +237,22 @@ export function CandidatesPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-edge-subtle">
               {filtered.map((c) => {
                 const ring = ringById.get(c.search_ring_id);
                 const score = toNum(c.final_score) ?? toNum(c.provisional_score);
                 const comp = toNum(c.score_completeness_pct) ?? 0;
                 return (
-                  <tr key={c.id} className="transition hover:bg-slate-900">
+                  <tr key={c.id} className="transition hover:bg-surface-hover">
                     <td className="px-4 py-3">
                       <Link
                         to={`/candidates/${c.id}`}
-                        className="font-mono text-xs font-bold text-emerald-400 hover:underline"
+                        className="font-mono text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400"
                       >
                         {c.candidate_code}
                       </Link>
-                      <div className="mt-0.5 font-medium text-white">{c.name}</div>
-                      <div className="mt-0.5 text-[11px] text-slate-400">
+                      <div className="mt-0.5 font-medium text-primary">{c.name}</div>
+                      <div className="mt-0.5 text-[11px] text-muted">
                         {toNum(c.usable_area_sqm) !== null
                           ? `${toNum(c.usable_area_sqm)} m²`
                           : "Area TBD"}
@@ -260,8 +260,8 @@ export function CandidatesPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-slate-200">{ring?.ring_code ?? "—"}</span>
-                      <div className="max-w-[140px] truncate text-[11px] text-slate-400">
+                      <span className="font-mono text-primary">{ring?.ring_code ?? "—"}</span>
+                      <div className="max-w-[140px] truncate text-[11px] text-muted">
                         {ring?.name}
                       </div>
                     </td>
@@ -273,10 +273,10 @@ export function CandidatesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
-                        <span className="text-sm font-bold text-white">
+                        <span className="text-sm font-bold text-primary">
                           {score !== null ? score.toFixed(1) : "—"}
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-muted">
                           {c.final_score !== null ? "Final" : "Prov."} · {Math.round(comp)}%
                         </span>
                       </div>
@@ -288,10 +288,10 @@ export function CandidatesPage() {
                       <DecisionTierPill tier={c.decision_tier} />
                     </td>
                     <td className="px-4 py-3 font-mono tabular-nums">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-primary">
                         {formatCurrency(c.cost_delta_3yr_local, c.currency_code, true)}
                       </div>
-                      <div className="text-[11px] text-emerald-400">
+                      <div className="text-[11px] text-emerald-700 dark:text-emerald-400">
                         {formatCurrency(c.cost_delta_3yr_usd, "USD")}
                       </div>
                     </td>
@@ -300,13 +300,13 @@ export function CandidatesPage() {
                         <Link
                           to={`/?lat=${c.lat}&lng=${c.lng}`}
                           title="Locate on Map"
-                          className="rounded border border-slate-700 bg-slate-950 p-1.5 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-300"
+                          className="rounded border border-edge-strong bg-surface-input p-1.5 text-muted hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300"
                         >
                           <MapPin className="h-3.5 w-3.5" />
                         </Link>
                         <Link
                           to={`/candidates/${c.id}`}
-                          className="rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600"
+                          className="rounded-md border border-edge bg-surface-subtle px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
                         >
                           Workspace →
                         </Link>
@@ -326,17 +326,17 @@ export function CandidatesPage() {
             return (
               <div
                 key={st.stage}
-                className="flex flex-col rounded-lg border border-slate-800 bg-slate-900/55"
+                className="flex flex-col rounded-xl border border-edge bg-surface shadow-xs dark:shadow-none"
               >
-                <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2.5">
-                  <span className="text-xs font-semibold text-slate-200">{st.label}</span>
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                <div className="flex items-center justify-between border-b border-edge bg-surface-subtle/60 px-3 py-2.5">
+                  <span className="text-xs font-semibold text-primary">{st.label}</span>
+                  <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-secondary ring-1 ring-inset ring-edge">
                     {colItems.length}
                   </span>
                 </div>
                 <div className="flex-1 space-y-2 p-2.5">
                   {colItems.length === 0 ? (
-                    <p className="py-4 text-center text-[11px] text-slate-600">No lots</p>
+                    <p className="py-4 text-center text-[11px] text-faint">No lots</p>
                   ) : (
                     colItems.map((c) => {
                       const score = toNum(c.final_score) ?? toNum(c.provisional_score);
@@ -344,16 +344,16 @@ export function CandidatesPage() {
                         <Link
                           key={c.id}
                           to={`/candidates/${c.id}`}
-                          className="block rounded-md border border-slate-800 bg-slate-950 p-2.5 transition hover:border-emerald-500/50"
+                          className="block rounded-lg border border-edge bg-surface-input p-2.5 transition hover:border-emerald-500/60 hover:bg-surface-hover"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-bold text-emerald-400">
+                            <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                               {c.candidate_code}
                             </span>
                             <DecisionTierPill tier={c.decision_tier} size="xs" />
                           </div>
-                          <p className="mt-1 text-xs font-medium text-white">{c.name}</p>
-                          <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-slate-400">
+                          <p className="mt-1 text-xs font-medium text-primary">{c.name}</p>
+                          <div className="mt-2 flex items-center justify-between font-mono text-[11px] text-muted">
                             <span>{score !== null ? `${score.toFixed(1)} pts` : "Unscored"}</span>
                             <span>{formatCurrency(c.cost_delta_3yr_usd, "USD")}</span>
                           </div>

@@ -14,6 +14,7 @@ import {
   RING_STATUS_COLORS,
   TIER_HEX,
 } from "../../lib/domain";
+import { useTheme } from "../../context/ThemeContext";
 import type {
   DecisionTier,
   GeoJsonFeature,
@@ -338,6 +339,9 @@ export function GisMap({
     };
   }, []);
 
+  const { resolved: theme } = useTheme();
+  const isDark = theme === "dark";
+
   // Toggle basemap visibility smoothly without rebuilding style
   useEffect(() => {
     const map = mapRef.current;
@@ -355,10 +359,12 @@ export function GisMap({
         "visibility",
         basemap === "satellite" ? "visible" : "none"
       );
+      map.setPaintProperty("basemap-osm", "raster-brightness-max", isDark ? 0.92 : 1.0);
+      map.setPaintProperty("basemap-osm", "raster-saturation", isDark ? -0.12 : -0.04);
     };
     if (loadedRef.current) apply();
     else map.once("load", apply);
-  }, [basemap]);
+  }, [basemap, isDark]);
 
   // Update cursor when switching between view and drop/create modes
   useEffect(() => {
@@ -421,7 +427,7 @@ export function GisMap({
 
     if (loadedRef.current) updateSources();
     else map.once("load", updateSources);
-  }, [featuresByLayer, visibleLayers, selectedEntityId]);
+  }, [featuresByLayer, visibleLayers, selectedEntityId, isDark]);
 
   // Sync crisp DOM markers for Operational Sites, Demand Leads, Search Ring labels, Candidates, Graveyard
   useEffect(() => {
@@ -470,11 +476,11 @@ export function GisMap({
         el.style.cssText = `
           display:flex; align-items:center; gap:5px;
           padding:2px 7px; border-radius:4px;
-          background:rgba(9,13,22,0.92);
+          background:${isDark ? "rgba(9,13,22,0.92)" : "rgba(255,255,255,0.94)"};
           border:1.5px solid ${color};
-          color:#f8fafc; font-size:10px; font-weight:700;
+          color:${isDark ? "#f8fafc" : "#141c28"}; font-size:10px; font-weight:700;
           letter-spacing:0.03em; white-space:nowrap; cursor:pointer;
-          box-shadow:${isSelected ? `0 0 0 3px ${color}55` : "0 2px 6px rgba(0,0,0,0.5)"};
+          box-shadow:${isSelected ? `0 0 0 3px ${color}55` : isDark ? "0 2px 6px rgba(0,0,0,0.5)" : "0 2px 6px rgba(15,23,42,0.16)"};
         `;
         el.innerHTML = `<span style="width:6px;height:6px;border-radius:999px;background:${color};display:inline-block;"></span>${escapeHtml(
           String(f.properties.ring_code ?? "RING")
@@ -520,18 +526,18 @@ export function GisMap({
           showPopup(
             coords,
             `<div style="font-size:11px;">
-              <div style="color:#38bdf8;font-weight:700;text-transform:uppercase;font-size:10px;">Demand Lead · ${escapeHtml(
+              <div style="color:${isDark ? "#38bdf8" : "#0369a1"};font-weight:700;text-transform:uppercase;font-size:10px;">Demand Lead · ${escapeHtml(
                 String(f.properties.source_type ?? "")
               )}</div>
-              <div style="font-weight:600;color:#fff;margin-top:2px;">${escapeHtml(
+              <div style="font-weight:600;color:var(--text-primary);margin-top:2px;">${escapeHtml(
                 String(f.properties.title ?? "")
               )}</div>
-              <div style="color:#cbd5e1;margin-top:4px;font-family:monospace;font-size:10px;">
+              <div style="color:var(--text-secondary);margin-top:4px;font-family:monospace;font-size:10px;">
                 08:00: ${f.properties.bike_count_0800 ?? "—"} · 13:00: ${
                   f.properties.bike_count_1300 ?? "—"
                 } · 18:00: ${f.properties.bike_count_1800 ?? "—"}
               </div>
-              <div style="color:#7dd3fc;margin-top:2px;font-size:10px;">Est. ${
+              <div style="color:${isDark ? "#7dd3fc" : "#0284c7"};margin-top:2px;font-size:10px;font-weight:600;">Est. ${
                 riders ?? "—"
               } daily riders</div>
             </div>`
@@ -577,13 +583,13 @@ export function GisMap({
           showPopup(
             coords,
             `<div style="font-size:11px;">
-              <div style="color:#34d399;font-weight:700;font-size:10px;">${escapeHtml(
+              <div style="color:${isDark ? "#34d399" : "#047857"};font-weight:700;font-size:10px;">${escapeHtml(
                 String(f.properties.inventory_site_id ?? "")
               )} · ${escapeHtml(opStatus)}</div>
-              <div style="font-weight:600;color:#fff;margin-top:2px;">${escapeHtml(
+              <div style="font-weight:600;color:var(--text-primary);margin-top:2px;">${escapeHtml(
                 String(f.properties.name ?? "")
               )}</div>
-              <div style="color:#cbd5e1;margin-top:4px;font-family:monospace;font-size:10px;">
+              <div style="color:var(--text-secondary);margin-top:4px;font-family:monospace;font-size:10px;">
                 ${f.properties.charging_bays ?? "—"} bays · Util ${
                   f.properties.avg_daily_utilization_pct ?? "—"
                 }% · ${f.properties.avg_daily_kwh ?? "—"} kWh/day
@@ -638,18 +644,18 @@ export function GisMap({
           showPopup(
             coords,
             `<div style="font-size:11px;">
-              <div style="display:flex;justify-content:space-between;gap:8px;color:#fda4af;font-weight:700;font-size:10px;">
+              <div style="display:flex;justify-content:space-between;gap:8px;color:${isDark ? "#fda4af" : "#be123c"};font-weight:700;font-size:10px;">
                 <span>☠ GRAVEYARD · ${escapeHtml(String(f.properties.candidate_code ?? ""))}</span>
-                <span style="color:#94a3b8;">${escapeHtml(rejectedDate)}</span>
+                <span style="color:var(--text-muted);">${escapeHtml(rejectedDate)}</span>
               </div>
-              <div style="font-weight:600;color:#fff;margin-top:2px;">${escapeHtml(
+              <div style="font-weight:600;color:var(--text-primary);margin-top:2px;">${escapeHtml(
                 String(f.properties.name ?? "")
               )}</div>
               <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;">
                 ${reasons
                   .map(
                     (r) =>
-                      `<span style="background:rgba(244,63,94,0.18);border:1px solid rgba(244,63,94,0.4);color:#fecdd3;padding:1px 5px;border-radius:3px;font-size:9px;font-family:monospace;">${escapeHtml(
+                      `<span style="background:${isDark ? "rgba(244,63,94,0.18)" : "#fff1f2"};border:1px solid ${isDark ? "rgba(244,63,94,0.4)" : "#fecdd3"};color:${isDark ? "#fecdd3" : "#be123c"};padding:1px 5px;border-radius:3px;font-size:9px;font-family:monospace;">${escapeHtml(
                         r
                       )}</span>`
                   )
@@ -657,7 +663,7 @@ export function GisMap({
               </div>
               ${
                 notes
-                  ? `<div style="margin-top:5px;color:#cbd5e1;font-size:10px;line-height:1.35;">${escapeHtml(
+                  ? `<div style="margin-top:5px;color:var(--text-secondary);font-size:10px;line-height:1.35;">${escapeHtml(
                       notes.slice(0, 140)
                     )}${notes.length > 140 ? "…" : ""}</div>`
                   : ""
@@ -715,19 +721,35 @@ export function GisMap({
         el.textContent = scoreLabel !== "—" ? scoreLabel : suffix || "?";
 
         el.addEventListener("mouseenter", () => {
+          const codeColor =
+            tier === "GREEN"
+              ? isDark
+                ? "#34d399"
+                : "#047857"
+              : tier === "AMBER"
+                ? isDark
+                  ? "#fbbf24"
+                  : "#b45309"
+                : tier === "RED"
+                  ? isDark
+                    ? "#fb7185"
+                    : "#be123c"
+                  : isDark
+                    ? "#94a3b8"
+                    : "#475569";
           showPopup(
             coords,
             `<div style="font-size:11px;">
               <div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:700;">
-                <span style="color:${fill};">${escapeHtml(
+                <span style="color:${codeColor};">${escapeHtml(
                   String(f.properties.candidate_code ?? "")
                 )}</span>
-                <span style="color:#94a3b8;">${escapeHtml(tier)}</span>
+                <span style="color:var(--text-muted);">${escapeHtml(tier)}</span>
               </div>
-              <div style="font-weight:600;color:#fff;margin-top:2px;">${escapeHtml(
+              <div style="font-weight:600;color:var(--text-primary);margin-top:2px;">${escapeHtml(
                 String(f.properties.name ?? "")
               )}</div>
-              <div style="color:#cbd5e1;margin-top:4px;font-family:monospace;font-size:10px;">
+              <div style="color:var(--text-secondary);margin-top:4px;font-family:monospace;font-size:10px;">
                 Score: ${
                   typeof scoreVal === "number" ? scoreVal.toFixed(1) : "Unscored"
                 } (${Math.round(Number(f.properties.score_completeness_pct ?? 0))}%) · ${escapeHtml(
@@ -754,7 +776,7 @@ export function GisMap({
         );
       }
     }
-  }, [featuresByLayer, visibleLayers, selectedEntityId]);
+  }, [featuresByLayer, visibleLayers, selectedEntityId, isDark]);
 
   // Sync live placement preview (Drop Pin or Create Ring)
   useEffect(() => {

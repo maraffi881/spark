@@ -11,6 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { ThemeCycleButton } from "../../components/common/ThemeSwitcher";
 import { api } from "../../lib/api";
 import {
   deleteLocalSubmission,
@@ -304,7 +305,7 @@ export function ScoutPwaPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-slate-200">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-primary">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
           <p className="font-mono text-xs">Loading VoltBay Scout PWA...</p>
@@ -315,23 +316,26 @@ export function ScoutPwaPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-[#090d16] px-4 py-8 text-slate-100">
-        <div className="rounded-2xl border-2 border-slate-700 bg-slate-900 p-6">
-          <div className="flex items-center gap-3">
-            <img
-              src="/icons/pwa-192x192.png"
-              alt="VoltBay"
-              className="h-11 w-11 rounded-xl border border-slate-700 object-cover"
-            />
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-                Offline-First Mobile PWA
-              </p>
-              <h1 className="text-xl font-extrabold text-white">VoltBay Field Scout</h1>
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-canvas px-4 py-8 text-primary">
+        <div className="rounded-2xl border-2 border-edge-strong bg-surface p-6 shadow-sm dark:shadow-none">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <img
+                src="/icons/pwa-192x192.png"
+                alt="VoltBay"
+                className="h-11 w-11 rounded-xl border border-edge-strong object-cover"
+              />
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+                  Offline-First Mobile PWA
+                </p>
+                <h1 className="text-xl font-extrabold text-primary">VoltBay Field Scout</h1>
+              </div>
             </div>
+            <ThemeCycleButton />
           </div>
 
-          <p className="mt-3 text-xs text-slate-300">
+          <p className="mt-3 text-xs text-secondary">
             Sign in once before heading into the field. Your session and Search Rings stay cached
             offline in IndexedDB.
           </p>
@@ -339,7 +343,7 @@ export function ScoutPwaPage() {
           {loginError && (
             <div
               role="alert"
-              className="mt-3 rounded-lg border border-rose-500 bg-rose-950/70 px-3 py-2 text-xs text-rose-100"
+              className="mt-3 rounded-lg border border-rose-500 bg-rose-50 dark:bg-rose-950/70 px-3 py-2 text-xs text-rose-800 dark:text-rose-100"
             >
               {loginError}
             </div>
@@ -347,7 +351,7 @@ export function ScoutPwaPage() {
 
           <form onSubmit={handleScoutLogin} className="mt-4 space-y-3">
             <div>
-              <label htmlFor="scout-email" className="block text-xs font-bold text-slate-200">
+              <label htmlFor="scout-email" className="block text-xs font-bold text-primary">
                 Email
               </label>
               <input
@@ -356,11 +360,11 @@ export function ScoutPwaPage() {
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 text-sm text-primary focus:border-emerald-400 focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="scout-password" className="block text-xs font-bold text-slate-200">
+              <label htmlFor="scout-password" className="block text-xs font-bold text-primary">
                 Password
               </label>
               <input
@@ -369,7 +373,7 @@ export function ScoutPwaPage() {
                 required
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
-                className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 text-sm text-primary focus:border-emerald-400 focus:outline-none"
               />
             </div>
             <button
@@ -382,8 +386,8 @@ export function ScoutPwaPage() {
           </form>
 
           {authMode === "jwt_dev" && devUsers.length > 0 && (
-            <div className="mt-5 border-t border-slate-800 pt-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="mt-5 border-t border-edge pt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
                 Dev Quick Sign-In
               </p>
               <div className="mt-2 grid grid-cols-1 gap-2">
@@ -394,10 +398,10 @@ export function ScoutPwaPage() {
                       key={u.id}
                       type="button"
                       onClick={() => void switchDevUser(u.email)}
-                      className="flex min-h-11 items-center justify-between rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-left text-xs hover:border-emerald-400"
+                      className="flex min-h-11 items-center justify-between rounded-lg border border-edge-strong bg-surface-input px-3 py-2 text-left text-xs hover:border-emerald-400"
                     >
-                      <span className="font-bold text-white">{u.full_name}</span>
-                      <span className="font-mono text-[10px] font-bold text-emerald-300">
+                      <span className="font-bold text-primary">{u.full_name}</span>
+                      <span className="font-mono text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                         {u.role}
                       </span>
                     </button>
@@ -411,19 +415,19 @@ export function ScoutPwaPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#090d16] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-canvas text-primary">
       {/* Sticky High-Contrast Mobile Header */}
-      <header className="sticky top-0 z-30 border-b-2 border-slate-800 bg-slate-950 px-3 py-2.5">
+      <header className="sticky top-0 z-30 border-b-2 border-edge bg-surface-input px-3 py-2.5">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <img
               src="/icons/pwa-192x192.png"
               alt="VoltBay"
-              className="h-9 w-9 rounded-lg border border-slate-700 object-cover"
+              className="h-9 w-9 rounded-lg border border-edge-strong object-cover"
             />
             <div className="leading-tight">
-              <h1 className="text-sm font-extrabold tracking-tight text-white">VoltBay Scout</h1>
-              <p className="text-[11px] text-slate-300">{user.full_name}</p>
+              <h1 className="text-sm font-extrabold tracking-tight text-primary">VoltBay Scout</h1>
+              <p className="text-[11px] text-secondary">{user.full_name}</p>
             </div>
           </div>
 
@@ -433,8 +437,8 @@ export function ScoutPwaPage() {
               role="status"
               className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-extrabold ${
                 isOnline
-                  ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-200"
-                  : "border-amber-400 bg-amber-500/25 text-amber-100"
+                  ? "border-emerald-300 dark:border-emerald-400/70 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200"
+                  : "border-amber-400 bg-amber-50 dark:bg-amber-500/25 text-amber-900 dark:text-amber-100"
               }`}
             >
               {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
@@ -456,17 +460,19 @@ export function ScoutPwaPage() {
               <Link
                 to="/"
                 title="Back to Desktop GIS Console"
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] font-bold text-slate-200 hover:border-emerald-400"
+                className="rounded-lg border border-edge-strong bg-surface px-2 py-1.5 text-[11px] font-bold text-primary hover:border-emerald-400"
               >
                 GIS
               </Link>
             )}
 
+            <ThemeCycleButton />
+
             <button
               type="button"
               onClick={logout}
               aria-label="Sign out"
-              className="rounded-lg border border-slate-700 bg-slate-900 p-1.5 text-slate-300 hover:text-white"
+              className="rounded-lg border border-edge-strong bg-surface p-1.5 text-secondary hover:text-primary"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -486,8 +492,8 @@ export function ScoutPwaPage() {
             onClick={() => setActiveTab("capture")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 text-xs font-extrabold transition ${
               activeTab === "capture"
-                ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
-                : "border-slate-800 bg-slate-900 text-slate-300"
+                ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200"
+                : "border-edge bg-surface text-secondary"
             }`}
           >
             <PlusCircle className="h-4 w-4" />
@@ -500,13 +506,13 @@ export function ScoutPwaPage() {
             onClick={() => setActiveTab("queue")}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 text-xs font-extrabold transition ${
               activeTab === "queue"
-                ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
-                : "border-slate-800 bg-slate-900 text-slate-300"
+                ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200"
+                : "border-edge bg-surface text-secondary"
             }`}
           >
             <ListChecks className="h-4 w-4" />
             Sync Queue
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-white">
+            <span className="rounded-full bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-primary">
               {pendingQueueCount > 0 ? `${pendingQueueCount} pending` : queueItems.length}
             </span>
           </button>
@@ -519,12 +525,12 @@ export function ScoutPwaPage() {
           role="status"
           className="mx-auto mt-3 w-full max-w-lg px-3"
         >
-          <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-emerald-400/70 bg-emerald-950/90 px-3.5 py-2.5 text-xs font-bold text-emerald-100">
+          <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-emerald-300 dark:border-emerald-400/70 bg-emerald-50 dark:bg-emerald-950/90 px-3.5 py-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-100">
             <span>{toast}</span>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="text-emerald-300 underline"
+              className="text-emerald-800 dark:text-emerald-300 underline"
             >
               Dismiss
             </button>
@@ -559,8 +565,8 @@ export function ScoutPwaPage() {
                       isCurrent
                         ? "border-emerald-400 bg-emerald-500 text-slate-950"
                         : isDone
-                          ? "border-emerald-500/60 bg-emerald-950/50 text-emerald-200"
-                          : "border-slate-800 bg-slate-900 text-slate-400"
+                          ? "border-emerald-300 dark:border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200"
+                          : "border-edge bg-surface text-muted"
                     } disabled:opacity-40`}
                   >
                     {item.label}
@@ -646,13 +652,13 @@ export function ScoutPwaPage() {
 
       {/* Sticky Thumb-Friendly Step Navigation Footer (Steps 1–3) */}
       {activeTab === "capture" && step < 4 && (
-        <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-slate-800 bg-slate-950/95 px-3 py-3 backdrop-blur-xs">
+        <footer className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-edge bg-surface-subtle px-3 py-3 backdrop-blur-xs">
           <div className="mx-auto flex max-w-lg items-center gap-2.5">
             {step > 1 && (
               <button
                 type="button"
                 onClick={() => setStep((s) => (s - 1) as WizardStep)}
-                className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-slate-700 bg-slate-900 px-4 text-sm font-bold text-slate-100"
+                className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-edge-strong bg-surface px-4 text-sm font-bold text-primary"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back
@@ -662,7 +668,7 @@ export function ScoutPwaPage() {
               type="button"
               disabled={step === 1 && !canProceedFromStep1}
               onClick={() => setStep((s) => (s + 1) as WizardStep)}
-              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500"
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 disabled:bg-surface-subtle disabled:text-faint"
             >
               {step === 1 && !hasGpsLock
                 ? "Lock GPS to Continue"

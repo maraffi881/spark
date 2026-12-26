@@ -64,14 +64,14 @@ function AuthenticatedImage({ mediaId, alt }: { mediaId: string; alt: string }) 
 
   if (failed) {
     return (
-      <div className="flex h-36 items-center justify-center bg-slate-950 text-xs text-slate-500">
+      <div className="flex h-36 items-center justify-center bg-surface-input text-xs text-faint">
         Preview unavailable
       </div>
     );
   }
   if (!url) {
     return (
-      <div className="flex h-36 items-center justify-center bg-slate-950 text-xs text-slate-500">
+      <div className="flex h-36 items-center justify-center bg-surface-input text-xs text-faint">
         Loading preview...
       </div>
     );
@@ -197,15 +197,15 @@ export function DocumentVaultTab({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <section className="rounded-lg border border-edge bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white">{title}</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-sm font-semibold text-primary">{title}</h2>
+            <p className="text-xs text-muted">
               Authenticated streaming vault (local volume / S3-compatible). Zero public presigned URLs.
             </p>
           </div>
-          <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+          <span className="rounded bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-secondary">
             {baseMedia.length} file{baseMedia.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -216,22 +216,22 @@ export function DocumentVaultTab({
           </div>
         )}
         {notice && (
-          <div className="mt-3 rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200">
+          <div className="mt-3 rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-800 dark:text-emerald-200">
             {notice}
           </div>
         )}
 
         {/* Upload Bar */}
         {canUpload && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-dashed border-slate-700 bg-slate-950/70 p-3">
-            <label htmlFor={`vault-tag-${title}`} className="text-[11px] font-medium text-slate-400">
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-dashed border-edge-strong bg-surface-subtle p-3">
+            <label htmlFor={`vault-tag-${title}`} className="text-[11px] font-medium text-muted">
               Tag:
             </label>
             <select
               id={`vault-tag-${title}`}
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value as MediaTag)}
-              className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              className="rounded border border-edge-strong bg-surface px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
             >
               <optgroup label="Documents & Drawings">
                 {visibleTags
@@ -272,7 +272,7 @@ export function DocumentVaultTab({
               <Upload className="h-3.5 w-3.5" />
               {uploading ? "Uploading..." : "Upload File"}
             </button>
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-faint">
               JPEG, PNG, WebP, PDF, DXF, DWG · Max 25 MB
             </span>
           </div>
@@ -287,7 +287,7 @@ export function DocumentVaultTab({
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
                 activeFilter === "ALL"
                   ? "bg-emerald-600 text-white"
-                  : "border border-slate-700 bg-slate-950 text-slate-400 hover:text-white"
+                  : "border border-edge-strong bg-surface-input text-muted hover:text-primary"
               }`}
             >
               All ({baseMedia.length})
@@ -304,7 +304,7 @@ export function DocumentVaultTab({
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
                       activeFilter === t
                         ? "bg-emerald-600 text-white"
-                        : "border border-slate-700 bg-slate-950 text-slate-400 hover:text-white"
+                        : "border border-edge-strong bg-surface-input text-muted hover:text-primary"
                     }`}
                   >
                     {MEDIA_TAG_META[t].label} ({count})
@@ -316,7 +316,7 @@ export function DocumentVaultTab({
 
         {/* Gallery Grid */}
         {filtered.length === 0 ? (
-          <div className="mt-4 rounded-md border border-slate-800 bg-slate-950/60 px-4 py-8 text-center text-xs text-slate-500">
+          <div className="mt-4 rounded-md border border-edge bg-surface-subtle px-4 py-8 text-center text-xs text-faint">
             No files uploaded in this vault view yet.
           </div>
         ) : (
@@ -335,20 +335,20 @@ export function DocumentVaultTab({
               return (
                 <article
                   key={item.id}
-                  className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950"
+                  className="overflow-hidden rounded-lg border border-edge bg-surface-input"
                 >
                   {isImage ? (
                     <AuthenticatedImage mediaId={item.id} alt={item.filename} />
                   ) : (
-                    <div className="flex h-36 flex-col items-center justify-center gap-2 bg-slate-900/70 text-slate-400">
+                    <div className="flex h-36 flex-col items-center justify-center gap-2 bg-surface text-muted">
                       {isPdf ? (
-                        <FileText className="h-9 w-9 text-rose-400" />
+                        <FileText className="h-9 w-9 text-rose-700 dark:text-rose-400" />
                       ) : isCad ? (
-                        <FileCode2 className="h-9 w-9 text-sky-400" />
+                        <FileCode2 className="h-9 w-9 text-sky-700 dark:text-sky-400" />
                       ) : (
-                        <ImageIcon className="h-9 w-9 text-slate-500" />
+                        <ImageIcon className="h-9 w-9 text-faint" />
                       )}
-                      <span className="font-mono text-[10px] uppercase text-slate-500">
+                      <span className="font-mono text-[10px] uppercase text-faint">
                         {isPdf ? "PDF Document" : isCad ? "CAD Drawing" : item.mime_type}
                       </span>
                     </div>
@@ -357,11 +357,11 @@ export function DocumentVaultTab({
                   <div className="space-y-2 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="inline-block rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                        <span className="inline-block rounded border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-800 dark:text-emerald-300">
                           {MEDIA_TAG_META[item.media_tag]?.label ?? item.media_tag}
                         </span>
                         <p
-                          className="mt-1 truncate text-xs font-medium text-white"
+                          className="mt-1 truncate text-xs font-medium text-primary"
                           title={item.filename}
                         >
                           {item.filename}
@@ -369,7 +369,7 @@ export function DocumentVaultTab({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-500">
+                    <div className="flex items-center justify-between text-[10px] text-faint">
                       <span>{formatBytes(item.size_bytes)}</span>
                       <span>{formatDateTime(item.created_at)}</span>
                     </div>
@@ -379,7 +379,7 @@ export function DocumentVaultTab({
                         <button
                           type="button"
                           onClick={() => void handleOpenPreview(item)}
-                          className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-edge-strong bg-surface px-2 py-1 text-[11px] font-medium text-primary hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                         >
                           <Eye className="h-3 w-3" />
                           Preview
@@ -388,7 +388,7 @@ export function DocumentVaultTab({
                       <button
                         type="button"
                         onClick={() => void handleDownload(item)}
-                        className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-200 hover:border-sky-500/50 hover:text-sky-300"
+                        className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-edge-strong bg-surface px-2 py-1 text-[11px] font-medium text-primary hover:border-sky-500/50 hover:text-sky-700 dark:hover:text-sky-300"
                       >
                         <Download className="h-3 w-3" />
                         Download
@@ -399,7 +399,7 @@ export function DocumentVaultTab({
                           disabled={deletingId === item.id}
                           onClick={() => void handleDelete(item)}
                           aria-label={`Delete ${item.filename}`}
-                          className="inline-flex items-center justify-center rounded border border-rose-500/35 bg-rose-950/35 p-1.5 text-rose-300 hover:bg-rose-950/70 disabled:opacity-50"
+                          className="inline-flex items-center justify-center rounded border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 p-1.5 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 disabled:opacity-50"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -431,10 +431,10 @@ export function DocumentVaultTab({
             <iframe
               src={previewUrl}
               title={previewItem.filename}
-              className="h-[68vh] w-full rounded border border-slate-800 bg-white"
+              className="h-[68vh] w-full rounded border border-edge bg-white"
             />
           ) : (
-            <div className="flex justify-center rounded border border-slate-800 bg-slate-950 p-2">
+            <div className="flex justify-center rounded border border-edge bg-surface-input p-2">
               <img
                 src={previewUrl}
                 alt={previewItem.filename}

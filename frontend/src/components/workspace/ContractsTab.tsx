@@ -62,13 +62,13 @@ const KYC_STATUSES: KycStatus[] = ["UNVERIFIED", "PENDING", "VERIFIED", "FLAGGED
 function kycPillClass(kyc: KycStatus): string {
   switch (kyc) {
     case "VERIFIED":
-      return "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+      return "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
     case "FLAGGED":
-      return "border-rose-500/40 bg-rose-500/15 text-rose-300";
+      return "border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300";
     case "PENDING":
-      return "border-amber-500/40 bg-amber-500/15 text-amber-300";
+      return "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300";
     default:
-      return "border-slate-700 bg-slate-800 text-slate-300";
+      return "border-edge-strong bg-surface-subtle text-secondary";
   }
 }
 
@@ -269,17 +269,17 @@ export function ContractsTab({
     <div className="space-y-5">
       {error && <ErrorBanner message={error} />}
       {notice && (
-        <div className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200">
+        <div className="rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
           {notice}
         </div>
       )}
 
       {/* Landlord Organization & KYC Card */}
-      <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <section className="rounded-lg border border-edge bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-white">
+            <Building2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+            <h2 className="text-sm font-semibold text-primary">
               Landlord Organization &amp; KYC Verification
             </h2>
           </div>
@@ -295,32 +295,32 @@ export function ContractsTab({
         </div>
 
         {!landlord ? (
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-muted">
             No landlord organization linked to this candidate yet. You can attach one when creating
             a contract below.
           </p>
         ) : (
           <div className="mt-3 space-y-3">
             <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-4">
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <dt className="text-[10px] uppercase text-slate-400">Landlord Entity</dt>
-                <dd className="mt-1 font-medium text-white">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <dt className="text-[10px] uppercase text-muted">Landlord Entity</dt>
+                <dd className="mt-1 font-medium text-primary">
                   {maskLandlordPii(landlord.name, capabilities.isViewer)}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <dt className="text-[10px] uppercase text-slate-400">Type</dt>
-                <dd className="mt-1 font-mono text-slate-200">{landlord.org_type}</dd>
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <dt className="text-[10px] uppercase text-muted">Type</dt>
+                <dd className="mt-1 font-mono text-primary">{landlord.org_type}</dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <dt className="text-[10px] uppercase text-slate-400">KRA PIN / CR12</dt>
-                <dd className="mt-1 font-mono text-slate-200">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <dt className="text-[10px] uppercase text-muted">KRA PIN / CR12</dt>
+                <dd className="mt-1 font-mono text-primary">
                   {maskLandlordPii(landlord.tax_or_reg_id, capabilities.isViewer, "Masked")}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <dt className="text-[10px] uppercase text-slate-400">Parcel LR Number</dt>
-                <dd className="mt-1 font-mono text-slate-200">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <dt className="text-[10px] uppercase text-muted">Parcel LR Number</dt>
+                <dd className="mt-1 font-mono text-primary">
                   {maskLandlordPii(candidate.parcel_lr_number, capabilities.isViewer, "Masked")}
                 </dd>
               </div>
@@ -329,17 +329,17 @@ export function ContractsTab({
             {canEdit && (
               <form
                 onSubmit={handleSaveKyc}
-                className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-12 sm:items-end"
+                className="grid grid-cols-1 gap-3 border-t border-edge pt-3 sm:grid-cols-12 sm:items-end"
               >
                 <div className="sm:col-span-3">
-                  <label htmlFor="kyc-status-select" className="block text-[11px] text-slate-400">
+                  <label htmlFor="kyc-status-select" className="block text-[11px] text-muted">
                     KYC Status
                   </label>
                   <select
                     id="kyc-status-select"
                     value={kycStatus}
                     onChange={(e) => setKycStatus(e.target.value as KycStatus)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   >
                     {KYC_STATUSES.map((k) => (
                       <option key={k} value={k}>
@@ -349,7 +349,7 @@ export function ContractsTab({
                   </select>
                 </div>
                 <div className="sm:col-span-3">
-                  <label htmlFor="kyc-tax-id" className="block text-[11px] text-slate-400">
+                  <label htmlFor="kyc-tax-id" className="block text-[11px] text-muted">
                     KRA PIN / CR12 Ref
                   </label>
                   <input
@@ -357,11 +357,11 @@ export function ContractsTab({
                     type="text"
                     value={taxRegId}
                     onChange={(e) => setTaxRegId(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-4">
-                  <label htmlFor="kyc-notes" className="block text-[11px] text-slate-400">
+                  <label htmlFor="kyc-notes" className="block text-[11px] text-muted">
                     KYC Notes
                   </label>
                   <input
@@ -369,14 +369,14 @@ export function ContractsTab({
                     type="text"
                     value={kycNotes}
                     onChange={(e) => setKycNotes(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <button
                     type="submit"
                     disabled={kycSaving}
-                    className="inline-flex w-full items-center justify-center gap-1 rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-1 rounded-md bg-surface-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-hover disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {kycSaving ? "Saving..." : "Update KYC"}
@@ -389,12 +389,12 @@ export function ContractsTab({
       </section>
 
       {/* Lifecycle Strip & Contracts Header */}
-      <section className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <section className="space-y-4 rounded-lg border border-edge bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <FileSignature className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-white">
+              <FileSignature className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              <h2 className="text-sm font-semibold text-primary">
                 LOI &rarr; Conditional Lease &rarr; Active Lease
               </h2>
             </div>
@@ -408,8 +408,8 @@ export function ContractsTab({
                   key={step.label}
                   className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium ${
                     step.done
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                      : "border-slate-700 bg-slate-950 text-slate-500"
+                      ? "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                      : "border-edge-strong bg-surface-input text-faint"
                   }`}
                 >
                   {step.done && <CheckCircle2 className="h-3 w-3" />}
@@ -432,7 +432,7 @@ export function ContractsTab({
         </div>
 
         {contracts.length === 0 ? (
-          <div className="rounded-md border border-slate-800 bg-slate-950/60 px-4 py-8 text-center text-xs text-slate-500">
+          <div className="rounded-md border border-edge bg-surface-subtle px-4 py-8 text-center text-xs text-faint">
             No LOI or lease records created yet.
           </div>
         ) : (
@@ -440,33 +440,33 @@ export function ContractsTab({
             {contracts.map((c) => (
               <article
                 key={c.id}
-                className="space-y-3 rounded-lg border border-slate-800 bg-slate-950 p-4"
+                className="space-y-3 rounded-lg border border-edge bg-surface-input p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-white">
+                      <span className="text-sm font-semibold text-primary">
                         {CONTRACT_TYPE_LABELS[c.contract_type]}
                       </span>
-                      <span className="rounded border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300">
+                      <span className="rounded border border-sky-300 dark:border-sky-500/35 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-800 dark:text-sky-300">
                         {CONTRACT_STATUS_LABELS[c.status]}
                       </span>
                       {c.ardhisasa_title_verified ? (
-                        <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                           <ShieldCheck className="h-3 w-3" />
                           Ardhisasa Verified
                           {c.title_search_date ? ` (${formatShortDate(c.title_search_date)})` : ""}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                        <span className="inline-flex items-center gap-1 rounded border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:text-amber-300">
                           <ShieldAlert className="h-3 w-3" />
                           Ardhisasa Unverified
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-muted">
                       Counterparty:{" "}
-                      <strong className="text-slate-200">
+                      <strong className="text-primary">
                         {maskLandlordPii(c.landlord_org_name, capabilities.isViewer)}
                       </strong>
                       {c.signed_date && <> · Signed {formatShortDate(c.signed_date)}</>}
@@ -481,7 +481,7 @@ export function ContractsTab({
                       <button
                         type="button"
                         onClick={() => openEditModal(c)}
-                        className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                        className="rounded border border-edge-strong bg-surface px-2.5 py-1 text-xs font-medium text-primary hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                       >
                         Edit Terms
                       </button>
@@ -490,7 +490,7 @@ export function ContractsTab({
                         disabled={deletingId === c.id}
                         onClick={() => void handleDeleteContract(c.id)}
                         aria-label={`Delete ${CONTRACT_TYPE_LABELS[c.contract_type]}`}
-                        className="rounded border border-rose-500/35 bg-rose-950/35 p-1.5 text-rose-300 hover:bg-rose-950/70 disabled:opacity-50"
+                        className="rounded border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 p-1.5 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -502,14 +502,14 @@ export function ContractsTab({
                 {c.clause_warnings.length > 0 && (
                   <div
                     role="alert"
-                    className="flex flex-wrap gap-2 rounded-md border border-rose-500/50 bg-rose-950/40 p-2.5"
+                    className="flex flex-wrap gap-2 rounded-md border border-rose-300 dark:border-rose-500/50 bg-rose-50 dark:bg-rose-950/40 p-2.5"
                   >
                     {c.clause_warnings.map((w) => (
                       <span
                         key={w}
-                        className="inline-flex items-center gap-1.5 rounded border border-rose-400/60 bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-200"
+                        className="inline-flex items-center gap-1.5 rounded border border-rose-300 dark:border-rose-400/60 bg-rose-50 dark:bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold text-rose-800 dark:text-rose-200"
                       >
-                        <AlertTriangle className="h-3.5 w-3.5 text-rose-300" />
+                        <AlertTriangle className="h-3.5 w-3.5 text-rose-800 dark:text-rose-300" />
                         {CLAUSE_WARNING_LABELS[w] ?? w}
                       </span>
                     ))}
@@ -519,39 +519,39 @@ export function ContractsTab({
                 {/* Commercial Terms Grid */}
                 <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
                   <div>
-                    <dt className="text-[10px] uppercase text-slate-500">Monthly Base Rent</dt>
-                    <dd className="mt-0.5 font-mono font-bold text-white">
+                    <dt className="text-[10px] uppercase text-faint">Monthly Base Rent</dt>
+                    <dd className="mt-0.5 font-mono font-bold text-primary">
                       {formatCurrency(c.monthly_base_rent, c.currency_code)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase text-slate-500">Grace Period</dt>
-                    <dd className="mt-0.5 font-mono text-emerald-300">
+                    <dt className="text-[10px] uppercase text-faint">Grace Period</dt>
+                    <dd className="mt-0.5 font-mono text-emerald-800 dark:text-emerald-300">
                       {c.rent_free_grace_months ?? 0} month(s) free
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase text-slate-500">Escalation</dt>
-                    <dd className="mt-0.5 font-mono text-slate-200">
+                    <dt className="text-[10px] uppercase text-faint">Escalation</dt>
+                    <dd className="mt-0.5 font-mono text-primary">
                       {toNum(c.escalation_pct) != null
                         ? `${toNum(c.escalation_pct)}% / ${c.escalation_interval_months ?? 12}m`
                         : "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase text-slate-500">Term / Deposit</dt>
-                    <dd className="mt-0.5 font-mono text-slate-200">
+                    <dt className="text-[10px] uppercase text-faint">Term / Deposit</dt>
+                    <dd className="mt-0.5 font-mono text-primary">
                       {c.term_months ? `${c.term_months} mo` : "—"} ·{" "}
                       {formatCurrency(c.security_deposit, c.currency_code, true)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10px] uppercase text-slate-500">Risk Clauses</dt>
-                    <dd className="mt-0.5 text-[11px] text-slate-300">
+                    <dt className="text-[10px] uppercase text-faint">Risk Clauses</dt>
+                    <dd className="mt-0.5 text-[11px] text-secondary">
                       {c.clause_warnings.length === 0 ? (
-                        <span className="font-semibold text-emerald-300">All 3 Protected</span>
+                        <span className="font-semibold text-emerald-800 dark:text-emerald-300">All 3 Protected</span>
                       ) : (
-                        <span className="font-semibold text-rose-300">
+                        <span className="font-semibold text-rose-800 dark:text-rose-300">
                           {3 - c.clause_warnings.length}/3 Protected
                         </span>
                       )}
@@ -575,7 +575,7 @@ export function ContractsTab({
         <form onSubmit={handleSaveContract} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="c-type" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-type" className="block text-[11px] text-muted">
                 Contract Type
               </label>
               <select
@@ -584,7 +584,7 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, contract_type: e.target.value as ContractType }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 {CONTRACT_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -594,7 +594,7 @@ export function ContractsTab({
               </select>
             </div>
             <div>
-              <label htmlFor="c-status" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-status" className="block text-[11px] text-muted">
                 Lifecycle Status
               </label>
               <select
@@ -603,7 +603,7 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, status: e.target.value as ContractStatus }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 {CONTRACT_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -613,7 +613,7 @@ export function ContractsTab({
               </select>
             </div>
             <div>
-              <label htmlFor="c-org" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-org" className="block text-[11px] text-muted">
                 Landlord Organization
               </label>
               <select
@@ -622,7 +622,7 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, landlord_org_id: e.target.value || null }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 <option value="">None / Unassigned</option>
                 {organizations.map((o) => (
@@ -635,20 +635,20 @@ export function ContractsTab({
           </div>
 
           {/* Ardhisasa Title Verification */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-800 bg-slate-950 p-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-edge bg-surface-input p-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-primary">
               <input
                 type="checkbox"
                 checked={Boolean(form.ardhisasa_title_verified)}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, ardhisasa_title_verified: e.target.checked }))
                 }
-                className="h-4 w-4 rounded border-slate-700 text-emerald-500"
+                className="h-4 w-4 rounded border-edge-strong text-emerald-500"
               />
               Ardhisasa Official Title Search Verified
             </label>
             <div className="flex items-center gap-2">
-              <label htmlFor="c-title-date" className="text-[11px] text-slate-400">
+              <label htmlFor="c-title-date" className="text-[11px] text-muted">
                 Search Date:
               </label>
               <input
@@ -658,7 +658,7 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, title_search_date: e.target.value }))
                 }
-                className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                className="rounded border border-edge-strong bg-surface px-2 py-1 text-primary"
               />
             </div>
           </div>
@@ -666,7 +666,7 @@ export function ContractsTab({
           {/* Commercial Terms */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="c-rent" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-rent" className="block text-[11px] text-muted">
                 Monthly Base Rent ({form.currency_code ?? "KES"})
               </label>
               <input
@@ -680,11 +680,11 @@ export function ContractsTab({
                     monthly_base_rent: e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-grace" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-grace" className="block text-[11px] text-muted">
                 Rent-Free Grace (months)
               </label>
               <input
@@ -696,11 +696,11 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, rent_free_grace_months: Number(e.target.value) || 0 }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-deposit" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-deposit" className="block text-[11px] text-muted">
                 Security Deposit
               </label>
               <input
@@ -714,11 +714,11 @@ export function ContractsTab({
                     security_deposit: e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-term" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-term" className="block text-[11px] text-muted">
                 Lease Term (months)
               </label>
               <input
@@ -732,11 +732,11 @@ export function ContractsTab({
                     term_months: e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-esc-pct" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-esc-pct" className="block text-[11px] text-muted">
                 Escalation (%)
               </label>
               <input
@@ -751,11 +751,11 @@ export function ContractsTab({
                     escalation_pct: e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-esc-int" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-esc-int" className="block text-[11px] text-muted">
                 Escalation Interval (months)
               </label>
               <input
@@ -770,14 +770,14 @@ export function ContractsTab({
                       e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
           </div>
 
           {/* 3 Critical Risk-Gate Clause Flags */}
-          <div className="space-y-2 rounded-md border border-amber-500/35 bg-amber-950/20 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+          <div className="space-y-2 rounded-md border border-amber-300 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/20 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300">
               Mandatory Risk-Gate Clauses
             </p>
             {(
@@ -800,7 +800,7 @@ export function ContractsTab({
               return (
                 <label
                   key={clause.key}
-                  className="flex cursor-pointer items-center justify-between gap-2 text-xs text-slate-200"
+                  className="flex cursor-pointer items-center justify-between gap-2 text-xs text-primary"
                 >
                   <span className="inline-flex items-center gap-2">
                     <input
@@ -809,12 +809,12 @@ export function ContractsTab({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, [clause.key]: e.target.checked }))
                       }
-                      className="h-4 w-4 rounded border-slate-700 text-emerald-500"
+                      className="h-4 w-4 rounded border-edge-strong text-emerald-500"
                     />
                     {clause.label}
                   </span>
                   {!checked && (
-                    <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
+                    <span className="rounded bg-rose-50 dark:bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-800 dark:text-rose-300">
                       WARNING
                     </span>
                   )}
@@ -826,7 +826,7 @@ export function ContractsTab({
           {/* Dates & Vault Document Link */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label htmlFor="c-signed" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-signed" className="block text-[11px] text-muted">
                 Signed Date
               </label>
               <input
@@ -834,11 +834,11 @@ export function ContractsTab({
                 type="date"
                 value={form.signed_date ?? ""}
                 onChange={(e) => setForm((p) => ({ ...p, signed_date: e.target.value }))}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-start" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-start" className="block text-[11px] text-muted">
                 Commencement Date
               </label>
               <input
@@ -848,11 +848,11 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, commencement_date: e.target.value }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               />
             </div>
             <div>
-              <label htmlFor="c-doc" className="block text-[11px] text-slate-400">
+              <label htmlFor="c-doc" className="block text-[11px] text-muted">
                 Linked Vault Document
               </label>
               <select
@@ -861,7 +861,7 @@ export function ContractsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, document_media_id: e.target.value || null }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 <option value="">None attached</option>
                 {docMedia.map((m) => (
@@ -873,11 +873,11 @@ export function ContractsTab({
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
+          <div className="flex justify-end gap-2 border-t border-edge pt-3">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
+              className="rounded border border-edge-strong px-3 py-1.5 text-secondary hover:bg-surface-hover"
             >
               Cancel
             </button>

@@ -158,34 +158,34 @@ function SubmissionReviewCard({
   };
 
   return (
-    <article className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/80 p-4">
+    <article className="space-y-4 rounded-lg border border-edge bg-surface p-4">
       {/* Header metadata */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-edge pb-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800 dark:text-emerald-300">
               <Sparkles className="h-3 w-3" />
               {submission.channel}
             </span>
             <span
               className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
                 submission.review_status === "VERIFIED"
-                  ? "bg-emerald-500/20 text-emerald-300"
+                  ? "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
                   : submission.review_status === "DISCARDED"
-                    ? "bg-slate-800 text-slate-400"
-                    : "bg-amber-500/20 text-amber-200"
+                    ? "bg-surface-subtle text-muted"
+                    : "bg-amber-50 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200"
               }`}
             >
               {submission.review_status}
             </span>
-            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+            <span className="rounded bg-surface-subtle px-2 py-0.5 font-mono text-[10px] text-secondary">
               AI: {provider}
               {confidence !== null ? ` · ${confidence}%` : ""}
             </span>
           </div>
-          <p className="mt-1.5 text-xs text-slate-300">
+          <p className="mt-1.5 text-xs text-secondary">
             Submitted by{" "}
-            <strong className="text-white">{submission.submitted_by_name ?? "Field Scout"}</strong>
+            <strong className="text-primary">{submission.submitted_by_name ?? "Field Scout"}</strong>
             {submission.captured_offline_at && (
               <> · Captured {formatDateTime(submission.captured_offline_at)}</>
             )}
@@ -200,7 +200,7 @@ function SubmissionReviewCard({
             type="button"
             disabled={reprocessing}
             onClick={() => void handleReprocessAi()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs font-semibold text-primary hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${reprocessing ? "animate-spin" : ""}`} />
             Re-run AI Extraction
@@ -210,8 +210,8 @@ function SubmissionReviewCard({
 
       {/* Missing Items Warnings */}
       {submission.missing_items.length > 0 && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-xs text-amber-100">
-          <div className="flex items-center gap-1.5 font-semibold text-amber-300">
+        <div className="rounded-md border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-900 dark:text-amber-100">
+          <div className="flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-300">
             <AlertTriangle className="h-3.5 w-3.5" />
             Missing / Flagged Intake Items
           </div>
@@ -219,7 +219,7 @@ function SubmissionReviewCard({
             {submission.missing_items.map((item) => (
               <span
                 key={item}
-                className="rounded border border-amber-500/35 bg-amber-950/60 px-2 py-0.5 font-mono text-[10px] text-amber-200"
+                className="rounded border border-amber-300 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 font-mono text-[10px] text-amber-900 dark:text-amber-200"
               >
                 {item}
               </span>
@@ -229,10 +229,10 @@ function SubmissionReviewCard({
       )}
 
       {/* Voice Recording Player & Transcript */}
-      <div className="space-y-2 rounded-md border border-slate-800 bg-slate-950 p-3">
+      <div className="space-y-2 rounded-md border border-edge bg-surface-input p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-            <Mic className="h-3.5 w-3.5 text-emerald-400" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <Mic className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
             Voice Note &amp; English/Swahili Transcript
           </span>
           {submission.voice_media_id && !audioUrl && (
@@ -240,7 +240,7 @@ function SubmissionReviewCard({
               type="button"
               disabled={loadingAudio}
               onClick={() => void handleLoadAudio()}
-              className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1 rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-500/25"
             >
               <Play className="h-3 w-3" />
               {loadingAudio ? "Loading audio..." : "Play Voice Recording"}
@@ -250,17 +250,17 @@ function SubmissionReviewCard({
 
         {audioUrl && <audio controls src={audioUrl} className="w-full" />}
 
-        <p className="text-xs leading-relaxed text-slate-200">
+        <p className="text-xs leading-relaxed text-primary">
           {submission.voice_transcript || "No transcript captured for this submission."}
         </p>
 
         {riskFlags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-800 pt-2">
-            <span className="text-[11px] font-semibold text-rose-300">Extracted Risk Flags:</span>
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-edge pt-2">
+            <span className="text-[11px] font-semibold text-rose-800 dark:text-rose-300">Extracted Risk Flags:</span>
             {riskFlags.map((flag) => (
               <span
                 key={flag}
-                className="rounded border border-rose-500/40 bg-rose-950/50 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-200"
+                className="rounded border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-800 dark:text-rose-200"
               >
                 {flag}
               </span>
@@ -271,21 +271,21 @@ function SubmissionReviewCard({
 
       {error && <ErrorBanner message={error} />}
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <div className="flex items-center gap-2 rounded-md border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
           {successMsg}
         </div>
       )}
 
       {/* Review & Apply AI Draft Form */}
       {capabilities.canWritePipeline ? (
-        <form onSubmit={handleApplyDraft} className="space-y-3 border-t border-slate-800 pt-3">
+        <form onSubmit={handleApplyDraft} className="space-y-3 border-t border-edge pt-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
               Review &amp; Apply AI Draft to Candidate
             </h3>
             {submission.review_status === "VERIFIED" && (
-              <span className="text-[11px] text-emerald-400">Already verified &amp; applied</span>
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-400">Already verified &amp; applied</span>
             )}
           </div>
 
@@ -293,7 +293,7 @@ function SubmissionReviewCard({
             <div>
               <label
                 htmlFor={`ai-landlord-${submission.id}`}
-                className="block text-[11px] text-slate-400"
+                className="block text-[11px] text-muted"
               >
                 Landlord Name
               </label>
@@ -303,13 +303,13 @@ function SubmissionReviewCard({
                 value={landlordName}
                 onChange={(e) => setLandlordName(e.target.value)}
                 placeholder="e.g., Josephine Wambui"
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor={`ai-phone-${submission.id}`}
-                className="block text-[11px] text-slate-400"
+                className="block text-[11px] text-muted"
               >
                 Landlord Phone
               </label>
@@ -319,13 +319,13 @@ function SubmissionReviewCard({
                 value={landlordPhone}
                 onChange={(e) => setLandlordPhone(e.target.value)}
                 placeholder="+2547..."
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor={`ai-rent-${submission.id}`}
-                className="block text-[11px] text-slate-400"
+                className="block text-[11px] text-muted"
               >
                 Asking Rent (KES/mo)
               </label>
@@ -335,13 +335,13 @@ function SubmissionReviewCard({
                 min={0}
                 value={askingRent}
                 onChange={(e) => setAskingRent(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor={`ai-sqm-${submission.id}`}
-                className="block text-[11px] text-slate-400"
+                className="block text-[11px] text-muted"
               >
                 Estimated Area (m²)
               </label>
@@ -351,7 +351,7 @@ function SubmissionReviewCard({
                 min={0}
                 value={estimatedSqm}
                 onChange={(e) => setEstimatedSqm(e.target.value)}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
@@ -359,7 +359,7 @@ function SubmissionReviewCard({
           <div>
             <label
               htmlFor={`ai-obs-${submission.id}`}
-              className="block text-[11px] text-slate-400"
+              className="block text-[11px] text-muted"
             >
               Observations / Address Summary
             </label>
@@ -368,12 +368,12 @@ function SubmissionReviewCard({
               rows={2}
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-xs text-primary focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-secondary">
               {riskFlags.length > 0 && (
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input
@@ -409,28 +409,28 @@ function SubmissionReviewCard({
           </div>
         </form>
       ) : (
-        <dl className="grid grid-cols-2 gap-3 border-t border-slate-800 pt-3 text-xs sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 border-t border-edge pt-3 text-xs sm:grid-cols-4">
           <div>
-            <dt className="text-[11px] text-slate-400">Landlord</dt>
-            <dd className="font-medium text-white">
+            <dt className="text-[11px] text-muted">Landlord</dt>
+            <dd className="font-medium text-primary">
               {maskLandlordPii(landlordName || null, capabilities.isViewer)}
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] text-slate-400">Phone</dt>
-            <dd className="font-mono text-slate-300">
+            <dt className="text-[11px] text-muted">Phone</dt>
+            <dd className="font-mono text-secondary">
               {maskLandlordPii(landlordPhone || null, capabilities.isViewer, "••••••••••")}
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] text-slate-400">Asking Rent</dt>
-            <dd className="font-mono text-white">
+            <dt className="text-[11px] text-muted">Asking Rent</dt>
+            <dd className="font-mono text-primary">
               {askingRent ? `KES ${Number(askingRent).toLocaleString()}/mo` : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] text-slate-400">Estimated Area</dt>
-            <dd className="font-mono text-white">{estimatedSqm ? `${estimatedSqm} m²` : "—"}</dd>
+            <dt className="text-[11px] text-muted">Estimated Area</dt>
+            <dd className="font-mono text-primary">{estimatedSqm ? `${estimatedSqm} m²` : "—"}</dd>
           </div>
         </dl>
       )}
@@ -445,12 +445,12 @@ export function ScoutAiDraftPanel({
 }: ScoutAiDraftPanelProps) {
   if (submissions.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-8 text-center">
-        <Mic className="mx-auto h-8 w-8 text-slate-600" />
-        <h3 className="mt-2 text-sm font-semibold text-slate-200">
+      <div className="rounded-lg border border-edge bg-surface p-8 text-center">
+        <Mic className="mx-auto h-8 w-8 text-faint" />
+        <h3 className="mt-2 text-sm font-semibold text-primary">
           No Mobile Scout Submissions Attached
         </h3>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-muted">
           Field surveys synced from the offline-first <span className="font-mono">/scout</span> PWA
           appear here with voice transcripts and 1-click AI draft review.
         </p>

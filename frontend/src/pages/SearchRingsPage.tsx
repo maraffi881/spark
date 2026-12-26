@@ -64,13 +64,13 @@ export function SearchRingsPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 lg:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-edge pb-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
             Stage 1–2 Discovery
           </p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">Search Rings & Demand Leads</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="mt-0.5 text-xl font-bold text-primary">Search Rings & Demand Leads</h1>
+          <p className="mt-1 text-xs text-muted">
             Two-level TowerCo acquisition hierarchy: validate demand clusters, approve non-overlapping
             Search Rings, then compete 3–5 candidate lots per ring.
           </p>
@@ -80,7 +80,7 @@ export function SearchRingsPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-edge-strong bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -88,7 +88,7 @@ export function SearchRingsPage() {
           {capabilities.canCreateRing && (
             <Link
               to="/?mode=create_ring"
-              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Ring on Map
@@ -108,10 +108,10 @@ export function SearchRingsPage() {
             key={st}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition ${
               statusFilter === st
-                ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
-                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/60 dark:bg-emerald-500/15 dark:text-emerald-300"
+                : "border-edge bg-surface text-muted hover:bg-surface-hover hover:text-primary"
             }`}
           >
             {st === "ALL" ? `All Rings (${rings.length})` : st.replace("_", " ")}
@@ -132,21 +132,21 @@ export function SearchRingsPage() {
           {filteredRings.map((ring) => (
             <article
               key={ring.id}
-              className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-900/75 p-4"
+              className="flex flex-col justify-between rounded-xl border border-edge bg-surface p-4 shadow-xs dark:shadow-none"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-emerald-400">
+                      <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                         {ring.ring_code}
                       </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                      <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-secondary">
                         P{ring.priority_rank}
                       </span>
                     </div>
-                    <h2 className="mt-1 text-base font-semibold text-white">{ring.name}</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="mt-1 text-base font-semibold text-primary">{ring.name}</h2>
+                    <p className="text-xs text-muted">
                       {ring.city_county}, {ring.country_code} · GPS {ring.center_lat.toFixed(4)},{" "}
                       {ring.center_lng.toFixed(4)}
                     </p>
@@ -155,52 +155,52 @@ export function SearchRingsPage() {
                 </div>
 
                 <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
-                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
-                    <dt className="text-[10px] text-slate-400">Radius</dt>
-                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                  <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                    <dt className="text-[10px] text-muted">Radius</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-primary">
                       {formatDistance(ring.radius_meters)}
                     </dd>
                   </div>
-                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
-                    <dt className="text-[10px] text-slate-400">Nearest Live</dt>
-                    <dd className="mt-0.5 font-mono font-semibold text-emerald-300">
+                  <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                    <dt className="text-[10px] text-muted">Nearest Live</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-emerald-700 dark:text-emerald-300">
                       {formatDistance(ring.nearest_live_site_m)}
                     </dd>
                   </div>
-                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
-                    <dt className="text-[10px] text-slate-400">Rent Cap</dt>
-                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                  <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                    <dt className="text-[10px] text-muted">Rent Cap</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-primary">
                       {formatCurrency(ring.target_monthly_rent_cap, ring.currency_code, true)}
                     </dd>
                   </div>
-                  <div className="rounded border border-slate-800 bg-slate-950 p-2">
-                    <dt className="text-[10px] text-slate-400">Candidates</dt>
-                    <dd className="mt-0.5 font-mono font-semibold text-white">
+                  <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                    <dt className="text-[10px] text-muted">Candidates</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-primary">
                       {ring.candidate_count} lots
                     </dd>
                   </div>
                 </dl>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
                 <div className="flex flex-wrap gap-2">
                   <Link
                     to={`/?lat=${ring.center_lat}&lng=${ring.center_lng}`}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                    className="inline-flex items-center gap-1 rounded border border-edge-strong bg-surface-input px-2.5 py-1 text-xs font-medium text-secondary hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300"
                   >
-                    <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                    <MapPin className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     Map
                   </Link>
                   <Link
                     to={`/rings/${ring.id}/compare`}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                    className="inline-flex items-center gap-1 rounded border border-edge-strong bg-surface-input px-2.5 py-1 text-xs font-medium text-secondary hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300"
                   >
-                    <GitCompare className="h-3.5 w-3.5 text-sky-400" />
+                    <GitCompare className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                     Compare ({ring.candidate_count})
                   </Link>
                   <Link
                     to={`/candidates?ring=${ring.id}`}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white"
+                    className="inline-flex items-center gap-1 rounded border border-edge-strong bg-surface-input px-2.5 py-1 text-xs font-medium text-secondary hover:text-primary"
                   >
                     View Lots →
                   </Link>
@@ -211,7 +211,7 @@ export function SearchRingsPage() {
                     type="button"
                     disabled={approvingId === ring.id}
                     onClick={() => void handleApprove(ring.id)}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {approvingId === ring.id ? "Approving..." : "Approve Ring"}
@@ -226,16 +226,16 @@ export function SearchRingsPage() {
       {/* Demand Leads Section */}
       <section className="space-y-3 pt-2">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-sky-400" />
-          <h2 className="text-sm font-semibold text-white">
+          <Users className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          <h2 className="text-sm font-semibold text-primary">
             Geospatial Demand Leads ({leads.length})
           </h2>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-900/60">
+        <div className="overflow-x-auto rounded-xl border border-edge bg-surface shadow-xs dark:shadow-none">
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/90 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
                 <th className="px-4 py-2.5">Demand Cluster</th>
                 <th className="px-4 py-2.5">Source</th>
                 <th className="px-4 py-2.5">Timed Bike Counts (08 / 13 / 18)</th>
@@ -244,29 +244,29 @@ export function SearchRingsPage() {
                 <th className="px-4 py-2.5 text-right">Map</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-edge-subtle">
               {leads.map((lead) => (
-                <tr key={lead.id} className="hover:bg-slate-900/90">
+                <tr key={lead.id} className="hover:bg-surface-hover">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-white">{lead.title}</div>
+                    <div className="font-medium text-primary">{lead.title}</div>
                     {lead.interview_notes && (
-                      <div className="mt-0.5 max-w-md truncate text-[11px] text-slate-400">
+                      <div className="mt-0.5 max-w-md truncate text-[11px] text-muted">
                         {lead.interview_notes}
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-sky-300">
+                  <td className="px-4 py-3 font-mono text-[11px] text-sky-700 dark:text-sky-300">
                     {lead.source_type}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-200 tabular-nums">
+                  <td className="px-4 py-3 font-mono text-secondary tabular-nums">
                     {lead.bike_count_0800 ?? "—"} / {lead.bike_count_1300 ?? "—"} /{" "}
                     {lead.bike_count_1800 ?? "—"}
                   </td>
-                  <td className="px-4 py-3 font-mono font-semibold text-emerald-300 tabular-nums">
+                  <td className="px-4 py-3 font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                     {lead.estimated_daily_riders ?? "—"}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                    <span className="rounded border border-edge bg-surface-subtle px-2 py-0.5 font-mono text-[10px] text-secondary">
                       {lead.status}
                     </span>
                   </td>
@@ -274,7 +274,7 @@ export function SearchRingsPage() {
                     {lead.lat !== null && lead.lng !== null && (
                       <Link
                         to={`/?lat=${lead.lat}&lng=${lead.lng}`}
-                        className="text-emerald-400 hover:underline"
+                        className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
                       >
                         Locate →
                       </Link>

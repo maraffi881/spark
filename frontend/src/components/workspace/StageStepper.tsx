@@ -68,10 +68,10 @@ export function StageStepper({
                 <div
                   className={`flex w-full items-center gap-1.5 rounded-md border px-2 py-1.5 text-[11px] font-medium transition ${
                     isCurrent
-                      ? "border-emerald-400 bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/30"
+                      ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500/30"
                       : isCompleted
-                        ? "border-emerald-500/35 bg-emerald-950/35 text-emerald-300"
-                        : "border-slate-800 bg-slate-900/60 text-slate-500"
+                        ? "border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/35 text-emerald-800 dark:text-emerald-300"
+                        : "border-edge bg-surface text-faint"
                   }`}
                 >
                   <span
@@ -79,8 +79,8 @@ export function StageStepper({
                       isCurrent
                         ? "bg-emerald-400 text-slate-950"
                         : isCompleted
-                          ? "bg-emerald-500/30 text-emerald-200"
-                          : "bg-slate-800 text-slate-500"
+                          ? "bg-emerald-50 dark:bg-emerald-500/30 text-emerald-800 dark:text-emerald-200"
+                          : "bg-surface-subtle text-faint"
                     }`}
                   >
                     {isCompleted ? <Check className="h-2.5 w-2.5" /> : idx + 1}
@@ -90,7 +90,7 @@ export function StageStepper({
                 {idx < LINEAR_STAGES.length - 1 && (
                   <div
                     className={`mx-0.5 h-px w-2 shrink-0 ${
-                      isCompleted ? "bg-emerald-500/60" : "bg-slate-800"
+                      isCompleted ? "bg-emerald-500/60" : "bg-surface-subtle"
                     }`}
                   />
                 )}
@@ -102,9 +102,9 @@ export function StageStepper({
 
       {/* Special Side-State Banners */}
       {isGraveyard && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-500/45 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs text-rose-800 dark:text-rose-200">
           <div className="flex items-center gap-2">
-            <Skull className="h-4 w-4 text-rose-400" />
+            <Skull className="h-4 w-4 text-rose-700 dark:text-rose-400" />
             <span>
               <strong>Graveyard Lot:</strong>{" "}
               {(candidate.graveyard_reason_codes ?? []).join(", ") || "Rejected"} —{" "}
@@ -125,7 +125,7 @@ export function StageStepper({
       )}
 
       {isReserve && (
-        <div className="rounded-md border border-amber-500/40 bg-amber-950/35 px-3 py-2 text-xs text-amber-200">
+        <div className="rounded-md border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/35 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
           <strong>Reserve Backup:</strong> Held as commercial leverage inside this Search Ring. Can
           be promoted back to Shortlisted or LOI Signed if the primary finalist stalls.
         </div>
@@ -144,7 +144,7 @@ export function StageStepper({
                     onChange={(e) => setInventoryIdInput(e.target.value)}
                     aria-label="Inventory Site ID"
                     placeholder="VB-KE-NBO-002"
-                    className="w-44 rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="w-44 rounded border border-edge-strong bg-surface-input px-2 py-1 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 )}
                 <button
@@ -153,7 +153,7 @@ export function StageStepper({
                   onClick={() => void handleTransition(target)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
                     target === "RESERVE_BACKUP"
-                      ? "border border-amber-500/40 bg-amber-950/40 text-amber-200 hover:bg-amber-950/70"
+                      ? "border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/70"
                       : "bg-emerald-600 text-white hover:bg-emerald-500"
                   }`}
                 >
@@ -174,7 +174,7 @@ export function StageStepper({
               <button
                 type="button"
                 onClick={onOpenReject}
-                className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-950/35 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-950/70"
+                className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/35 px-3 py-1.5 text-xs font-medium text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-950/70"
               >
                 <Skull className="h-3.5 w-3.5" />
                 Move to Graveyard

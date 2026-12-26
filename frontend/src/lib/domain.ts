@@ -218,31 +218,31 @@ export const RUBRIC_CATEGORY_META: Record<
     letter: "A",
     label: "Rider Demand & Access",
     targetWeight: 30,
-    accent: "text-emerald-400",
+    accent: "text-emerald-700 dark:text-emerald-400",
   },
   SOLAR_FOOTPRINT: {
     letter: "B",
     label: "Solar & Physical Footprint",
     targetWeight: 25,
-    accent: "text-amber-400",
+    accent: "text-amber-700 dark:text-amber-400",
   },
   GRID_UTILITY: {
     letter: "C",
     label: "Grid & Utility Readiness",
     targetWeight: 20,
-    accent: "text-sky-400",
+    accent: "text-sky-700 dark:text-sky-400",
   },
   COMMERCIAL_LEGAL: {
     letter: "D",
     label: "Commercial & Legal Terms",
     targetWeight: 15,
-    accent: "text-cyan-400",
+    accent: "text-cyan-700 dark:text-cyan-400",
   },
   ECOSYSTEM_PARTNER: {
     letter: "E",
     label: "Ecosystem Partner Viability",
     targetWeight: 10,
-    accent: "text-teal-400",
+    accent: "text-teal-700 dark:text-teal-400",
   },
 };
 

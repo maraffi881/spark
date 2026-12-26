@@ -165,7 +165,7 @@ export function MapViewPage() {
   const counts = geojson?.metadata.counts_by_layer ?? {};
 
   return (
-    <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-slate-950">
+    <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-canvas">
       {/* Full-bleed MapLibre GL JS Canvas */}
       <GisMap
         geojson={geojson}
@@ -197,17 +197,18 @@ export function MapViewPage() {
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2 pr-14">
         {/* Basemap Switcher */}
         <div
-          className="pointer-events-auto inline-flex overflow-hidden rounded-md border border-slate-700 bg-slate-950/92 shadow-lg backdrop-blur-xs"
+          style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+          className="pointer-events-auto inline-flex overflow-hidden rounded-lg border border-edge-strong backdrop-blur-md"
           role="group"
           aria-label="Basemap style toggle"
         >
           <button
             type="button"
             onClick={() => setBasemap("osm")}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
               basemap === "osm"
                 ? "bg-emerald-600 text-white"
-                : "text-slate-300 hover:bg-slate-800"
+                : "text-secondary hover:bg-surface-hover hover:text-primary"
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" />
@@ -216,10 +217,10 @@ export function MapViewPage() {
           <button
             type="button"
             onClick={() => setBasemap("satellite")}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition ${
               basemap === "satellite"
                 ? "bg-emerald-600 text-white"
-                : "text-slate-300 hover:bg-slate-800"
+                : "text-secondary hover:bg-surface-hover hover:text-primary"
             }`}
           >
             <Satellite className="h-3.5 w-3.5" />
@@ -232,10 +233,15 @@ export function MapViewPage() {
           <button
             type="button"
             onClick={() => enterCreateMode("drop_pin")}
-            className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-lg transition ${
+            style={
               mode === "drop_pin"
-                ? "border-amber-400 bg-amber-500 text-slate-950"
-                : "border-slate-700 bg-slate-950/92 text-slate-100 hover:border-emerald-500/60 hover:text-emerald-300"
+                ? undefined
+                : { backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }
+            }
+            className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+              mode === "drop_pin"
+                ? "border-amber-400 bg-amber-500 text-slate-950 shadow-lg"
+                : "border-edge-strong text-primary hover:border-emerald-500/70 hover:text-emerald-700 dark:hover:text-emerald-300"
             }`}
           >
             <MapPin className="h-3.5 w-3.5" />
@@ -247,10 +253,15 @@ export function MapViewPage() {
           <button
             type="button"
             onClick={() => enterCreateMode("create_ring")}
-            className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold shadow-lg transition ${
+            style={
               mode === "create_ring"
-                ? "border-emerald-300 bg-emerald-500 text-slate-950"
-                : "border-slate-700 bg-slate-950/92 text-slate-100 hover:border-emerald-500/60 hover:text-emerald-300"
+                ? undefined
+                : { backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }
+            }
+            className={`pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+              mode === "create_ring"
+                ? "border-emerald-400 bg-emerald-600 text-white shadow-lg"
+                : "border-edge-strong text-primary hover:border-emerald-500/70 hover:text-emerald-700 dark:hover:text-emerald-300"
             }`}
           >
             <CircleDot className="h-3.5 w-3.5" />
@@ -269,9 +280,10 @@ export function MapViewPage() {
             })
           }
           title="Recenter on Nairobi"
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-950/92 px-2.5 py-1.5 text-xs font-medium text-slate-200 shadow-lg hover:bg-slate-800"
+          style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+          className="pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-lg border border-edge-strong px-2.5 py-1.5 text-xs font-medium text-primary backdrop-blur-md hover:bg-surface-hover"
         >
-          <Compass className="h-3.5 w-3.5 text-emerald-400" />
+          <Compass className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
           <span className="hidden sm:inline">Nairobi</span>
         </button>
 
@@ -280,9 +292,12 @@ export function MapViewPage() {
           onClick={() => void loadMapData()}
           title="Refresh GIS layers"
           aria-label="Refresh GIS layers"
-          className="pointer-events-auto inline-flex items-center rounded-md border border-slate-700 bg-slate-950/92 p-1.5 text-slate-300 shadow-lg hover:bg-slate-800 hover:text-white"
+          style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+          className="pointer-events-auto inline-flex cursor-pointer items-center rounded-lg border border-edge-strong p-1.5 text-secondary backdrop-blur-md hover:bg-surface-hover hover:text-primary"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${loading ? "animate-spin text-emerald-600 dark:text-emerald-400" : ""}`}
+          />
         </button>
 
         {capabilities.isViewer && (
@@ -293,41 +308,44 @@ export function MapViewPage() {
       </div>
 
       {/* Left Floating Layer Toggle & Legend Card */}
-      <div className="absolute left-3 top-16 z-10 w-64 rounded-lg border border-slate-700/90 bg-slate-950/92 shadow-xl backdrop-blur-xs">
+      <div
+        style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+        className="absolute left-3 top-16 z-10 w-64 rounded-xl border border-edge-strong backdrop-blur-md"
+      >
         <button
           type="button"
           onClick={() => setLayersOpen((o) => !o)}
-          className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-200"
+          className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-primary"
         >
           <span className="inline-flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-emerald-400" />
+            <Layers className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             GIS Layers
           </span>
-          <span className="font-mono text-[10px] text-slate-400">
+          <span className="font-mono text-[10px] text-muted">
             {geojson?.metadata.total_features ?? 0} objs {layersOpen ? "▾" : "▸"}
           </span>
         </button>
 
         {layersOpen && (
-          <div className="border-t border-slate-800 px-2.5 py-2">
+          <div className="border-t border-edge px-2.5 py-2">
             <ul className="space-y-1">
               {LAYER_CONFIG.map((layer) => {
                 const checked = visibleLayers[layer.key];
                 const count = counts[layer.key] ?? 0;
                 return (
                   <li key={layer.key}>
-                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded px-1.5 py-1 hover:bg-slate-900">
+                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded px-1.5 py-1 hover:bg-surface-hover">
                       <span className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleLayer(layer.key)}
-                          className="h-3.5 w-3.5 rounded border-slate-600 bg-slate-900 accent-emerald-500"
+                          className="h-3.5 w-3.5 rounded border-edge-strong bg-surface-input accent-emerald-600 dark:accent-emerald-500"
                         />
                         <span className={`h-2 w-2 rounded-full ${layer.dotColor}`} />
-                        <span className="text-xs font-medium text-slate-200">{layer.label}</span>
+                        <span className="text-xs font-medium text-primary">{layer.label}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-slate-400">{count}</span>
+                      <span className="font-mono text-[11px] text-muted">{count}</span>
                     </label>
                   </li>
                 );
@@ -335,11 +353,11 @@ export function MapViewPage() {
             </ul>
 
             {/* Compact Tier Legend */}
-            <div className="mt-2.5 border-t border-slate-800 pt-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="mt-2.5 border-t border-edge pt-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-faint">
                 Candidate Tiers & Pins
               </p>
-              <div className="mt-1.5 grid grid-cols-2 gap-1 text-[10px] text-slate-300">
+              <div className="mt-1.5 grid grid-cols-2 gap-1 text-[10px] text-secondary">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                   Green (≥80)
@@ -357,11 +375,11 @@ export function MapViewPage() {
                   Unscored
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Skull className="h-3 w-3 text-rose-400" />
+                  <Skull className="h-3 w-3 text-rose-600 dark:text-rose-400" />
                   Graveyard
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Zap className="h-3 w-3 text-emerald-400" />
+                  <Zap className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                   Live Station
                 </span>
               </div>
@@ -372,7 +390,10 @@ export function MapViewPage() {
 
       {/* Mode Instruction Pill */}
       {mode !== "view" && (
-        <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full border border-emerald-400/50 bg-slate-950/95 px-4 py-1.5 text-xs font-medium text-emerald-200 shadow-xl">
+        <div
+          style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--overlay-shadow)" }}
+          className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full border border-emerald-400/70 px-4 py-1.5 text-xs font-medium text-emerald-800 backdrop-blur-md dark:border-emerald-400/50 dark:text-emerald-200"
+        >
           {mode === "drop_pin"
             ? "Click anywhere on the map to place the new Candidate Pin"
             : "Click anywhere on the map to place the Search Ring center"}

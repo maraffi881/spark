@@ -99,14 +99,14 @@ export function Step2Photos({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Step 2 · Standardized Photos
             </p>
-            <h2 className="mt-0.5 text-lg font-bold text-white">5 Labeled Site Photos</h2>
-            <p className="mt-0.5 text-xs text-slate-300">
+            <h2 className="mt-0.5 text-lg font-bold text-primary">5 Labeled Site Photos</h2>
+            <p className="mt-0.5 text-xs text-secondary">
               Auto-compressed to ~1600px JPEG for 3G uploads while preserving GPS lock.
             </p>
           </div>
@@ -114,7 +114,7 @@ export function Step2Photos({
             className={`shrink-0 rounded-full px-3 py-1 font-mono text-sm font-extrabold ${
               capturedCount === 5
                 ? "bg-emerald-400 text-slate-950"
-                : "bg-slate-800 text-emerald-300 ring-1 ring-emerald-500/40"
+                : "bg-surface-subtle text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/40"
             }`}
           >
             {capturedCount} / 5
@@ -124,7 +124,7 @@ export function Step2Photos({
         {errorMsg && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border-2 border-rose-500 bg-rose-950/70 px-3 py-2 text-xs text-rose-100"
+            className="mt-3 rounded-lg border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/70 px-3 py-2 text-xs text-rose-800 dark:text-rose-100"
           >
             {errorMsg}
           </div>
@@ -142,35 +142,35 @@ export function Step2Photos({
                 key={slot.tag}
                 className={`rounded-xl border-2 p-3.5 transition ${
                   photo
-                    ? "border-emerald-500/80 bg-emerald-950/25"
-                    : "border-slate-700 bg-slate-950"
+                    ? "border-emerald-300 dark:border-emerald-500/80 bg-emerald-50 dark:bg-emerald-950/25"
+                    : "border-edge-strong bg-surface-input"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       {photo ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
                       ) : (
-                        <Camera className="h-4 w-4 shrink-0 text-slate-400" />
+                        <Camera className="h-4 w-4 shrink-0 text-muted" />
                       )}
-                      <h3 className="text-sm font-bold text-white">{slot.label}</h3>
+                      <h3 className="text-sm font-bold text-primary">{slot.label}</h3>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-300">{slot.guidance}</p>
+                    <p className="mt-0.5 text-xs text-secondary">{slot.guidance}</p>
 
                     {photo && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-slate-300">
-                        <span className="rounded bg-slate-900 px-2 py-0.5 text-emerald-300">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-secondary">
+                        <span className="rounded bg-surface px-2 py-0.5 text-emerald-800 dark:text-emerald-300">
                           {formatBytes(photo.original_size_bytes)} →{" "}
                           {formatBytes(photo.compressed_size_bytes)}
                         </span>
                         {photo.width > 0 && (
-                          <span className="rounded bg-slate-900 px-2 py-0.5">
+                          <span className="rounded bg-surface px-2 py-0.5">
                             {photo.width}×{photo.height}
                           </span>
                         )}
                         {photo.exif_lat !== null && (
-                          <span className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-0.5 text-sky-300">
+                          <span className="inline-flex items-center gap-1 rounded bg-surface px-2 py-0.5 text-sky-800 dark:text-sky-300">
                             <MapPin className="h-3 w-3" />
                             GPS tagged
                           </span>
@@ -183,7 +183,7 @@ export function Step2Photos({
                     <img
                       src={previewUrl}
                       alt={slot.label}
-                      className="h-16 w-16 shrink-0 rounded-lg border border-slate-600 object-cover"
+                      className="h-16 w-16 shrink-0 rounded-lg border border-edge-strong object-cover"
                     />
                   )}
                 </div>
@@ -193,7 +193,7 @@ export function Step2Photos({
                     htmlFor={inputId}
                     className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-xs font-extrabold transition ${
                       photo
-                        ? "border border-slate-600 bg-slate-900 text-slate-100 hover:bg-slate-800"
+                        ? "border border-edge-strong bg-surface text-primary hover:bg-surface-hover"
                         : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                     }`}
                   >
@@ -224,7 +224,7 @@ export function Step2Photos({
                       type="button"
                       onClick={() => onPhotoRemoved(slot.tag)}
                       aria-label={`Remove ${slot.label} photo`}
-                      className="flex min-h-11 items-center justify-center rounded-lg border border-rose-500/50 bg-rose-950/50 px-3 text-rose-200 hover:bg-rose-900/60"
+                      className="flex min-h-11 items-center justify-center rounded-lg border border-rose-300 dark:border-rose-500/50 bg-rose-50 dark:bg-rose-950/50 px-3 text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/60"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

@@ -27,15 +27,15 @@ interface RubricTabProps {
 const STAGE_CHIP: Record<CollectionStage, { label: string; cls: string }> = {
   AUTO_ENRICHED: {
     label: "Auto-Enriched",
-    cls: "border-sky-500/35 bg-sky-500/10 text-sky-300",
+    cls: "border-sky-300 dark:border-sky-500/35 bg-sky-50 dark:bg-sky-500/10 text-sky-800 dark:text-sky-300",
   },
   FIRST_VISIT: {
     label: "1st Visit",
-    cls: "border-emerald-500/35 bg-emerald-500/10 text-emerald-300",
+    cls: "border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
   },
   TSS: {
     label: "Engineer TSS",
-    cls: "border-amber-500/35 bg-amber-500/10 text-amber-300",
+    cls: "border-amber-300 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-500/10 text-amber-900 dark:text-amber-300",
   },
 };
 
@@ -135,27 +135,27 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
   return (
     <div className="space-y-4">
       {/* Live Score Preview Sticky Bar */}
-      <div className="sticky top-14 z-10 rounded-lg border border-slate-700/90 bg-slate-950/95 p-4 shadow-lg backdrop-blur-sm">
+      <div className="sticky top-14 z-10 rounded-lg border border-edge-strong bg-surface-subtle p-4 shadow-lg backdrop-blur-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
                 {preview.finalScore !== null
                   ? "Live Final Score"
                   : "Live Provisional Score"}{" "}
                 ({rubric.version_label})
               </p>
               <div className="mt-0.5 flex items-baseline gap-2">
-                <span className="font-mono text-2xl font-bold text-white tabular-nums">
+                <span className="font-mono text-2xl font-bold text-primary tabular-nums">
                   {previewHeadline !== null ? previewHeadline.toFixed(2) : "—"}
                 </span>
-                <span className="text-xs text-slate-400">/ 100</span>
+                <span className="text-xs text-muted">/ 100</span>
                 {dirty && scoreDelta !== null && scoreDelta !== 0 && (
                   <span
                     className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
                       scoreDelta > 0
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-rose-500/15 text-rose-300"
+                        ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                        : "bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300"
                     }`}
                   >
                     {scoreDelta > 0 ? `+${scoreDelta.toFixed(2)}` : scoreDelta.toFixed(2)} unsaved
@@ -166,15 +166,15 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
 
             <div className="flex flex-col gap-1">
               <DecisionTierPill tier={preview.tier} size="md" />
-              <span className="font-mono text-[10px] text-slate-400">
+              <span className="font-mono text-[10px] text-muted">
                 Green ≥{greenThreshold} · Amber ≥{amberThreshold}
               </span>
             </div>
 
             <div className="w-44">
               <div className="flex justify-between text-[11px]">
-                <span className="text-slate-400">Completeness</span>
-                <span className="font-mono font-semibold text-slate-200">
+                <span className="text-muted">Completeness</span>
+                <span className="font-mono font-semibold text-primary">
                   {preview.scoredCount}/{preview.totalCount} ({Math.round(preview.completenessPct)}
                   %)
                 </span>
@@ -191,8 +191,8 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
               onClick={() => setShowAllAnchors((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
                 showAllAnchors
-                  ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
-                  : "border-slate-700 bg-slate-900 text-slate-300 hover:text-white"
+                  ? "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                  : "border-edge-strong bg-surface text-secondary hover:text-primary"
               }`}
             >
               <HelpCircle className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
               <button
                 type="button"
                 onClick={hydrateFromServer}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white"
+                className="inline-flex items-center gap-1 rounded-md border border-edge-strong bg-surface px-2.5 py-1.5 text-xs text-secondary hover:text-primary"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -229,7 +229,7 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
       {savedMsg && (
         <div
           role="status"
-          className="rounded-md border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200"
+          className="rounded-md border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200"
         >
           {savedMsg}
         </div>
@@ -244,26 +244,26 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
         return (
           <section
             key={catCode}
-            className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/60"
+            className="overflow-hidden rounded-lg border border-edge bg-surface"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge bg-surface px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded bg-slate-800 font-mono text-xs font-bold text-emerald-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded bg-surface-subtle font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   {meta.letter}
                 </span>
-                <h3 className="text-sm font-semibold text-white">{meta.label}</h3>
-                <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                <h3 className="text-sm font-semibold text-primary">{meta.label}</h3>
+                <span className="rounded border border-edge-strong bg-surface-input px-2 py-0.5 font-mono text-[11px] text-secondary">
                   Weight: {catTotal.maxCategory.toFixed(0)}%
                 </span>
               </div>
-              <div className="font-mono text-xs text-slate-300 tabular-nums">
+              <div className="font-mono text-xs text-secondary tabular-nums">
                 Earned:{" "}
-                <strong className="text-white">{catTotal.earned.toFixed(2)}</strong> /{" "}
+                <strong className="text-primary">{catTotal.earned.toFixed(2)}</strong> /{" "}
                 {catTotal.maxCategory.toFixed(0)} pts
               </div>
             </div>
 
-            <div className="divide-y divide-slate-800/80">
+            <div className="divide-y divide-edge-subtle">
               {items.map((crit) => {
                 const selected = scoreMap[crit.id];
                 const weight = toNum(crit.weight_points) ?? 0;
@@ -276,10 +276,10 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                     <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-white">
+                          <span className="text-sm font-medium text-primary">
                             {crit.display_name}
                           </span>
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+                          <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                             {weight.toFixed(0)} pts
                           </span>
                           <span
@@ -293,7 +293,7 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                               setOpenAnchorId((curr) => (curr === crit.id ? null : crit.id))
                             }
                             aria-expanded={anchorsVisible}
-                            className="group relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-emerald-300"
+                            className="group relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted hover:bg-surface-hover hover:text-emerald-700 dark:hover:text-emerald-300"
                             title={`1: ${crit.anchor_1_desc}\n3: ${crit.anchor_3_desc}\n5: ${crit.anchor_5_desc}`}
                           >
                             <HelpCircle className="h-3.5 w-3.5" />
@@ -323,10 +323,10 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                                       : "4 (Strong)";
                             const activeColor =
                               n >= 4
-                                ? "border-emerald-400 bg-emerald-500 text-slate-950"
+                                ? "border-emerald-500 bg-emerald-600 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950"
                                 : n === 3
-                                  ? "border-amber-400 bg-amber-400 text-slate-950"
-                                  : "border-rose-400 bg-rose-500 text-white";
+                                  ? "border-amber-500 bg-amber-400 text-slate-950"
+                                  : "border-rose-500 bg-rose-600 text-white dark:border-rose-400 dark:bg-rose-500";
                             return (
                               <button
                                 key={n}
@@ -334,10 +334,10 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                                 disabled={!canEdit}
                                 title={tooltip}
                                 onClick={() => setCriterionScore(crit.id, n)}
-                                className={`h-8 w-8 rounded border font-mono text-xs font-bold transition ${
+                                className={`h-8 w-8 cursor-pointer rounded border font-mono text-xs font-bold transition ${
                                   isSelected
                                     ? activeColor
-                                    : "border-slate-700 bg-slate-950 text-slate-300 hover:border-emerald-500/60 hover:text-white"
+                                    : "border-edge-strong bg-surface-input text-secondary hover:border-emerald-500/60 hover:text-primary"
                                 } disabled:cursor-default disabled:opacity-80`}
                               >
                                 {n}
@@ -345,36 +345,39 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                             );
                           })}
                         </div>
-
                         <div className="w-16 text-right font-mono text-xs tabular-nums">
                           {earnedPts !== null ? (
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-primary">
                               {earnedPts.toFixed(2)}
                             </span>
                           ) : (
-                            <span className="text-slate-600">—</span>
+                            <span className="text-faint">—</span>
                           )}
-                          <span className="text-slate-500">/{weight.toFixed(0)}</span>
+                          <span className="text-faint">/{weight.toFixed(0)}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Expandable 1 / 3 / 5 Anchor Tooltip Card */}
                     {anchorsVisible && (
-                      <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-md border border-slate-800 bg-slate-950/90 p-2.5 text-[11px] md:grid-cols-3">
-                        <div className="rounded border border-rose-500/25 bg-rose-950/20 p-2">
-                          <span className="font-mono font-bold text-rose-300">1 — Poor</span>
-                          <p className="mt-0.5 text-slate-300">{crit.anchor_1_desc}</p>
+                      <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-md border border-edge bg-surface-subtle p-2.5 text-[11px] md:grid-cols-3">
+                        <div className="rounded border border-rose-200 bg-rose-50 p-2 dark:border-rose-500/25 dark:bg-rose-950/20">
+                          <span className="font-mono font-bold text-rose-800 dark:text-rose-300">
+                            1 — Poor
+                          </span>
+                          <p className="mt-0.5 text-secondary">{crit.anchor_1_desc}</p>
                         </div>
-                        <div className="rounded border border-amber-500/25 bg-amber-950/20 p-2">
-                          <span className="font-mono font-bold text-amber-300">
+                        <div className="rounded border border-amber-200 bg-amber-50 p-2 dark:border-amber-500/25 dark:bg-amber-950/20">
+                          <span className="font-mono font-bold text-amber-800 dark:text-amber-300">
                             3 — Acceptable
                           </span>
-                          <p className="mt-0.5 text-slate-300">{crit.anchor_3_desc}</p>
+                          <p className="mt-0.5 text-secondary">{crit.anchor_3_desc}</p>
                         </div>
-                        <div className="rounded border border-emerald-500/25 bg-emerald-950/20 p-2">
-                          <span className="font-mono font-bold text-emerald-300">5 — Ideal</span>
-                          <p className="mt-0.5 text-slate-300">{crit.anchor_5_desc}</p>
+                        <div className="rounded border border-emerald-200 bg-emerald-50 p-2 dark:border-emerald-500/25 dark:bg-emerald-950/20">
+                          <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                            5 — Ideal
+                          </span>
+                          <p className="mt-0.5 text-secondary">{crit.anchor_5_desc}</p>
                         </div>
                       </div>
                     )}
@@ -388,11 +391,11 @@ export function RubricTab({ candidateId, rubric, scoresResponse, onSaved }: Rubr
                           onChange={(e) => setCriterionRationale(crit.id, e.target.value)}
                           aria-label={`Evidence rationale for ${crit.display_name}`}
                           placeholder="Evidence rationale (e.g., 42m to 315 kVA KPLC pole, corner plot on Mwiki Rd)..."
-                          className="w-full rounded border border-slate-800 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:border-emerald-500 focus:outline-none"
+                          className="w-full rounded border border-edge bg-surface-subtle px-2.5 py-1.5 text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
                         />
                       ) : (
                         rationaleMap[crit.id] && (
-                          <p className="text-xs text-slate-400">Note: {rationaleMap[crit.id]}</p>
+                          <p className="text-xs text-muted">Note: {rationaleMap[crit.id]}</p>
                         )
                       )}
                     </div>

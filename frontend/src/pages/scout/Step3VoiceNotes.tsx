@@ -196,12 +196,12 @@ export function Step3VoiceNotes({
   return (
     <div className="space-y-4">
       {/* 1-Tap Voice Note Recorder */}
-      <section className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+      <section className="rounded-xl border-2 border-edge-strong bg-surface p-4">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
           Step 3 · Voice Note (English / Swahili)
         </p>
-        <h2 className="mt-0.5 text-lg font-bold text-white">1-Tap Voice Field Memo</h2>
-        <p className="mt-1 text-xs text-slate-300">
+        <h2 className="mt-0.5 text-lg font-bold text-primary">1-Tap Voice Field Memo</h2>
+        <p className="mt-1 text-xs text-secondary">
           Speak up to 90s in English or Swahili: mention landlord name &amp; phone, asking rent in
           KES, rough m², 3-phase transformer, and any flood or shading risks.
         </p>
@@ -231,13 +231,13 @@ export function Step3VoiceNotes({
 
         {isRecording && (
           <div className="mt-3">
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-subtle">
               <div
                 className="h-full bg-rose-500 transition-all duration-200"
                 style={{ width: `${Math.min(100, (elapsedSec / MAX_RECORDING_SECONDS) * 100)}%` }}
               />
             </div>
-            <p className="mt-1.5 text-center font-mono text-xs font-semibold text-rose-300">
+            <p className="mt-1.5 text-center font-mono text-xs font-semibold text-rose-800 dark:text-rose-300">
               Recording audio locally... auto-stops at 90 seconds
             </p>
           </div>
@@ -246,23 +246,23 @@ export function Step3VoiceNotes({
         {micError && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border border-amber-500/60 bg-amber-950/60 px-3 py-2 text-xs text-amber-100"
+            className="mt-3 rounded-lg border border-amber-300 dark:border-amber-500/60 bg-amber-50 dark:bg-amber-950/60 px-3 py-2 text-xs text-amber-900 dark:text-amber-100"
           >
             {micError}
           </div>
         )}
 
         {voiceNote && audioUrl && !isRecording && (
-          <div className="mt-3 rounded-lg border-2 border-emerald-500/70 bg-emerald-950/30 p-3">
+          <div className="mt-3 rounded-lg border-2 border-emerald-300 dark:border-emerald-500/70 bg-emerald-50 dark:bg-emerald-950/30 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs font-bold text-emerald-300">
+              <span className="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 Voice memo saved ({formatTimer(voiceNote.duration_sec)})
               </span>
               <button
                 type="button"
                 onClick={() => onVoiceNoteChange(null)}
                 aria-label="Delete recorded voice note"
-                className="inline-flex items-center gap-1 rounded border border-rose-500/50 bg-rose-950/60 px-2.5 py-1 text-xs font-semibold text-rose-200 hover:bg-rose-900/60"
+                className="inline-flex items-center gap-1 rounded border border-rose-300 dark:border-rose-500/50 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 text-xs font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/60"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Delete
@@ -275,7 +275,7 @@ export function Step3VoiceNotes({
         <div className="mt-3 flex items-center justify-end">
           <label
             htmlFor="scout-audio-upload"
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-secondary underline decoration-slate-600 underline-offset-4 hover:text-primary"
           >
             <Upload className="h-3.5 w-3.5" />
             Or attach pre-recorded audio clip
@@ -291,17 +291,17 @@ export function Step3VoiceNotes({
       </section>
 
       {/* Optional Quick Structured Fields */}
-      <section className="space-y-3 rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="space-y-3 rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div>
-          <h3 className="text-sm font-bold text-white">Optional Quick Structured Fields</h3>
-          <p className="text-xs text-slate-300">
+          <h3 className="text-sm font-bold text-primary">Optional Quick Structured Fields</h3>
+          <p className="text-xs text-secondary">
             Fill what you know now — Voice AI will also extract missing fields on sync.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="qf-landlord" className="block text-xs font-bold text-slate-200">
+            <label htmlFor="qf-landlord" className="block text-xs font-bold text-primary">
               Landlord / Contact Name
             </label>
             <input
@@ -310,11 +310,11 @@ export function Step3VoiceNotes({
               placeholder="e.g., Josephine Wambui"
               value={quickFields.landlord_name}
               onChange={(e) => updateField("landlord_name", e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="qf-phone" className="block text-xs font-bold text-slate-200">
+            <label htmlFor="qf-phone" className="block text-xs font-bold text-primary">
               Landlord Phone (KE)
             </label>
             <input
@@ -323,11 +323,11 @@ export function Step3VoiceNotes({
               placeholder="+254 712 345 678"
               value={quickFields.landlord_phone}
               onChange={(e) => updateField("landlord_phone", e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 font-mono text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="qf-rent" className="block text-xs font-bold text-slate-200">
+            <label htmlFor="qf-rent" className="block text-xs font-bold text-primary">
               Asking Rent (KES / month)
             </label>
             <input
@@ -338,11 +338,11 @@ export function Step3VoiceNotes({
               placeholder="85000"
               value={quickFields.asking_rent_kes}
               onChange={(e) => updateField("asking_rent_kes", e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 font-mono text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="qf-sqm" className="block text-xs font-bold text-slate-200">
+            <label htmlFor="qf-sqm" className="block text-xs font-bold text-primary">
               Rough Usable Area (m²)
             </label>
             <input
@@ -353,13 +353,13 @@ export function Step3VoiceNotes({
               placeholder="400"
               value={quickFields.estimated_sqm}
               onChange={(e) => updateField("estimated_sqm", e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3 font-mono text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="mt-1 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3 font-mono text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="qf-notes" className="block text-xs font-bold text-slate-200">
+          <label htmlFor="qf-notes" className="block text-xs font-bold text-primary">
             Typed Field Notes (English / Swahili)
           </label>
           <textarea
@@ -368,13 +368,13 @@ export function Step3VoiceNotes({
             placeholder="e.g., Shamba iko karibu na stage, KPLC 3-phase pole 25m away, no shade..."
             value={quickFields.quick_notes}
             onChange={(e) => updateField("quick_notes", e.target.value)}
-            className="mt-1 w-full rounded-lg border-2 border-slate-600 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="mt-1 w-full rounded-lg border-2 border-edge-strong bg-surface-input p-3 text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
           />
         </div>
 
         {/* Quick Knockout Red Flags */}
         <div className="pt-1">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
             <AlertTriangle className="h-4 w-4" />
             Quick Knockout Warning Flags (Tap any visible red flags)
           </div>
@@ -390,7 +390,7 @@ export function Step3VoiceNotes({
                   className={`min-h-10 rounded-lg border-2 px-3 py-1.5 text-xs font-bold transition ${
                     active
                       ? "border-rose-400 bg-rose-600 text-white"
-                      : "border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-500"
+                      : "border-edge-strong bg-surface-input text-primary hover:border-edge-strong"
                   }`}
                 >
                   {active ? "⚑ " : "+ "}

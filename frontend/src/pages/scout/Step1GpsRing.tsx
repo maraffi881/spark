@@ -155,18 +155,18 @@ export function Step1GpsRing({
   return (
     <div className="space-y-4">
       {/* GPS Lock Card — High-contrast outdoor design */}
-      <section className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Step 1 · Live GPS Lock
             </p>
-            <h2 className="mt-0.5 text-lg font-bold text-white">Capture Plot Coordinates</h2>
-            <p className="mt-0.5 text-xs text-slate-300">
+            <h2 className="mt-0.5 text-lg font-bold text-primary">Capture Plot Coordinates</h2>
+            <p className="mt-0.5 text-xs text-secondary">
               Stand near the lot entrance with clear sky view. Target accuracy ≤ 50 m.
             </p>
           </div>
-          <Compass className="h-6 w-6 shrink-0 text-emerald-400" aria-hidden="true" />
+          <Compass className="h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
         </div>
 
         <button
@@ -196,7 +196,7 @@ export function Step1GpsRing({
         {geoError && (
           <div
             role="alert"
-            className="mt-3 rounded-lg border-2 border-rose-500 bg-rose-950/80 px-3.5 py-2.5 text-xs font-medium text-rose-100"
+            className="mt-3 rounded-lg border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/80 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:text-rose-100"
           >
             {geoError}
           </div>
@@ -207,18 +207,18 @@ export function Step1GpsRing({
           <div
             className={`mt-3 rounded-lg border-2 p-3.5 ${
               isWeakAccuracy
-                ? "border-rose-500 bg-rose-950/60"
+                ? "border-rose-500 bg-rose-50 dark:bg-rose-950/60"
                 : isStrongAccuracy
-                  ? "border-emerald-500 bg-emerald-950/50"
-                  : "border-amber-400 bg-amber-950/50"
+                  ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50"
+                  : "border-amber-400 bg-amber-50 dark:bg-amber-950/50"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white">
+              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-primary">
                 {isWeakAccuracy ? (
-                  <AlertTriangle className="h-4 w-4 text-rose-400" />
+                  <AlertTriangle className="h-4 w-4 text-rose-700 dark:text-rose-400" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                 )}
                 {isWeakAccuracy
                   ? "Accuracy Too Low (>50 m)"
@@ -239,30 +239,30 @@ export function Step1GpsRing({
               </span>
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-xs text-slate-100">
-              <div className="rounded bg-slate-950/80 px-2.5 py-1.5">
-                <span className="block text-[10px] text-slate-400">LATITUDE</span>
+            <div className="mt-2 grid grid-cols-2 gap-2 font-mono text-xs text-primary">
+              <div className="rounded bg-surface-subtle px-2.5 py-1.5">
+                <span className="block text-[10px] text-muted">LATITUDE</span>
                 {gps.lat?.toFixed(6)}
               </div>
-              <div className="rounded bg-slate-950/80 px-2.5 py-1.5">
-                <span className="block text-[10px] text-slate-400">LONGITUDE</span>
+              <div className="rounded bg-surface-subtle px-2.5 py-1.5">
+                <span className="block text-[10px] text-muted">LONGITUDE</span>
                 {gps.lng?.toFixed(6)}
               </div>
             </div>
 
             {gps.capturedOfflineAt && (
-              <p className="mt-2 font-mono text-[11px] text-slate-300">
+              <p className="mt-2 font-mono text-[11px] text-secondary">
                 Captured offline at: {new Date(gps.capturedOfflineAt).toLocaleString()}
               </p>
             )}
 
             {isWeakAccuracy && (
-              <div className="mt-3 space-y-2 border-t border-rose-500/40 pt-2.5">
-                <p className="text-xs font-semibold text-rose-100">
+              <div className="mt-3 space-y-2 border-t border-rose-300 dark:border-rose-500/40 pt-2.5">
+                <p className="text-xs font-semibold text-rose-800 dark:text-rose-100">
                   GPS accuracy is {accuracyM?.toFixed(0)} m (exceeds 50 m limit). Step away from
                   roofs or tall buildings and tap &ldquo;Re-lock High-Accuracy GPS&rdquo;.
                 </p>
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-rose-400/50 bg-slate-950/70 px-3 py-2 text-xs font-medium text-rose-100">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-rose-300 dark:border-rose-400/50 bg-surface-subtle px-3 py-2 text-xs font-medium text-rose-800 dark:text-rose-100">
                   <input
                     type="checkbox"
                     checked={overrideLowAccuracy}
@@ -281,16 +281,16 @@ export function Step1GpsRing({
           <button
             type="button"
             onClick={() => setShowManual((v) => !v)}
-            className="text-xs font-semibold text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white"
+            className="text-xs font-semibold text-secondary underline decoration-slate-600 underline-offset-4 hover:text-primary"
           >
             {showManual ? "Hide manual GPS entry" : "GPS blocked indoors? Enter coordinates manually"}
           </button>
 
           {showManual && (
-            <div className="mt-2.5 space-y-2.5 rounded-lg border border-slate-700 bg-slate-950 p-3">
+            <div className="mt-2.5 space-y-2.5 rounded-lg border border-edge-strong bg-surface-input p-3">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="scout-manual-lat" className="block text-[11px] font-semibold text-slate-300">
+                  <label htmlFor="scout-manual-lat" className="block text-[11px] font-semibold text-secondary">
                     Latitude
                   </label>
                   <input
@@ -299,11 +299,11 @@ export function Step1GpsRing({
                     step="0.000001"
                     value={manualLat}
                     onChange={(e) => setManualLat(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 font-mono text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-edge-strong bg-surface px-3 font-mono text-sm text-primary focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="scout-manual-lng" className="block text-[11px] font-semibold text-slate-300">
+                  <label htmlFor="scout-manual-lng" className="block text-[11px] font-semibold text-secondary">
                     Longitude
                   </label>
                   <input
@@ -312,14 +312,14 @@ export function Step1GpsRing({
                     step="0.000001"
                     value={manualLng}
                     onChange={(e) => setManualLng(e.target.value)}
-                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 font-mono text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 min-h-11 w-full rounded-lg border border-edge-strong bg-surface px-3 font-mono text-sm text-primary focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleApplyManual}
-                className="min-h-11 w-full rounded-lg bg-slate-800 px-3 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-slate-700"
+                className="min-h-11 w-full rounded-lg bg-surface-subtle px-3 text-xs font-bold text-emerald-800 dark:text-emerald-300 ring-1 ring-emerald-500/40 hover:bg-surface-hover"
               >
                 Use These Coordinates
               </button>
@@ -329,9 +329,9 @@ export function Step1GpsRing({
       </section>
 
       {/* Plot Label & Address */}
-      <section className="space-y-3 rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="space-y-3 rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div>
-          <label htmlFor="scout-site-name" className="block text-xs font-bold uppercase tracking-wide text-slate-200">
+          <label htmlFor="scout-site-name" className="block text-xs font-bold uppercase tracking-wide text-primary">
             Plot / Landmark Name *
           </label>
           <input
@@ -340,11 +340,11 @@ export function Step1GpsRing({
             placeholder="e.g., Mwiki Stage Corner Vacant Plot"
             value={siteName}
             onChange={(e) => onSiteNameChange(e.target.value)}
-            className="mt-1.5 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3.5 text-base font-medium text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="mt-1.5 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3.5 text-base font-medium text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
           />
         </div>
         <div>
-          <label htmlFor="scout-address-desc" className="block text-xs font-bold uppercase tracking-wide text-slate-200">
+          <label htmlFor="scout-address-desc" className="block text-xs font-bold uppercase tracking-wide text-primary">
             Street / Landmark Directions
           </label>
           <input
@@ -353,23 +353,23 @@ export function Step1GpsRing({
             placeholder="e.g., 80m east of Naivas opposite KPLC pole"
             value={addressDescription}
             onChange={(e) => onAddressChange(e.target.value)}
-            className="mt-1.5 min-h-12 w-full rounded-lg border-2 border-slate-600 bg-slate-950 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="mt-1.5 min-h-12 w-full rounded-lg border-2 border-edge-strong bg-surface-input px-3.5 text-sm text-primary placeholder:text-faint focus:border-emerald-400 focus:outline-none"
           />
         </div>
       </section>
 
       {/* Search Ring Picker (Offline-Cached) */}
-      <section className="rounded-xl border-2 border-slate-700 bg-slate-900 p-4">
+      <section className="rounded-xl border-2 border-edge-strong bg-surface p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-white">Assign Search Ring</h3>
-            <p className="text-xs text-slate-300">
+            <h3 className="text-sm font-bold text-primary">Assign Search Ring</h3>
+            <p className="text-xs text-secondary">
               {rings.length > 0
                 ? "Sorted nearest to your locked GPS pin (cached for offline use)."
                 : "No rings cached yet — server will auto-match nearest ring on sync."}
             </p>
           </div>
-          <MapPin className="h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" />
+          <MapPin className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
         </div>
 
         {sortedRings.length > 0 && (
@@ -386,21 +386,21 @@ export function Step1GpsRing({
                   onClick={() => onSelectRing(ring.id, `${ring.ring_code} — ${ring.name}`)}
                   className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition ${
                     selected
-                      ? "border-emerald-400 bg-emerald-950/60 text-white"
-                      : "border-slate-700 bg-slate-950 text-slate-200 hover:border-slate-500"
+                      ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 text-primary"
+                      : "border-edge-strong bg-surface-input text-primary hover:border-edge-strong"
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-extrabold text-emerald-300">
+                      <span className="font-mono text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
                         {ring.ring_code}
                       </span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-300">
+                      <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-[10px] font-bold uppercase text-secondary">
                         {ring.status}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-sm font-bold text-white">{ring.name}</p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="mt-0.5 truncate text-sm font-bold text-primary">{ring.name}</p>
+                    <p className="text-[11px] text-muted">
                       {ring.city_county} · Radius {ring.radius_meters} m
                     </p>
                   </div>
@@ -408,7 +408,7 @@ export function Step1GpsRing({
                     {ring.distM !== null && (
                       <span
                         className={`block font-mono text-xs font-bold ${
-                          insideRing ? "text-emerald-300" : "text-slate-300"
+                          insideRing ? "text-emerald-800 dark:text-emerald-300" : "text-secondary"
                         }`}
                       >
                         {ring.distM >= 1000
@@ -417,7 +417,7 @@ export function Step1GpsRing({
                       </span>
                     )}
                     {insideRing && (
-                      <span className="mt-0.5 inline-block rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="mt-0.5 inline-block rounded bg-emerald-50 dark:bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                         IN RING
                       </span>
                     )}

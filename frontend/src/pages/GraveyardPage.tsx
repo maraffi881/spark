@@ -57,13 +57,13 @@ export function GraveyardPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 lg:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-edge pb-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-rose-400">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-rose-700 dark:text-rose-400">
             Institutional Memory & 50 m Proximity Guard
           </p>
-          <h1 className="mt-0.5 text-xl font-bold text-white">Rejected / Graveyard Layer</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="mt-0.5 text-xl font-bold text-primary">Rejected / Graveyard Layer</h1>
+          <p className="mt-1 text-xs text-muted">
             Disqualified plots remain geospatially pinned to trigger automatic 50 m proximity alerts
             for scouts, and can be reopened if transformer capacity or rent terms change.
           </p>
@@ -72,7 +72,7 @@ export function GraveyardPage() {
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-edge-strong bg-surface px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -85,10 +85,10 @@ export function GraveyardPage() {
           <button
             type="button"
             onClick={() => setReasonFilter("ALL")}
-            className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+            className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium ${
               reasonFilter === "ALL"
-                ? "border-rose-400 bg-rose-500/20 text-rose-200"
-                : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                ? "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200"
+                : "border-edge bg-surface text-muted hover:bg-surface-hover hover:text-primary"
             }`}
           >
             All Graveyard Lots ({lots.length})
@@ -98,10 +98,10 @@ export function GraveyardPage() {
               key={code}
               type="button"
               onClick={() => setReasonFilter(code)}
-              className={`rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium ${
+              className={`cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium ${
                 reasonFilter === code
-                  ? "border-rose-400 bg-rose-500/20 text-rose-200"
-                  : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                  ? "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-400 dark:bg-rose-500/20 dark:text-rose-200"
+                  : "border-edge bg-surface text-muted hover:bg-surface-hover hover:text-primary"
               }`}
             >
               {code} ({count})
@@ -127,31 +127,31 @@ export function GraveyardPage() {
             return (
               <article
                 key={lot.id}
-                className="flex flex-col justify-between rounded-lg border border-rose-500/30 bg-slate-900/75 p-4"
+                className="flex flex-col justify-between rounded-xl border border-rose-200 bg-surface p-4 shadow-xs dark:border-rose-500/30 dark:shadow-none"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Skull className="h-4 w-4 text-rose-400" />
+                        <Skull className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                         <Link
                           to={`/candidates/${lot.id}`}
-                          className="font-mono text-xs font-bold text-rose-300 hover:underline"
+                          className="font-mono text-xs font-bold text-rose-700 hover:underline dark:text-rose-300"
                         >
                           {lot.candidate_code}
                         </Link>
                         {ring && (
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-[11px] text-faint">
                             · {ring.ring_code}
                           </span>
                         )}
                       </div>
-                      <h2 className="mt-1 text-base font-semibold text-white">{lot.name}</h2>
-                      <p className="text-xs text-slate-400">
+                      <h2 className="mt-1 text-base font-semibold text-primary">{lot.name}</h2>
+                      <p className="text-xs text-muted">
                         {lot.address_description ?? "No address notes"}
                       </p>
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                    <span className="shrink-0 font-mono text-[11px] text-muted">
                       {formatShortDate(lot.rejected_at)}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export function GraveyardPage() {
                     {(lot.graveyard_reason_codes ?? []).map((code) => (
                       <span
                         key={code}
-                        className="rounded border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-200"
+                        className="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200"
                       >
                         {code}
                       </span>
@@ -169,12 +169,12 @@ export function GraveyardPage() {
                   </div>
 
                   {lot.graveyard_notes && (
-                    <p className="mt-3 rounded border border-slate-800 bg-slate-950/80 p-2.5 text-xs text-slate-300">
+                    <p className="mt-3 rounded-lg border border-edge bg-surface-subtle/60 p-2.5 text-xs text-secondary">
                       {lot.graveyard_notes}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap gap-4 font-mono text-[11px] text-slate-400">
+                  <div className="mt-3 flex flex-wrap gap-4 font-mono text-[11px] text-muted">
                     <span>
                       GPS: {lot.lat.toFixed(4)}, {lot.lng.toFixed(4)}
                     </span>
@@ -187,18 +187,18 @@ export function GraveyardPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-3">
                   <div className="flex gap-2">
                     <Link
                       to={`/?lat=${lot.lat}&lng=${lot.lng}`}
-                      className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50"
+                      className="inline-flex items-center gap-1 rounded border border-edge-strong bg-surface-input px-2.5 py-1 text-xs font-medium text-secondary hover:border-emerald-500/60 hover:text-primary"
                     >
-                      <MapPin className="h-3.5 w-3.5 text-rose-400" />
+                      <MapPin className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                       Show on Map
                     </Link>
                     <Link
                       to={`/candidates/${lot.id}`}
-                      className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-300 hover:text-white"
+                      className="rounded border border-edge-strong bg-surface-input px-2.5 py-1 text-xs font-medium text-secondary hover:text-primary"
                     >
                       Inspect Record
                     </Link>
@@ -208,7 +208,7 @@ export function GraveyardPage() {
                     <button
                       type="button"
                       onClick={() => setReopenTarget(lot)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-950/40 px-3 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-950/80"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-950/80"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Reopen Lot

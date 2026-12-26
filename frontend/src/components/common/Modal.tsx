@@ -35,7 +35,8 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+      style={{ backgroundColor: "var(--modal-backdrop)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -44,21 +45,22 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-lg border border-slate-700 bg-slate-900 shadow-2xl`}
+        style={{ boxShadow: "var(--modal-shadow)" }}
+        className={`w-full ${maxWidthClass} rounded-xl border border-edge-strong bg-surface`}
       >
-        <div className="flex items-start justify-between border-b border-slate-800 px-5 py-4">
+        <div className="flex items-start justify-between border-b border-edge px-5 py-4">
           <div>
-            <h2 id="modal-title" className="text-base font-semibold text-white">
+            <h2 id="modal-title" className="text-base font-semibold text-primary">
               {title}
             </h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="cursor-pointer rounded p-1 text-muted hover:bg-surface-hover hover:text-primary focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
             <X className="h-4 w-4" />
           </button>

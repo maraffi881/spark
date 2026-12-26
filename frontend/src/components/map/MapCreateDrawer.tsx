@@ -260,10 +260,11 @@ export function MapCreateDrawer({
   return (
     <aside
       aria-label={mode === "drop_pin" ? "Drop new candidate pin" : "Create search ring"}
-      className="absolute right-0 top-0 z-20 flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-slate-950/96 shadow-2xl backdrop-blur-md"
+      style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--modal-shadow)" }}
+      className="absolute right-0 top-0 z-20 flex h-full w-full max-w-md flex-col border-l border-edge backdrop-blur-md"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+      <div className="flex items-center justify-between border-b border-edge px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
           {mode === "drop_pin" ? (
             <>
               <MapPin className="h-4 w-4" />
@@ -280,7 +281,7 @@ export function MapCreateDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close creation drawer"
-          className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="cursor-pointer rounded p-1 text-muted hover:bg-surface-hover hover:text-primary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -291,8 +292,8 @@ export function MapCreateDrawer({
         <div
           className={`rounded-md border p-3 text-xs ${
             pickedCoords
-              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-100"
-              : "border-amber-500/40 bg-amber-950/30 text-amber-100"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-950/30 dark:text-emerald-100"
+              : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100"
           }`}
         >
           <div className="flex items-center gap-2 font-semibold">
@@ -302,7 +303,7 @@ export function MapCreateDrawer({
               : "Click anywhere on the map to drop pin"}
           </div>
           {pickedCoords && (
-            <p className="mt-1 font-mono text-[11px] text-emerald-300">
+            <p className="mt-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
               Lat {pickedCoords.lat.toFixed(6)}, Lng {pickedCoords.lng.toFixed(6)}
             </p>
           )}
@@ -312,24 +313,27 @@ export function MapCreateDrawer({
         {pickedCoords && liveGraveyardHits.length > 0 && (
           <div
             role="alert"
-            className="rounded-md border border-rose-500/60 bg-rose-950/60 p-3 text-xs text-rose-100"
+            className="rounded-md border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-100"
           >
-            <div className="flex items-center gap-1.5 font-bold text-rose-200">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+            <div className="flex items-center gap-1.5 font-bold text-rose-900 dark:text-rose-200">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               50 m Graveyard Proximity Warning ({liveGraveyardHits.length} hit
               {liveGraveyardHits.length > 1 ? "s" : ""})
             </div>
-            <p className="mt-1 text-[11px] text-rose-200/90">
+            <p className="mt-1 text-[11px] text-rose-800/90 dark:text-rose-200/90">
               This coordinate sits within 50 m of a previously rejected plot. Verify underlying
               facts have changed before spending scouting/TSS budget:
             </p>
             <ul className="mt-2 space-y-1.5">
               {liveGraveyardHits.map((hit) => (
-                <li key={hit.code} className="rounded bg-rose-950/80 p-2 text-[11px]">
-                  <div className="font-mono font-semibold text-white">
+                <li
+                  key={hit.code}
+                  className="rounded bg-white/80 p-2 text-[11px] dark:bg-rose-950/80"
+                >
+                  <div className="font-mono font-semibold text-primary">
                     {hit.code} ({Math.round(hit.distanceM)} m) — {hit.name}
                   </div>
-                  <div className="mt-0.5 text-rose-300">
+                  <div className="mt-0.5 text-rose-700 dark:text-rose-300">
                     {hit.reasons.join(", ")} · Rejected {formatShortDate(hit.rejectedAt)}
                   </div>
                 </li>
@@ -344,15 +348,15 @@ export function MapCreateDrawer({
             role={hasCannibalization ? "alert" : "status"}
             className={`rounded-md border p-3 text-xs ${
               hasCannibalization
-                ? "border-amber-500/60 bg-amber-950/50 text-amber-100"
-                : "border-emerald-500/35 bg-emerald-950/25 text-emerald-200"
+                ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/50 dark:text-amber-100"
+                : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-950/25 dark:text-emerald-200"
             }`}
           >
             <div className="flex items-center gap-1.5 font-semibold">
               {hasCannibalization ? (
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               )}
               {hasCannibalization
                 ? `Cannibalization Warning (within ${formatDistance(bufferMeters)} buffer)`
@@ -364,12 +368,12 @@ export function MapCreateDrawer({
               </p>
             )}
             {liveCannibalization.stationConflicts.map((s) => (
-              <p key={s.id} className="mt-1 font-mono text-[11px] text-amber-200">
+              <p key={s.id} className="mt-1 font-mono text-[11px] text-amber-800 dark:text-amber-200">
                 • Station {s.id} ({s.status}): {formatDistance(s.distanceM)}
               </p>
             ))}
             {liveCannibalization.ringConflicts.map((r) => (
-              <p key={r.code} className="mt-1 font-mono text-[11px] text-amber-200">
+              <p key={r.code} className="mt-1 font-mono text-[11px] text-amber-800 dark:text-amber-200">
                 • Active Ring {r.code} ({r.status}): {formatDistance(r.distanceM)}
               </p>
             ))}
@@ -379,11 +383,13 @@ export function MapCreateDrawer({
         {error && <ErrorBanner message={error} />}
 
         {createdNotice && (
-          <div className="rounded-md border border-emerald-500/45 bg-emerald-950/40 p-3 text-xs text-emerald-100">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-500/45 dark:bg-emerald-950/40 dark:text-emerald-100">
             <p className="font-semibold">{createdNotice.title}</p>
-            <p className="mt-0.5 text-emerald-200/90">{createdNotice.detail}</p>
+            <p className="mt-0.5 text-emerald-800/90 dark:text-emerald-200/90">
+              {createdNotice.detail}
+            </p>
             {createdNotice.warnings && createdNotice.warnings.length > 0 && (
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-amber-200">
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px] text-amber-800 dark:text-amber-200">
                 {createdNotice.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
@@ -393,7 +399,7 @@ export function MapCreateDrawer({
               <button
                 type="button"
                 onClick={() => navigate(createdNotice.link!)}
-                className="mt-2 inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-500"
+                className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500"
               >
                 Open Workspace →
               </button>
@@ -405,7 +411,7 @@ export function MapCreateDrawer({
         {mode === "drop_pin" && (
           <form onSubmit={handleSubmitCandidate} className="space-y-3">
             <div>
-              <label htmlFor="pin-ring" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="pin-ring" className="block text-xs font-medium text-secondary">
                 Parent Search Ring *
               </label>
               <select
@@ -413,7 +419,7 @@ export function MapCreateDrawer({
                 required
                 value={searchRingId}
                 onChange={(e) => setSearchRingId(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary focus:border-emerald-500 focus:outline-none"
               >
                 {rings.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -425,7 +431,7 @@ export function MapCreateDrawer({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="pin-code" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="pin-code" className="block text-xs font-medium text-secondary">
                   Candidate Code *
                 </label>
                 <input
@@ -434,11 +440,11 @@ export function MapCreateDrawer({
                   required
                   value={candCode}
                   onChange={(e) => setCandCode(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="pin-area" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="pin-area" className="block text-xs font-medium text-secondary">
                   Usable Area (m²)
                 </label>
                 <input
@@ -448,13 +454,13 @@ export function MapCreateDrawer({
                   value={usableArea}
                   onChange={(e) => setUsableArea(e.target.value)}
                   placeholder="380"
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="pin-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="pin-name" className="block text-xs font-medium text-secondary">
                 Site / Plot Name *
               </label>
               <input
@@ -464,12 +470,12 @@ export function MapCreateDrawer({
                 value={candName}
                 onChange={(e) => setCandName(e.target.value)}
                 placeholder="e.g. Kasarani Clayworks Corner Plot"
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="pin-rent" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="pin-rent" className="block text-xs font-medium text-secondary">
                 Asking Monthly Rent (KES)
               </label>
               <input
@@ -479,12 +485,12 @@ export function MapCreateDrawer({
                 value={askingRent}
                 onChange={(e) => setAskingRent(e.target.value)}
                 placeholder="90000"
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="pin-address" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="pin-address" className="block text-xs font-medium text-secondary">
                 Location / Access Description
               </label>
               <textarea
@@ -493,14 +499,14 @@ export function MapCreateDrawer({
                 value={addressDesc}
                 onChange={(e) => setAddressDesc(e.target.value)}
                 placeholder="Road frontage, nearby landmark, transformer visibility..."
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || !pickedCoords}
-              className="w-full rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
             >
               {submitting ? "Creating Candidate..." : "Create Candidate Pin"}
             </button>
@@ -512,7 +518,7 @@ export function MapCreateDrawer({
           <form onSubmit={handleSubmitRing} className="space-y-3">
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="ring-code" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="ring-code" className="block text-xs font-medium text-secondary">
                   Ring Code *
                 </label>
                 <input
@@ -521,11 +527,11 @@ export function MapCreateDrawer({
                   required
                   value={ringCode}
                   onChange={(e) => setRingCode(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="ring-city" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="ring-city" className="block text-xs font-medium text-secondary">
                   City / County *
                 </label>
                 <input
@@ -534,13 +540,13 @@ export function MapCreateDrawer({
                   required
                   value={cityCounty}
                   onChange={(e) => setCityCounty(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="ring-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="ring-name" className="block text-xs font-medium text-secondary">
                 Search Ring Name *
               </label>
               <input
@@ -550,16 +556,18 @@ export function MapCreateDrawer({
                 value={ringName}
                 onChange={(e) => setRingName(e.target.value)}
                 placeholder="e.g. Embakasi Pipeline Outering Ring"
-                className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs">
-                <label htmlFor="ring-radius" className="font-medium text-slate-300">
+                <label htmlFor="ring-radius" className="font-medium text-secondary">
                   Search Radius
                 </label>
-                <span className="font-mono text-emerald-400">{radiusMeters} m</span>
+                <span className="font-mono text-emerald-700 dark:text-emerald-400">
+                  {radiusMeters} m
+                </span>
               </div>
               <input
                 id="ring-radius"
@@ -569,16 +577,18 @@ export function MapCreateDrawer({
                 step={50}
                 value={radiusMeters}
                 onChange={(e) => onRadiusChange(Number(e.target.value))}
-                className="mt-1 w-full accent-emerald-500"
+                className="mt-1 w-full accent-emerald-600 dark:accent-emerald-500"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs">
-                <label htmlFor="ring-buffer" className="font-medium text-slate-300">
+                <label htmlFor="ring-buffer" className="font-medium text-secondary">
                   Cannibalization Buffer
                 </label>
-                <span className="font-mono text-amber-400">{formatDistance(bufferMeters)}</span>
+                <span className="font-mono text-amber-700 dark:text-amber-400">
+                  {formatDistance(bufferMeters)}
+                </span>
               </div>
               <input
                 id="ring-buffer"
@@ -594,14 +604,14 @@ export function MapCreateDrawer({
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="ring-priority" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="ring-priority" className="block text-xs font-medium text-secondary">
                   Priority Rank (1–5)
                 </label>
                 <select
                   id="ring-priority"
                   value={priorityRank}
                   onChange={(e) => setPriorityRank(Number(e.target.value))}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 >
                   {[1, 2, 3, 4, 5].map((p) => (
                     <option key={p} value={p}>
@@ -611,7 +621,7 @@ export function MapCreateDrawer({
                 </select>
               </div>
               <div>
-                <label htmlFor="ring-rent-cap" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="ring-rent-cap" className="block text-xs font-medium text-secondary">
                   Rent Cap (KES/mo)
                 </label>
                 <input
@@ -620,7 +630,7 @@ export function MapCreateDrawer({
                   min={0}
                   value={rentCap}
                   onChange={(e) => setRentCap(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-2.5 py-2 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -628,7 +638,7 @@ export function MapCreateDrawer({
             <button
               type="submit"
               disabled={submitting || !pickedCoords}
-              className="w-full rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+              className="w-full cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
             >
               {submitting ? "Creating Search Ring..." : "Create Search Ring (Proposed)"}
             </button>

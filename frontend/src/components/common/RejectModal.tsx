@@ -82,10 +82,10 @@ export function RejectModal({
         {error && <ErrorBanner message={error} />}
 
         <div>
-          <span className="block text-xs font-semibold uppercase tracking-wide text-slate-300">
+          <span className="block text-xs font-semibold uppercase tracking-wide text-secondary">
             Structured Reason Codes *
           </span>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <p className="mt-0.5 text-xs text-muted">
             Select all knockout, technical, or commercial reasons that disqualified this plot.
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -96,10 +96,10 @@ export function RejectModal({
                   key={item.code}
                   type="button"
                   onClick={() => toggleCode(item.code)}
-                  className={`rounded border px-2.5 py-1 text-xs font-medium transition ${
+                  className={`cursor-pointer rounded border px-2.5 py-1 text-xs font-medium transition ${
                     active
-                      ? "border-rose-400 bg-rose-500/20 text-rose-200"
-                      : "border-slate-700 bg-slate-800/70 text-slate-300 hover:border-slate-500"
+                      ? "border-rose-400 bg-rose-50 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200"
+                      : "border-edge-strong bg-surface-subtle text-secondary hover:border-slate-400 dark:hover:border-slate-500"
                   }`}
                 >
                   {item.label}
@@ -112,7 +112,7 @@ export function RejectModal({
         <div>
           <label
             htmlFor="custom-reason-code"
-            className="block text-xs font-medium text-slate-300"
+            className="block text-xs font-medium text-secondary"
           >
             Additional Custom Code (Optional)
           </label>
@@ -122,12 +122,12 @@ export function RejectModal({
             value={customCode}
             onChange={(e) => setCustomCode(e.target.value)}
             placeholder="e.g. NEIGHBOR_OPPOSITION"
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 font-mono text-xs text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="graveyard-notes" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="graveyard-notes" className="block text-xs font-medium text-secondary">
             Field / Commercial Evidence Notes *
           </label>
           <textarea
@@ -137,15 +137,15 @@ export function RejectModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Document exact site evidence (e.g., stormwater pooling, KeNHA road setback, landlord asking 180k KES non-negotiable) so future scouts avoid repeating work..."
-            className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-edge-strong bg-surface-input px-3 py-2 text-sm text-primary placeholder:text-faint focus:border-emerald-500 focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+        <div className="flex items-center justify-end gap-2 border-t border-edge pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            className="cursor-pointer rounded-md border border-edge-strong bg-surface-subtle px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary"
           >
             Cancel
           </button>

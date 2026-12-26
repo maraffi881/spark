@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AppShell } from "./components/layout/AppShell";
 import { LoginScreen } from "./components/layout/LoginScreen";
 import { CandidateDetailPage } from "./pages/CandidateDetailPage";
@@ -17,10 +18,10 @@ function AuthenticatedRouter() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-slate-300">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-secondary">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-          <p className="font-mono text-xs text-slate-400">Connecting to VoltBay Site Planner API...</p>
+          <p className="font-mono text-xs text-muted">Connecting to VoltBay Site Planner API...</p>
         </div>
       </div>
     );
@@ -56,11 +57,13 @@ function AuthenticatedRouter() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Routes>
-        <Route path="/scout/*" element={<ScoutPwaPage />} />
-        <Route path="/*" element={<AuthenticatedRouter />} />
-      </Routes>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <Routes>
+          <Route path="/scout/*" element={<ScoutPwaPage />} />
+          <Route path="/*" element={<AuthenticatedRouter />} />
+        </Routes>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

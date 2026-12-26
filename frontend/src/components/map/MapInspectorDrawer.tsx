@@ -144,37 +144,38 @@ export function MapInspectorDrawer({
   return (
     <aside
       aria-label="Map feature inspector"
-      className="absolute right-0 top-0 z-20 flex h-full w-full max-w-md flex-col border-l border-slate-800 bg-slate-950/96 shadow-2xl backdrop-blur-md"
+      style={{ backgroundColor: "var(--overlay-bg)", boxShadow: "var(--modal-shadow)" }}
+      className="absolute right-0 top-0 z-20 flex h-full w-full max-w-md flex-col border-l border-edge backdrop-blur-md"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <div className="flex items-center justify-between border-b border-edge px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
           {selection.layer === "search_rings" && (
             <>
-              <CircleDot className="h-3.5 w-3.5 text-emerald-400" />
+              <CircleDot className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               Search Ring Inspector
             </>
           )}
           {selection.layer === "active_candidates" && (
             <>
-              <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+              <MapPin className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               Candidate Lot Inspector
             </>
           )}
           {selection.layer === "graveyard_lots" && (
             <>
-              <Skull className="h-3.5 w-3.5 text-rose-400" />
+              <Skull className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
               Graveyard Lot Inspector
             </>
           )}
           {selection.layer === "demand_leads" && (
             <>
-              <Zap className="h-3.5 w-3.5 text-sky-400" />
+              <Zap className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               Demand Lead Signal
             </>
           )}
           {selection.layer === "operational_sites" && (
             <>
-              <Zap className="h-3.5 w-3.5 text-emerald-400" />
+              <Zap className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               Operational Station (Mirror)
             </>
           )}
@@ -183,7 +184,7 @@ export function MapInspectorDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close inspector"
-          className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="cursor-pointer rounded p-1 text-muted hover:bg-surface-hover hover:text-primary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -198,13 +199,13 @@ export function MapInspectorDrawer({
           <>
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-emerald-400">
+                <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                   {ringDetail.ring_code}
                 </span>
                 <RingStatusBadge status={ringDetail.status} />
               </div>
-              <h2 className="mt-1 text-base font-bold text-white">{ringDetail.name}</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="mt-1 text-base font-bold text-primary">{ringDetail.name}</h2>
+              <p className="text-xs text-muted">
                 {ringDetail.city_county}, {ringDetail.country_code} · Priority P
                 {ringDetail.priority_rank}
               </p>
@@ -215,15 +216,15 @@ export function MapInspectorDrawer({
               <div
                 className={`rounded-md border p-3 text-xs ${
                   ringDetail.cannibalization_check.has_conflict
-                    ? "border-amber-500/45 bg-amber-950/40 text-amber-200"
-                    : "border-emerald-500/35 bg-emerald-950/30 text-emerald-200"
+                    ? "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-200"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-950/30 dark:text-emerald-200"
                 }`}
               >
                 <div className="flex items-center gap-1.5 font-semibold">
                   {ringDetail.cannibalization_check.has_conflict ? (
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                   ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   )}
                   {ringDetail.cannibalization_check.has_conflict
                     ? "Cannibalization Overlap Detected"
@@ -250,27 +251,27 @@ export function MapInspectorDrawer({
             )}
 
             <dl className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <dt className="text-[11px] text-slate-400">Ring Radius</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                <dt className="text-[11px] text-muted">Ring Radius</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-primary">
                   {formatDistance(ringDetail.radius_meters)}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <dt className="text-[11px] text-slate-400">Target Rent Cap</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                <dt className="text-[11px] text-muted">Target Rent Cap</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-primary">
                   {formatCurrency(ringDetail.target_monthly_rent_cap, ringDetail.currency_code)}/mo
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <dt className="text-[11px] text-slate-400">Center GPS</dt>
-                <dd className="mt-0.5 font-mono text-[11px] text-slate-200">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                <dt className="text-[11px] text-muted">Center GPS</dt>
+                <dd className="mt-0.5 font-mono text-[11px] text-secondary">
                   {ringDetail.center_lat.toFixed(4)}, {ringDetail.center_lng.toFixed(4)}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                <dt className="text-[11px] text-slate-400">Linked Leads / Lots</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                <dt className="text-[11px] text-muted">Linked Leads / Lots</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-primary">
                   {ringDetail.demand_lead_ids.length} leads · {ringCandidates.length} lots
                 </dd>
               </div>
@@ -283,7 +284,7 @@ export function MapInspectorDrawer({
                   type="button"
                   disabled={approving}
                   onClick={() => void handleApproveRing()}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {approving ? "Approving..." : "Approve Ring"}
@@ -291,7 +292,7 @@ export function MapInspectorDrawer({
               )}
               <Link
                 to={`/rings/${ringDetail.id}/compare`}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 hover:border-emerald-500/50 hover:text-emerald-300"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-edge-strong bg-surface px-3 py-2 text-xs font-semibold text-primary hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300"
               >
                 <GitCompare className="h-3.5 w-3.5" />
                 Compare Candidates
@@ -300,11 +301,13 @@ export function MapInspectorDrawer({
 
             {/* Candidates in this ring */}
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Candidates in Ring ({ringCandidates.length})
               </h3>
               {ringCandidates.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-500">No candidates scouted inside this ring yet.</p>
+                <p className="mt-2 text-xs text-faint">
+                  No candidates scouted inside this ring yet.
+                </p>
               ) : (
                 <ul className="mt-2 space-y-2">
                   {ringCandidates.map((c) => {
@@ -313,18 +316,18 @@ export function MapInspectorDrawer({
                       <li key={c.id}>
                         <Link
                           to={`/candidates/${c.id}`}
-                          className="block rounded-md border border-slate-800 bg-slate-900/70 p-2.5 transition hover:border-emerald-500/50"
+                          className="block rounded-lg border border-edge bg-surface p-2.5 transition hover:border-emerald-500/60 hover:bg-surface-hover"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold text-white">
+                            <span className="font-mono text-xs font-semibold text-primary">
                               {c.candidate_code}
                             </span>
                             <DecisionTierPill tier={c.decision_tier} size="xs" />
                           </div>
-                          <p className="mt-0.5 truncate text-xs text-slate-300">{c.name}</p>
-                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                          <p className="mt-0.5 truncate text-xs text-secondary">{c.name}</p>
+                          <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted">
                             <StageBadge stage={c.stage} />
-                            <span className="font-mono font-semibold text-slate-200">
+                            <span className="font-mono font-semibold text-primary">
                               {score !== null ? `${score.toFixed(1)} pts` : "Unscored"}
                             </span>
                           </div>
@@ -345,14 +348,14 @@ export function MapInspectorDrawer({
             <>
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-emerald-400">
+                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                     {candidateDetail.candidate_code}
                   </span>
                   <DecisionTierPill tier={candidateDetail.decision_tier} />
                 </div>
-                <h2 className="mt-1 text-base font-bold text-white">{candidateDetail.name}</h2>
+                <h2 className="mt-1 text-base font-bold text-primary">{candidateDetail.name}</h2>
                 {candidateDetail.address_description && (
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-muted">
                     {candidateDetail.address_description}
                   </p>
                 )}
@@ -360,7 +363,7 @@ export function MapInspectorDrawer({
                   <StageBadge stage={candidateDetail.stage} />
                   <KnockoutStatusBadge status={candidateDetail.knockout_status} />
                   {candidateDetail.is_host_site_partner && (
-                    <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-medium text-cyan-300">
+                    <span className="rounded border border-cyan-200 bg-cyan-50 px-1.5 py-0.5 text-[10px] font-medium text-cyan-800 dark:border-cyan-500/35 dark:bg-cyan-500/10 dark:text-cyan-300">
                       Host Partner
                     </span>
                   )}
@@ -369,18 +372,21 @@ export function MapInspectorDrawer({
 
               {/* 50m Graveyard Warning Banner */}
               {candidateDetail.graveyard_warnings.length > 0 && (
-                <div className="rounded-md border border-rose-500/50 bg-rose-950/50 p-3 text-xs text-rose-200">
-                  <div className="flex items-center gap-1.5 font-semibold text-rose-100">
-                    <AlertTriangle className="h-4 w-4 text-rose-400" />
+                <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 dark:border-rose-500/50 dark:bg-rose-950/50 dark:text-rose-200">
+                  <div className="flex items-center gap-1.5 font-semibold text-rose-900 dark:text-rose-100">
+                    <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                     50 m Graveyard Proximity Warning
                   </div>
                   <div className="mt-1.5 space-y-1.5">
                     {candidateDetail.graveyard_warnings.map((w) => (
-                      <div key={w.candidate_id} className="rounded bg-rose-950/60 p-2 text-[11px]">
-                        <div className="font-mono font-semibold">
+                      <div
+                        key={w.candidate_id}
+                        className="rounded bg-white/80 p-2 text-[11px] dark:bg-rose-950/60"
+                      >
+                        <div className="font-mono font-semibold text-primary">
                           {w.candidate_code} — {Math.round(w.distance_m)} m away
                         </div>
-                        <div className="text-rose-300">
+                        <div className="text-rose-700 dark:text-rose-300">
                           {w.graveyard_reason_codes.join(", ")} · {formatShortDate(w.rejected_at)}
                         </div>
                       </div>
@@ -391,10 +397,10 @@ export function MapInspectorDrawer({
 
               {/* Graveyard Rejection Details */}
               {candidateDetail.stage === "REJECTED_GRAVEYARD" && (
-                <div className="rounded-md border border-rose-500/40 bg-rose-950/35 p-3 text-xs">
-                  <div className="flex items-center justify-between font-semibold text-rose-200">
+                <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs dark:border-rose-500/40 dark:bg-rose-950/35">
+                  <div className="flex items-center justify-between font-semibold text-rose-900 dark:text-rose-200">
                     <span>Rejected to Graveyard</span>
-                    <span className="font-mono text-[11px] text-rose-300">
+                    <span className="font-mono text-[11px] text-rose-700 dark:text-rose-300">
                       {formatShortDate(candidateDetail.rejected_at)}
                     </span>
                   </div>
@@ -402,25 +408,25 @@ export function MapInspectorDrawer({
                     {(candidateDetail.graveyard_reason_codes ?? []).map((code) => (
                       <span
                         key={code}
-                        className="rounded border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-200"
+                        className="rounded border border-rose-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200"
                       >
                         {code}
                       </span>
                     ))}
                   </div>
                   {candidateDetail.graveyard_notes && (
-                    <p className="mt-2 text-slate-300">{candidateDetail.graveyard_notes}</p>
+                    <p className="mt-2 text-secondary">{candidateDetail.graveyard_notes}</p>
                   )}
                 </div>
               )}
 
               {/* Score Summary Card */}
-              <div className="rounded-md border border-slate-800 bg-slate-900/70 p-3">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-3">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] uppercase tracking-wide text-slate-400">
+                  <span className="text-[11px] uppercase tracking-wide text-muted">
                     {candidateDetail.final_score !== null ? "Final Score" : "Provisional Score"}
                   </span>
-                  <span className="font-mono text-lg font-bold text-white tabular-nums">
+                  <span className="font-mono text-lg font-bold text-primary tabular-nums">
                     {toNum(candidateDetail.final_score) !== null
                       ? `${toNum(candidateDetail.final_score)!.toFixed(2)} / 100`
                       : toNum(candidateDetail.provisional_score) !== null
@@ -433,7 +439,7 @@ export function MapInspectorDrawer({
                     pct={toNum(candidateDetail.score_completeness_pct) ?? 0}
                     tier={candidateDetail.decision_tier}
                   />
-                  <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                  <span className="shrink-0 font-mono text-[11px] text-muted">
                     {Math.round(toNum(candidateDetail.score_completeness_pct) ?? 0)}%
                   </span>
                 </div>
@@ -441,37 +447,37 @@ export function MapInspectorDrawer({
 
               {/* Economics & Specs */}
               <dl className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                  <dt className="text-[11px] text-slate-400">3-Yr Cost Delta</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-white">
+                <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                  <dt className="text-[11px] text-muted">3-Yr Cost Delta</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-primary">
                     {formatCurrency(
                       candidateDetail.cost_delta_3yr_local,
                       candidateDetail.currency_code,
                       true
                     )}
                   </dd>
-                  <dd className="font-mono text-[10px] text-slate-400">
+                  <dd className="font-mono text-[10px] text-muted">
                     {formatCurrency(candidateDetail.cost_delta_3yr_usd, "USD")}
                   </dd>
                 </div>
-                <div className="rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                  <dt className="text-[11px] text-slate-400">Asking Rent / Area</dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-white">
+                <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                  <dt className="text-[11px] text-muted">Asking Rent / Area</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-primary">
                     {formatCurrency(
                       candidateDetail.asking_rent_monthly,
                       candidateDetail.currency_code
                     )}
                     /mo
                   </dd>
-                  <dd className="font-mono text-[10px] text-slate-400">
+                  <dd className="font-mono text-[10px] text-muted">
                     {toNum(candidateDetail.usable_area_sqm) !== null
                       ? `${toNum(candidateDetail.usable_area_sqm)} m²`
                       : "Area TBD"}
                   </dd>
                 </div>
-                <div className="col-span-2 rounded border border-slate-800 bg-slate-900/70 p-2.5">
-                  <dt className="text-[11px] text-slate-400">Landlord / Parcel LR</dt>
-                  <dd className="mt-0.5 text-xs font-medium text-slate-200">
+                <div className="col-span-2 rounded-lg border border-edge bg-surface-subtle/60 p-2.5">
+                  <dt className="text-[11px] text-muted">Landlord / Parcel LR</dt>
+                  <dd className="mt-0.5 text-xs font-medium text-primary">
                     {maskLandlordPii(
                       candidateDetail.landlord_org_id
                         ? orgById.get(candidateDetail.landlord_org_id)?.name ?? "Assigned Org"
@@ -479,7 +485,7 @@ export function MapInspectorDrawer({
                       capabilities.isViewer
                     )}
                   </dd>
-                  <dd className="font-mono text-[10px] text-slate-400">
+                  <dd className="font-mono text-[10px] text-muted">
                     LR:{" "}
                     {maskLandlordPii(
                       candidateDetail.parcel_lr_number,
@@ -494,7 +500,7 @@ export function MapInspectorDrawer({
               <div className="space-y-2 pt-1">
                 <Link
                   to={`/candidates/${candidateDetail.id}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 dark:hover:bg-emerald-500"
                 >
                   Open Candidate Workspace
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -506,7 +512,7 @@ export function MapInspectorDrawer({
                     <button
                       type="button"
                       onClick={() => setRejectOpen(true)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-rose-500/40 bg-rose-950/40 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-950/70"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-950/70"
                     >
                       <Skull className="h-3.5 w-3.5" />
                       Move to Graveyard
@@ -518,7 +524,7 @@ export function MapInspectorDrawer({
                     <button
                       type="button"
                       onClick={() => setReopenOpen(true)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-950/70"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-950/70"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Reopen from Graveyard
@@ -532,40 +538,40 @@ export function MapInspectorDrawer({
         {!loading && selection.layer === "demand_leads" && (
           <div className="space-y-3">
             <div>
-              <span className="rounded border border-sky-500/40 bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-sky-300">
+              <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300">
                 {String(selection.properties.source_type ?? "")}
               </span>
-              <h2 className="mt-2 text-base font-bold text-white">
+              <h2 className="mt-2 text-base font-bold text-primary">
                 {String(selection.properties.title ?? "Demand Lead")}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 {String(selection.properties.city_county ?? "")} · Status:{" "}
                 {String(selection.properties.status ?? "")}
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">08:00 Bikes</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">08:00 Bikes</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-primary">
                   {String(selection.properties.bike_count_0800 ?? "—")}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">13:00 Bikes</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">13:00 Bikes</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-primary">
                   {String(selection.properties.bike_count_1300 ?? "—")}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">18:00 Bikes</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">18:00 Bikes</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-primary">
                   {String(selection.properties.bike_count_1800 ?? "—")}
                 </dd>
               </div>
             </dl>
-            <div className="rounded border border-sky-500/30 bg-sky-950/30 p-3 text-xs">
-              <span className="text-slate-400">Estimated Daily Riders: </span>
-              <span className="font-mono text-sm font-bold text-sky-300">
+            <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs dark:border-sky-500/30 dark:bg-sky-950/30">
+              <span className="text-secondary">Estimated Daily Riders: </span>
+              <span className="font-mono text-sm font-bold text-sky-800 dark:text-sky-300">
                 {String(selection.properties.estimated_daily_riders ?? "—")}
               </span>
             </div>
@@ -576,36 +582,36 @@ export function MapInspectorDrawer({
         {!loading && selection.layer === "operational_sites" && (
           <div className="space-y-3">
             <div>
-              <span className="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
+              <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
                 {String(selection.properties.inventory_site_id ?? "")} ·{" "}
                 {String(selection.properties.operational_status ?? "")}
               </span>
-              <h2 className="mt-2 text-base font-bold text-white">
+              <h2 className="mt-2 text-base font-bold text-primary">
                 {String(selection.properties.name ?? "Operational Station")}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Read-only operational mirror synced from Site Inventory / OSS.
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">Bays</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">Bays</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-primary">
                   {String(selection.properties.charging_bays ?? "—")}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">Utilization</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-emerald-300">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">Utilization</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
                   {selection.properties.avg_daily_utilization_pct !== null &&
                   selection.properties.avg_daily_utilization_pct !== undefined
                     ? `${selection.properties.avg_daily_utilization_pct}%`
                     : "—"}
                 </dd>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-900 p-2">
-                <dt className="text-[10px] text-slate-400">Avg kWh/d</dt>
-                <dd className="mt-0.5 font-mono text-sm font-bold text-white">
+              <div className="rounded-lg border border-edge bg-surface-subtle/60 p-2">
+                <dt className="text-[10px] text-muted">Avg kWh/d</dt>
+                <dd className="mt-0.5 font-mono text-sm font-bold text-primary">
                   {String(selection.properties.avg_daily_kwh ?? "—")}
                 </dd>
               </div>

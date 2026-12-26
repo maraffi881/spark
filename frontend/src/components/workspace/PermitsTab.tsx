@@ -61,18 +61,18 @@ const PERMIT_STATUSES: PermitStatus[] = [
 function statusBadgeClass(status: PermitStatus): string {
   switch (status) {
     case "APPROVED":
-      return "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+      return "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
     case "REJECTED":
     case "BLOCKED":
-      return "border-rose-500/45 bg-rose-500/15 text-rose-300";
+      return "border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300";
     case "QUOTED_AWAITING_PAYMENT":
     case "INSPECTION_SCHEDULED":
-      return "border-amber-500/45 bg-amber-500/15 text-amber-300";
+      return "border-amber-300 dark:border-amber-500/45 bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300";
     case "SUBMITTED":
     case "DOCS_PREPARING":
-      return "border-sky-500/40 bg-sky-500/15 text-sky-300";
+      return "border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300";
     default:
-      return "border-slate-700 bg-slate-800 text-slate-300";
+      return "border-edge-strong bg-surface-subtle text-secondary";
   }
 }
 
@@ -241,22 +241,22 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
     <div className="space-y-4">
       {error && <ErrorBanner message={error} />}
       {notice && (
-        <div className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200">
+        <div className="rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200">
           {notice}
         </div>
       )}
 
       {/* Header & Summary Strip */}
-      <section className="space-y-4 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <section className="space-y-4 rounded-lg border border-edge bg-surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-white">
+              <ClipboardCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              <h2 className="text-sm font-semibold text-primary">
                 Regulatory &amp; Utility (DSO) Permits Checklist
               </h2>
             </div>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-muted">
               All mandatory permits must be <strong>APPROVED</strong> before Stage 4B Ready-to-Build
               (NTP) graduation.
             </p>
@@ -268,7 +268,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 type="button"
                 disabled={provisioning}
                 onClick={() => void handleProvision()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/50 bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-900/60 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-50"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 {provisioning ? "Provisioning..." : "Provision Kenya Starter Checklist"}
@@ -286,26 +286,26 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded border border-slate-800 bg-slate-950 p-3">
-            <span className="text-[10px] uppercase text-slate-400">Mandatory NTP Progress</span>
-            <p className="mt-1 flex items-center gap-2 font-mono text-base font-bold text-white">
+          <div className="rounded border border-edge bg-surface-input p-3">
+            <span className="text-[10px] uppercase text-muted">Mandatory NTP Progress</span>
+            <p className="mt-1 flex items-center gap-2 font-mono text-base font-bold text-primary">
               {approvedMandatory.length} / {mandatory.length}
               {mandatory.length > 0 && approvedMandatory.length === mandatory.length ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
               ) : (
-                <AlertCircle className="h-4 w-4 text-amber-400" />
+                <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
               )}
             </p>
           </div>
-          <div className="rounded border border-slate-800 bg-slate-950 p-3">
-            <span className="text-[10px] uppercase text-slate-400">Total Quoted Fees</span>
-            <p className="mt-1 font-mono text-base font-bold text-white">
+          <div className="rounded border border-edge bg-surface-input p-3">
+            <span className="text-[10px] uppercase text-muted">Total Quoted Fees</span>
+            <p className="mt-1 font-mono text-base font-bold text-primary">
               {formatCurrency(totalQuotedFees, candidate.currency_code)}
             </p>
           </div>
-          <div className="rounded border border-slate-800 bg-slate-950 p-3">
-            <span className="text-[10px] uppercase text-slate-400">Open Blockers</span>
-            <p className="mt-1 font-mono text-base font-bold text-amber-300">
+          <div className="rounded border border-edge bg-surface-input p-3">
+            <span className="text-[10px] uppercase text-muted">Open Blockers</span>
+            <p className="mt-1 font-mono text-base font-bold text-amber-900 dark:text-amber-300">
               {permits.filter((p) => p.status !== "APPROVED" && p.blocker_notes).length}
             </p>
           </div>
@@ -313,16 +313,16 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
 
         {/* Permits Table */}
         {permits.length === 0 ? (
-          <div className="rounded-md border border-dashed border-slate-700 bg-slate-950/60 px-4 py-8 text-center text-xs text-slate-400">
+          <div className="rounded-md border border-dashed border-edge-strong bg-surface-subtle px-4 py-8 text-center text-xs text-muted">
             No permit tasks tracked yet. Click{" "}
-            <strong className="text-emerald-300">Provision Kenya Starter Checklist</strong> to
+            <strong className="text-emerald-800 dark:text-emerald-300">Provision Kenya Starter Checklist</strong> to
             create KPLC, EPRA, NEMA, County Zoning/Building/SBP, Public Health, and Fire Safety
             tracks automatically.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-edge">
             <table className="w-full min-w-[780px] text-left text-xs">
-              <thead className="border-b border-slate-800 bg-slate-950 text-[10px] uppercase tracking-wider text-slate-400">
+              <thead className="border-b border-edge bg-surface-input text-[10px] uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-3 py-2.5">Permit / Authority</th>
                   <th className="px-3 py-2.5">Status</th>
@@ -333,17 +333,17 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                   {canEdit && <th className="px-3 py-2.5 text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 bg-slate-900/40">
+              <tbody className="divide-y divide-edge-subtle bg-surface">
                 {permits.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-800/35">
+                  <tr key={p.id} className="hover:bg-surface-hover">
                     <td className="px-3 py-2.5 align-top">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-primary">
                         {PERMIT_CATEGORY_LABELS[p.category] ?? p.category}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                         <span>{p.authority_name}</span>
                         {p.is_mandatory_for_ntp && (
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-amber-300">
+                          <span className="rounded bg-amber-50 dark:bg-amber-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-amber-900 dark:text-amber-300">
                             NTP Gate
                           </span>
                         )}
@@ -363,7 +363,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                           )}`}
                         >
                           {PERMIT_STATUSES.map((st) => (
-                            <option key={st} value={st} className="bg-slate-950 text-white">
+                            <option key={st} value={st} className="bg-surface-input text-primary">
                               {PERMIT_STATUS_LABELS[st]}
                             </option>
                           ))}
@@ -378,15 +378,15 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-slate-200">
+                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-primary">
                       {p.reference_number ?? "—"}
                     </td>
-                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-slate-200">
+                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-primary">
                       {formatCurrency(p.quoted_fee_amount, p.currency_code)}
                     </td>
-                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-slate-300">
+                    <td className="px-3 py-2.5 align-top font-mono text-[11px] text-secondary">
                       {p.approved_at ? (
-                        <span className="text-emerald-300">
+                        <span className="text-emerald-800 dark:text-emerald-300">
                           Approved {formatShortDate(p.approved_at)}
                         </span>
                       ) : (
@@ -398,16 +398,16 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                         <button
                           type="button"
                           onClick={() => void handleDownloadCert(p.certificate_media_id!)}
-                          className="mb-1 inline-flex items-center gap-1 rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 hover:bg-emerald-500/20"
+                          className="mb-1 inline-flex items-center gap-1 rounded border border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
                         >
                           <FileCheck2 className="h-3 w-3" />
                           View Cert
                         </button>
                       )}
                       {p.blocker_notes ? (
-                        <p className="text-amber-200/90">{p.blocker_notes}</p>
+                        <p className="text-amber-900 dark:text-amber-200/90">{p.blocker_notes}</p>
                       ) : (
-                        !p.certificate_media_id && <span className="text-slate-600">—</span>
+                        !p.certificate_media_id && <span className="text-faint">—</span>
                       )}
                     </td>
                     {canEdit && (
@@ -416,7 +416,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+                            className="rounded border border-edge-strong bg-surface px-2 py-1 text-[11px] text-primary hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-300"
                           >
                             Edit
                           </button>
@@ -425,7 +425,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                             disabled={updatingId === p.id}
                             onClick={() => void handleDelete(p.id)}
                             aria-label={`Delete ${PERMIT_CATEGORY_LABELS[p.category]}`}
-                            className="rounded border border-rose-500/35 bg-rose-950/35 p-1 text-rose-300 hover:bg-rose-950/70 disabled:opacity-50"
+                            className="rounded border border-rose-300 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/35 p-1 text-rose-800 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 disabled:opacity-50"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -450,7 +450,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
         <form onSubmit={handleSaveModal} className="space-y-3.5 text-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="p-cat" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-cat" className="block text-[11px] text-muted">
                 Category
               </label>
               <select
@@ -459,7 +459,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 onChange={(e) =>
                   setForm((p) => ({ ...p, category: e.target.value as PermitCategory }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 {PERMIT_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -469,7 +469,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
               </select>
             </div>
             <div>
-              <label htmlFor="p-auth" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-auth" className="block text-[11px] text-muted">
                 Authority Name
               </label>
               <input
@@ -478,11 +478,11 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 required
                 value={form.authority_name ?? ""}
                 onChange={(e) => setForm((p) => ({ ...p, authority_name: e.target.value }))}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               />
             </div>
             <div>
-              <label htmlFor="p-status" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-status" className="block text-[11px] text-muted">
                 Status
               </label>
               <select
@@ -491,7 +491,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 onChange={(e) =>
                   setForm((p) => ({ ...p, status: e.target.value as PermitStatus }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 {PERMIT_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -501,7 +501,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
               </select>
             </div>
             <div>
-              <label htmlFor="p-ref" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-ref" className="block text-[11px] text-muted">
                 Reference / Quote #
               </label>
               <input
@@ -509,11 +509,11 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 type="text"
                 value={form.reference_number ?? ""}
                 onChange={(e) => setForm((p) => ({ ...p, reference_number: e.target.value }))}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="p-fee" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-fee" className="block text-[11px] text-muted">
                 Quoted Fee ({form.currency_code ?? "KES"})
               </label>
               <input
@@ -527,11 +527,11 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                     quoted_fee_amount: e.target.value === "" ? undefined : Number(e.target.value),
                   }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-primary"
               />
             </div>
             <div>
-              <label htmlFor="p-due" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-due" className="block text-[11px] text-muted">
                 Due / Expiry Date
               </label>
               <input
@@ -541,11 +541,11 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 onChange={(e) =>
                   setForm((p) => ({ ...p, due_or_expiry_date: e.target.value }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               />
             </div>
             <div>
-              <label htmlFor="p-sub" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-sub" className="block text-[11px] text-muted">
                 Submitted Date
               </label>
               <input
@@ -553,11 +553,11 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 type="date"
                 value={form.submitted_at ?? ""}
                 onChange={(e) => setForm((p) => ({ ...p, submitted_at: e.target.value }))}
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               />
             </div>
             <div>
-              <label htmlFor="p-cert" className="block text-[11px] text-slate-400">
+              <label htmlFor="p-cert" className="block text-[11px] text-muted">
                 Certificate (Vault PDF)
               </label>
               <select
@@ -566,7 +566,7 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
                 onChange={(e) =>
                   setForm((p) => ({ ...p, certificate_media_id: e.target.value || null }))
                 }
-                className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
               >
                 <option value="">None attached</option>
                 {certMedia.map((m) => (
@@ -578,20 +578,20 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs text-slate-200">
+          <label className="inline-flex items-center gap-2 text-xs text-primary">
             <input
               type="checkbox"
               checked={form.is_mandatory_for_ntp ?? true}
               onChange={(e) =>
                 setForm((p) => ({ ...p, is_mandatory_for_ntp: e.target.checked }))
               }
-              className="rounded border-slate-700 text-emerald-500"
+              className="rounded border-edge-strong text-emerald-500"
             />
             Mandatory for Stage 4B NTP Graduation
           </label>
 
           <div>
-            <label htmlFor="p-blocker" className="block text-[11px] text-slate-400">
+            <label htmlFor="p-blocker" className="block text-[11px] text-muted">
               Blocker / Compliance Notes
             </label>
             <textarea
@@ -599,15 +599,15 @@ export function PermitsTab({ candidate, permits, media, onChanged }: PermitsTabP
               rows={2}
               value={form.blocker_notes ?? ""}
               onChange={(e) => setForm((p) => ({ ...p, blocker_notes: e.target.value }))}
-              className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 text-primary"
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-800 pt-3">
+          <div className="flex justify-end gap-2 border-t border-edge pt-3">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
+              className="rounded border border-edge-strong px-3 py-1.5 text-secondary hover:bg-surface-hover"
             >
               Cancel
             </button>

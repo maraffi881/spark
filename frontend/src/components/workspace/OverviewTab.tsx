@@ -117,16 +117,16 @@ export function OverviewTab({
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       {/* Left: 3-Year Cost Delta & Economics Editor */}
       <div className="space-y-5 lg:col-span-7">
-        <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+        <section className="rounded-lg border border-edge bg-surface p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-white">
+              <Calculator className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              <h2 className="text-sm font-semibold text-primary">
                 3-Year Site Cost Delta Breakdown ({candidate.currency_code} & USD)
               </h2>
             </div>
             {breakdown && (
-              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+              <span className="rounded bg-surface-subtle px-2 py-0.5 font-mono text-[10px] text-secondary">
                 FX: {toNum(breakdown.fx_rate_to_usd)?.toFixed(2)} {breakdown.currency_code}/USD
               </span>
             )}
@@ -134,59 +134,59 @@ export function OverviewTab({
 
           {breakdown ? (
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <span className="text-[10px] uppercase text-slate-400">36m Net Rent</span>
-                <p className="mt-1 font-mono text-xs font-bold text-white">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <span className="text-[10px] uppercase text-muted">36m Net Rent</span>
+                <p className="mt-1 font-mono text-xs font-bold text-primary">
                   {formatCurrency(breakdown.rent_36m_local, breakdown.currency_code)}
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[10px] text-faint">
                   {breakdown.rent_source === "LEASE_CONTRACT" ? "Lease terms" : "Asking rent"}
                   {breakdown.rent_free_grace_months > 0
                     ? ` · ${breakdown.rent_free_grace_months}m free`
                     : ""}
                 </p>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <span className="text-[10px] uppercase text-slate-400">Extra Civil</span>
-                <p className="mt-1 font-mono text-xs font-bold text-white">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <span className="text-[10px] uppercase text-muted">Extra Civil</span>
+                <p className="mt-1 font-mono text-xs font-bold text-primary">
                   {formatCurrency(breakdown.extra_civil_capex, breakdown.currency_code)}
                 </p>
               </div>
-              <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-                <span className="text-[10px] uppercase text-slate-400">Grid Tie-In</span>
-                <p className="mt-1 font-mono text-xs font-bold text-white">
+              <div className="rounded border border-edge bg-surface-input p-2.5">
+                <span className="text-[10px] uppercase text-muted">Grid Tie-In</span>
+                <p className="mt-1 font-mono text-xs font-bold text-primary">
                   {formatCurrency(breakdown.grid_tiein_capex, breakdown.currency_code)}
                 </p>
               </div>
-              <div className="rounded border border-emerald-500/35 bg-emerald-950/25 p-2.5">
-                <span className="text-[10px] uppercase text-emerald-300">3-Yr Total Delta</span>
-                <p className="mt-1 font-mono text-xs font-bold text-white">
+              <div className="rounded border border-emerald-300 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/25 p-2.5">
+                <span className="text-[10px] uppercase text-emerald-800 dark:text-emerald-300">3-Yr Total Delta</span>
+                <p className="mt-1 font-mono text-xs font-bold text-primary">
                   {formatCurrency(breakdown.cost_delta_3yr_local, breakdown.currency_code)}
                 </p>
-                <p className="font-mono text-[11px] font-semibold text-emerald-400">
+                <p className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                   {formatCurrency(breakdown.cost_delta_3yr_usd, "USD")}
                 </p>
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-muted">
               Enter asking rent and CapEx estimates to compute the 3-Year Cost Delta.
             </p>
           )}
 
           {/* Editable Economics Form (Hidden for VIEWER) */}
           {capabilities.canWritePipeline && (
-            <form onSubmit={handleSaveEconomics} className="mt-4 space-y-3 border-t border-slate-800 pt-4">
+            <form onSubmit={handleSaveEconomics} className="mt-4 space-y-3 border-t border-edge pt-4">
               {error && <ErrorBanner message={error} />}
               {savedNotice && (
-                <div className="rounded border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200">
+                <div className="rounded border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-800 dark:text-emerald-200">
                   {savedNotice}
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="econ-rent" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-rent" className="block text-[11px] text-muted">
                     Asking Rent ({candidate.currency_code}/mo)
                   </label>
                   <input
@@ -195,11 +195,11 @@ export function OverviewTab({
                     min={0}
                     value={askingRent}
                     onChange={(e) => setAskingRent(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="econ-civil" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-civil" className="block text-[11px] text-muted">
                     Civil CapEx Delta ({candidate.currency_code})
                   </label>
                   <input
@@ -208,11 +208,11 @@ export function OverviewTab({
                     min={0}
                     value={civilCapex}
                     onChange={(e) => setCivilCapex(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="econ-grid" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-grid" className="block text-[11px] text-muted">
                     Grid Tie-In CapEx ({candidate.currency_code})
                   </label>
                   <input
@@ -221,11 +221,11 @@ export function OverviewTab({
                     min={0}
                     value={gridCapex}
                     onChange={(e) => setGridCapex(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="econ-solar" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-solar" className="block text-[11px] text-muted">
                     Solar/BESS Delta ({candidate.currency_code})
                   </label>
                   <input
@@ -234,11 +234,11 @@ export function OverviewTab({
                     min={0}
                     value={solarCapex}
                     onChange={(e) => setSolarCapex(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="econ-area" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-area" className="block text-[11px] text-muted">
                     Usable Area (m²)
                   </label>
                   <input
@@ -247,11 +247,11 @@ export function OverviewTab({
                     min={0}
                     value={usableArea}
                     onChange={(e) => setUsableArea(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="econ-fx" className="block text-[11px] text-slate-400">
+                  <label htmlFor="econ-fx" className="block text-[11px] text-muted">
                     FX ({candidate.currency_code} / USD)
                   </label>
                   <input
@@ -261,7 +261,7 @@ export function OverviewTab({
                     min={1}
                     value={fxRate}
                     onChange={(e) => setFxRate(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    className="mt-1 w-full rounded border border-edge-strong bg-surface-input px-2.5 py-1.5 font-mono text-xs text-primary focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -281,18 +281,18 @@ export function OverviewTab({
         </section>
 
         {/* Auto-Enrichment Panel */}
-        <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+        <section className="rounded-lg border border-edge bg-surface p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-sky-400" />
-              <h2 className="text-sm font-semibold text-white">Spatial & Solar Auto-Enrichment</h2>
+              <Sparkles className="h-4 w-4 text-sky-700 dark:text-sky-400" />
+              <h2 className="text-sm font-semibold text-primary">Spatial & Solar Auto-Enrichment</h2>
             </div>
             {!capabilities.isViewer && (
               <button
                 type="button"
                 disabled={enriching}
                 onClick={() => void handleRunEnrichment()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-sky-300 dark:border-sky-500/40 bg-sky-50 dark:bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-500/25 disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${enriching ? "animate-spin" : ""}`} />
                 {enriching ? "Enriching GIS..." : "Re-run GIS Enrichment"}
@@ -307,37 +307,37 @@ export function OverviewTab({
           )}
 
           <dl className="mt-3 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-            <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-              <dt className="text-[10px] uppercase text-slate-400">PVGIS Irradiance</dt>
-              <dd className="mt-1 font-mono text-sm font-bold text-amber-300">
+            <div className="rounded border border-edge bg-surface-input p-2.5">
+              <dt className="text-[10px] uppercase text-muted">PVGIS Irradiance</dt>
+              <dd className="mt-1 font-mono text-sm font-bold text-amber-900 dark:text-amber-300">
                 {typeof pvgis === "number" ? `${pvgis} kWh/m²/yr` : "Not enriched yet"}
               </dd>
               {(typeof pvgisTilt === "number" || typeof pvgisYield === "number") && (
-                <p className="mt-0.5 font-mono text-[10px] text-slate-400">
+                <p className="mt-0.5 font-mono text-[10px] text-muted">
                   {typeof pvgisTilt === "number" ? `Tilt ${pvgisTilt}°` : ""}
                   {typeof pvgisTilt === "number" && typeof pvgisYield === "number" ? " · " : ""}
                   {typeof pvgisYield === "number" ? `${pvgisYield} kWh/kWp` : ""}
                 </p>
               )}
             </div>
-            <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-              <dt className="text-[10px] uppercase text-slate-400">Nearest Live Station</dt>
-              <dd className="mt-1 font-mono text-sm font-bold text-white">
+            <div className="rounded border border-edge bg-surface-input p-2.5">
+              <dt className="text-[10px] uppercase text-muted">Nearest Live Station</dt>
+              <dd className="mt-1 font-mono text-sm font-bold text-primary">
                 {formatDistance(nearestLiveM)}
               </dd>
               {nearestLiveSite?.inventory_site_id && (
-                <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                <p className="mt-0.5 truncate text-[10px] text-muted">
                   {nearestLiveSite.inventory_site_id}
                 </p>
               )}
             </div>
-            <div className="rounded border border-slate-800 bg-slate-950 p-2.5">
-              <dt className="text-[10px] uppercase text-slate-400">Coordinates (WGS84)</dt>
-              <dd className="mt-1 font-mono text-xs text-slate-200">
+            <div className="rounded border border-edge bg-surface-input p-2.5">
+              <dt className="text-[10px] uppercase text-muted">Coordinates (WGS84)</dt>
+              <dd className="mt-1 font-mono text-xs text-primary">
                 {candidate.lat.toFixed(5)}, {candidate.lng.toFixed(5)}
               </dd>
               {enrichedAt && (
-                <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                <p className="mt-0.5 font-mono text-[10px] text-faint">
                   Enriched {formatDateTime(enrichedAt)}
                 </p>
               )}
@@ -346,17 +346,17 @@ export function OverviewTab({
 
           {poiCounts && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="text-slate-400">OSM POIs (500 m):</span>
-              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+              <span className="text-muted">OSM POIs (500 m):</span>
+              <span className="rounded bg-surface-input px-2 py-0.5 font-mono text-primary">
                 Markets: {poiCounts.market ?? 0}
               </span>
-              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+              <span className="rounded bg-surface-input px-2 py-0.5 font-mono text-primary">
                 Fuel: {poiCounts.fuel_station ?? 0}
               </span>
-              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+              <span className="rounded bg-surface-input px-2 py-0.5 font-mono text-primary">
                 Transit: {poiCounts.transit_stop ?? 0}
               </span>
-              <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-slate-200">
+              <span className="rounded bg-surface-input px-2 py-0.5 font-mono text-primary">
                 Hospitals: {poiCounts.hospital ?? 0}
               </span>
             </div>
@@ -364,11 +364,11 @@ export function OverviewTab({
 
           {nearbyPois.length > 0 && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-400">Nearby POIs:</span>
+              <span className="text-[11px] text-muted">Nearby POIs:</span>
               {nearbyPois.map((poi) => (
                 <span
                   key={poi}
-                  className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-300"
+                  className="rounded border border-edge-strong bg-surface-input px-2 py-0.5 text-[11px] text-secondary"
                 >
                   {poi}
                 </span>
@@ -377,8 +377,8 @@ export function OverviewTab({
           )}
 
           {sources && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-2.5 text-[10px]">
-              <span className="uppercase tracking-wider text-slate-500">Sources:</span>
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-edge pt-2.5 text-[10px]">
+              <span className="uppercase tracking-wider text-faint">Sources:</span>
               {(["pvgis", "osm_overpass", "postgis"] as const).map((key) => {
                 const st = sources[key]?.status ?? "unknown";
                 const ok = st === "ok";
@@ -388,8 +388,8 @@ export function OverviewTab({
                     title={sources[key]?.error}
                     className={`rounded px-1.5 py-0.5 font-mono uppercase ${
                       ok
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : "bg-amber-500/15 text-amber-300"
+                        ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                        : "bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300"
                     }`}
                   >
                     {key}: {st}
@@ -403,35 +403,35 @@ export function OverviewTab({
 
       {/* Right: Landlord & Audit Log */}
       <div className="space-y-5 lg:col-span-5">
-        <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+        <section className="rounded-lg border border-edge bg-surface p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-emerald-400" />
-              <h2 className="text-sm font-semibold text-white">Landlord & Parcel Profile</h2>
+              <Building2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
+              <h2 className="text-sm font-semibold text-primary">Landlord & Parcel Profile</h2>
             </div>
             {capabilities.isViewer && (
-              <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-300">
+              <span className="rounded border border-sky-300 dark:border-sky-500/35 bg-sky-50 dark:bg-sky-500/10 px-1.5 py-0.5 text-[10px] text-sky-800 dark:text-sky-300">
                 PII Masked
               </span>
             )}
           </div>
 
           <dl className="mt-3 space-y-2 text-xs">
-            <div className="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5">
-              <dt className="text-slate-400">Organization / Owner</dt>
-              <dd className="font-medium text-white">
+            <div className="flex justify-between gap-2 border-b border-edge pb-1.5">
+              <dt className="text-muted">Organization / Owner</dt>
+              <dd className="font-medium text-primary">
                 {maskLandlordPii(landlord?.name, capabilities.isViewer)}
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5">
-              <dt className="text-slate-400">Contact Person</dt>
-              <dd className="text-slate-200">
+            <div className="flex justify-between gap-2 border-b border-edge pb-1.5">
+              <dt className="text-muted">Contact Person</dt>
+              <dd className="text-primary">
                 {maskLandlordPii(landlord?.primary_contact_name, capabilities.isViewer, "Masked")}
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5">
-              <dt className="text-slate-400">Phone / Email</dt>
-              <dd className="font-mono text-slate-300">
+            <div className="flex justify-between gap-2 border-b border-edge pb-1.5">
+              <dt className="text-muted">Phone / Email</dt>
+              <dd className="font-mono text-secondary">
                 {maskLandlordPii(
                   landlord?.primary_phone_e164 ?? landlord?.primary_email,
                   capabilities.isViewer,
@@ -439,42 +439,42 @@ export function OverviewTab({
                 )}
               </dd>
             </div>
-            <div className="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5">
-              <dt className="text-slate-400">Parcel LR Number</dt>
-              <dd className="font-mono text-slate-200">
+            <div className="flex justify-between gap-2 border-b border-edge pb-1.5">
+              <dt className="text-muted">Parcel LR Number</dt>
+              <dd className="font-mono text-primary">
                 {maskLandlordPii(candidate.parcel_lr_number, capabilities.isViewer, "Masked")}
               </dd>
             </div>
             <div className="flex justify-between gap-2">
-              <dt className="text-slate-400">KYC Status</dt>
-              <dd className="font-mono text-emerald-300">{landlord?.kyc_status ?? "UNVERIFIED"}</dd>
+              <dt className="text-muted">KYC Status</dt>
+              <dd className="font-mono text-emerald-800 dark:text-emerald-300">{landlord?.kyc_status ?? "UNVERIFIED"}</dd>
             </div>
           </dl>
         </section>
 
-        <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+        <section className="rounded-lg border border-edge bg-surface p-4">
           <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-slate-400" />
-            <h2 className="text-sm font-semibold text-white">Immutable Audit Log</h2>
+            <History className="h-4 w-4 text-muted" />
+            <h2 className="text-sm font-semibold text-primary">Immutable Audit Log</h2>
           </div>
           {auditLogs.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">No audit entries recorded yet.</p>
+            <p className="mt-3 text-xs text-faint">No audit entries recorded yet.</p>
           ) : (
             <ul className="mt-3 space-y-2">
               {auditLogs.slice(0, 8).map((log) => (
                 <li
                   key={log.id}
-                  className="rounded border border-slate-800/80 bg-slate-950/70 px-3 py-2 text-xs"
+                  className="rounded border border-edge bg-surface-subtle px-3 py-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-emerald-300">
+                    <span className="font-mono text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
                       {log.action}
                     </span>
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="font-mono text-[10px] text-faint">
                       {formatDateTime(log.created_at)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-400">Actor: {log.actor_type}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">Actor: {log.actor_type}</p>
                 </li>
               ))}
             </ul>

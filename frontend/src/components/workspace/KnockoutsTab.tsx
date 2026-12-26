@@ -118,15 +118,15 @@ export function KnockoutsTab({
   return (
     <div className="space-y-4">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-edge bg-surface p-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-sm font-semibold text-white">
+            <h2 className="text-sm font-semibold text-primary">
               Stage 0 Hard Knockouts ({passedCount}/7 Cleared)
             </h2>
             <KnockoutStatusBadge status={knockouts.knockout_status} />
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-muted">
             All 7 mandatory pass/fail gates must clear before advancing from Knockout Review to
             Scoring or LOI. Admin may apply an audited waiver with written rationale.
           </p>
@@ -137,7 +137,7 @@ export function KnockoutsTab({
             <button
               type="button"
               onClick={() => onOpenRejectWithReasons(failedCodes)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/45 bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-950/80"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-950/80"
             >
               <Skull className="h-3.5 w-3.5" />
               Move to Graveyard
@@ -161,7 +161,7 @@ export function KnockoutsTab({
       {savedMsg && (
         <div
           role="status"
-          className="rounded-md border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200"
+          className="rounded-md border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-200"
         >
           {savedMsg}
         </div>
@@ -169,7 +169,7 @@ export function KnockoutsTab({
 
       {/* Failed Knockout Action Prompt */}
       {failedCodes.length > 0 && !isGraveyard && capabilities.canRejectOrReopen && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-500/45 bg-rose-950/35 px-4 py-3 text-xs text-rose-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-950/35 px-4 py-3 text-xs text-rose-800 dark:text-rose-100">
           <div>
             <strong>{failedCodes.length} Hard Knockout Failed:</strong> This candidate is blocked
             from advancing until resolved, waived by Admin, or moved to the Graveyard layer.
@@ -200,30 +200,30 @@ export function KnockoutsTab({
               key={check.rule_code}
               className={`rounded-lg border p-4 transition ${
                 draft.result === "FAIL"
-                  ? "border-rose-500/45 bg-rose-950/20"
+                  ? "border-rose-300 dark:border-rose-500/45 bg-rose-50 dark:bg-rose-950/20"
                   : draft.result === "PASS"
-                    ? "border-emerald-500/30 bg-slate-900/75"
+                    ? "border-emerald-300 dark:border-emerald-500/30 bg-surface"
                     : draft.result === "WAIVED_BY_ADMIN"
-                      ? "border-amber-500/45 bg-amber-950/20"
-                      : "border-slate-800 bg-slate-900/60"
+                      ? "border-amber-300 dark:border-amber-500/45 bg-amber-50 dark:bg-amber-950/20"
+                      : "border-edge bg-surface"
               }`}
             >
               <div className="flex flex-col justify-between gap-3 md:flex-row md:items-start">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] font-bold text-slate-500">
+                    <span className="font-mono text-[11px] font-bold text-faint">
                       0{index + 1}
                     </span>
-                    <h3 className="text-sm font-semibold text-white">{meta.title}</h3>
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                    <h3 className="text-sm font-semibold text-primary">{meta.title}</h3>
+                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted">
                       {check.rule_code}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">{meta.description}</p>
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Target: <span className="text-slate-300">{meta.target}</span>
+                  <p className="mt-1 text-xs text-muted">{meta.description}</p>
+                  <p className="mt-1 text-[11px] text-faint">
+                    Target: <span className="text-secondary">{meta.target}</span>
                     {check.checked_at && (
-                      <span className="ml-3 font-mono text-[10px] text-slate-500">
+                      <span className="ml-3 font-mono text-[10px] text-faint">
                         Last checked {formatDateTime(check.checked_at)}
                       </span>
                     )}
@@ -242,19 +242,19 @@ export function KnockoutsTab({
                         val: "PASS" as KnockoutCheckResult,
                         label: "Pass",
                         icon: CheckCircle2,
-                        active: "border-emerald-400 bg-emerald-500/20 text-emerald-200",
+                        active: "border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200",
                       },
                       {
                         val: "FAIL" as KnockoutCheckResult,
                         label: "Fail",
                         icon: XCircle,
-                        active: "border-rose-400 bg-rose-500/25 text-rose-200",
+                        active: "border-rose-400 bg-rose-50 dark:bg-rose-500/25 text-rose-800 dark:text-rose-200",
                       },
                       {
                         val: "PENDING" as KnockoutCheckResult,
                         label: "Pending",
                         icon: Clock,
-                        active: "border-slate-500 bg-slate-700 text-white",
+                        active: "border-edge-strong bg-slate-200 dark:bg-slate-700 text-primary",
                       },
                     ] as const
                   ).map(({ val, label, icon: Icon, active }) => {
@@ -268,7 +268,7 @@ export function KnockoutsTab({
                         className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-semibold transition ${
                           isSelected
                             ? active
-                            : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+                            : "border-edge-strong bg-surface-input text-muted hover:border-edge-strong hover:text-primary"
                         } disabled:cursor-default disabled:opacity-80`}
                       >
                         <Icon className="h-3.5 w-3.5" />
@@ -284,8 +284,8 @@ export function KnockoutsTab({
                       onClick={() => updateRule(check.rule_code, { result: "WAIVED_BY_ADMIN" })}
                       className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-semibold transition ${
                         draft.result === "WAIVED_BY_ADMIN"
-                          ? "border-amber-400 bg-amber-500/20 text-amber-200"
-                          : "border-slate-700 bg-slate-950 text-slate-400 hover:border-amber-500/60 hover:text-amber-300"
+                          ? "border-amber-400 bg-amber-50 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200"
+                          : "border-edge-strong bg-surface-input text-muted hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300"
                       } disabled:cursor-default`}
                     >
                       <ShieldAlert className="h-3.5 w-3.5" />
@@ -299,10 +299,10 @@ export function KnockoutsTab({
               <div className="mt-3">
                 <label
                   htmlFor={`ko-note-${check.rule_code}`}
-                  className="block text-[11px] font-medium text-slate-400"
+                  className="block text-[11px] font-medium text-muted"
                 >
                   Verification / Evidence Note{" "}
-                  {noteRequired && <span className="text-rose-400">* (Mandatory)</span>}
+                  {noteRequired && <span className="text-rose-700 dark:text-rose-400">* (Mandatory)</span>}
                 </label>
                 {canEdit ? (
                   <input
@@ -317,15 +317,15 @@ export function KnockoutsTab({
                         ? "Required: document exact field observation or executive waiver rationale..."
                         : "Optional verification note (e.g., Ardhisasa ref, tape measure area, visual survey)..."
                     }
-                    className={`mt-1 w-full rounded-md border bg-slate-950 px-3 py-1.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-none ${
+                    className={`mt-1 w-full rounded-md border bg-surface-input px-3 py-1.5 text-xs text-primary placeholder:text-faint focus:outline-none ${
                       noteRequired && draft.evidence_note.trim().length < 3
-                        ? "border-rose-500/70 focus:border-rose-400"
-                        : "border-slate-800 focus:border-emerald-500"
+                        ? "border-rose-300 dark:border-rose-500/70 focus:border-rose-400"
+                        : "border-edge focus:border-emerald-500"
                     }`}
                   />
                 ) : (
-                  <p className="mt-1 text-xs text-slate-300">
-                    {draft.evidence_note || <span className="text-slate-500">No notes recorded.</span>}
+                  <p className="mt-1 text-xs text-secondary">
+                    {draft.evidence_note || <span className="text-faint">No notes recorded.</span>}
                   </p>
                 )}
               </div>
