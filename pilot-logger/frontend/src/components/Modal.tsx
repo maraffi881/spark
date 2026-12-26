@@ -32,7 +32,8 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center backdrop-blur-xs p-0 sm:p-4"
+      style={{ backgroundColor: "var(--modal-backdrop)" }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -41,21 +42,22 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[92dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden`}
+        className={`w-full ${maxWidth} max-h-[92dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-edge-strong bg-surface overflow-hidden`}
+        style={{ boxShadow: "var(--modal-shadow)" }}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800 px-5 py-4 shrink-0">
+        <div className="flex items-start justify-between gap-3 border-b border-edge px-5 py-4 shrink-0">
           <div>
-            <h2 id="modal-title" className="text-base font-semibold text-slate-100">
+            <h2 id="modal-title" className="text-base font-semibold text-primary">
               {title}
             </h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors cursor-pointer"
+            className="rounded-lg p-2 text-muted hover:bg-surface-hover hover:text-primary transition-colors cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>

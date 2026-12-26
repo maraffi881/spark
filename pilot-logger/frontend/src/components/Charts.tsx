@@ -21,11 +21,11 @@ export function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <section className="print-card rounded-xl border border-slate-800 bg-slate-900/90 p-4 flex flex-col">
+    <section className="themed-card print-card rounded-xl p-4 flex flex-col">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <h3 className="print-text-dark text-sm font-semibold text-slate-100">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+          <h3 className="text-sm font-semibold text-primary">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
         </div>
         {rightSlot}
       </div>
@@ -34,10 +34,10 @@ export function ChartCard({
   );
 }
 
-/** Crisp responsive SVG vertical bar chart with hover tooltip */
+/** Crisp responsive SVG vertical bar chart with theme-aware gridlines & tooltip */
 export function VerticalBarChart({
   data,
-  color = "#10b981",
+  color = "var(--chart-emerald)",
   secondaryColor,
   yFormatter = (v) => String(Math.round(v)),
   height = 210,
@@ -59,7 +59,7 @@ export function VerticalBarChart({
   if (!data.length || data.every((d) => d.value === 0 && (d.secondaryValue ?? 0) === 0)) {
     return (
       <div
-        className="flex items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500"
+        className="flex items-center justify-center rounded-lg border border-dashed border-edge text-xs text-faint"
         style={{ height }}
       >
         {emptyLabel}
@@ -99,7 +99,7 @@ export function VerticalBarChart({
   return (
     <div className="relative">
       {legend && (
-        <div className="mb-2 flex items-center gap-4 text-[11px] text-slate-400">
+        <div className="mb-2 flex items-center gap-4 text-[11px] text-muted">
           {legend.map((l) => (
             <span key={l.label} className="inline-flex items-center gap-1.5">
               <span
@@ -129,14 +129,15 @@ export function VerticalBarChart({
                 x2={W - padR}
                 y1={y}
                 y2={y}
-                stroke={t === 0 ? "#334155" : "#1e293b"}
+                stroke={t === 0 ? "var(--chart-baseline)" : "var(--chart-grid)"}
                 strokeDasharray={t === 0 ? undefined : "3 3"}
               />
               <text
                 x={padL - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-500 text-[10px] tabular-nums"
+                className="text-[10px] tabular-nums"
+                fill="var(--chart-axis)"
               >
                 {yFormatter(niceMax * t)}
               </text>
@@ -162,13 +163,12 @@ export function VerticalBarChart({
               onFocus={() => setHoverIdx(i)}
               className="cursor-pointer"
             >
-              {/* Invisible hit column */}
               <rect
                 x={padL + step * i}
                 y={padT}
                 width={step}
                 height={plotH}
-                fill={isHovered ? "rgba(148,163,184,0.08)" : "transparent"}
+                fill={isHovered ? "var(--chart-hover)" : "transparent"}
                 rx={3}
               />
 
@@ -199,8 +199,8 @@ export function VerticalBarChart({
                   y={y1}
                   width={barW}
                   height={h1}
-                  fill={d.highlight ? "#f59e0b" : color}
-                  opacity={hoverIdx === null || isHovered ? 0.92 : 0.45}
+                  fill={d.highlight ? "var(--chart-amber)" : color}
+                  opacity={hoverIdx === null || isHovered ? 0.92 : 0.42}
                   rx={2.5}
                 />
               )}
@@ -211,7 +211,8 @@ export function VerticalBarChart({
                   x={cx}
                   y={H - 8}
                   textAnchor="middle"
-                  className="fill-slate-400 text-[10px] tabular-nums"
+                  className="text-[10px] tabular-nums"
+                  fill="var(--chart-axis)"
                 >
                   {d.label}
                 </text>
@@ -224,15 +225,16 @@ export function VerticalBarChart({
       {/* Hover Tooltip */}
       {hovered && hoverIdx !== null && (
         <div
-          className="no-print pointer-events-none absolute top-0 z-10 rounded-lg border border-slate-700 bg-slate-950/95 px-2.5 py-1.5 text-xs shadow-xl"
+          className="no-print pointer-events-none absolute top-0 z-10 rounded-lg border border-edge-strong px-2.5 py-1.5 text-xs shadow-lg"
           style={{
+            backgroundColor: "var(--tooltip-bg)",
             left: `${Math.min(82, Math.max(8, ((hoverIdx + 0.5) / data.length) * 100))}%`,
             transform: "translateX(-50%)",
           }}
         >
-          <p className="font-semibold text-slate-100">{hovered.tooltipTitle ?? hovered.label}</p>
+          <p className="font-semibold text-primary">{hovered.tooltipTitle ?? hovered.label}</p>
           {(hovered.tooltipLines ?? [yFormatter(hovered.value)]).map((line, idx) => (
-            <p key={idx} className="text-slate-300 tabular-nums whitespace-nowrap">
+            <p key={idx} className="text-secondary tabular-nums whitespace-nowrap">
               {line}
             </p>
           ))}
@@ -259,7 +261,7 @@ export function HorizontalBarList({
 }) {
   if (!items.length) {
     return (
-      <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500">
+      <div className="flex h-28 items-center justify-center rounded-lg border border-dashed border-edge text-xs text-faint">
         {emptyLabel}
       </div>
     );
@@ -270,20 +272,23 @@ export function HorizontalBarList({
       {items.map((item) => (
         <li key={item.key}>
           <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-slate-200 truncate">{item.label}</span>
-            <span className="shrink-0 tabular-nums text-slate-300 font-medium">
+            <span className="font-medium text-primary truncate">{item.label}</span>
+            <span className="shrink-0 tabular-nums text-secondary font-medium">
               {item.valueText}
               {item.subText && (
-                <span className="ml-1.5 font-normal text-slate-500">{item.subText}</span>
+                <span className="ml-1.5 font-normal text-faint">{item.subText}</span>
               )}
             </span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div
+            className="mt-1.5 h-2 w-full overflow-hidden rounded-full"
+            style={{ backgroundColor: "var(--chart-track)" }}
+          >
             <div
               className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${Math.max(item.pct > 0 ? 2 : 0, Math.min(100, item.pct))}%`,
-                backgroundColor: item.color ?? "#10b981",
+                backgroundColor: item.color ?? "var(--chart-emerald)",
               }}
             />
           </div>

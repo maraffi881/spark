@@ -73,10 +73,10 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
       {/* Header + Range + Export Controls */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <h1 className="print-text-dark text-xl font-semibold tracking-tight text-slate-50">
+          <h1 className="text-xl font-semibold tracking-tight text-primary">
             Investor Unit Economics
           </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+          <p className="mt-0.5 text-xs sm:text-sm text-muted">
             {data
               ? `${data.station.station_name} · ${formatShortDate(data.start_date)} – ${formatShortDate(data.end_date)} (${data.days_in_period} days) · FX ${data.station.kes_per_usd} KES/USD`
               : "Live pilot KPIs, energy margin, M-Pesa reconciliation, and station P&L."}
@@ -84,8 +84,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
-          {/* Range Presets */}
-          <div className="flex items-center rounded-lg border border-slate-800 bg-slate-900 p-0.5">
+          <div className="flex items-center rounded-lg border border-edge bg-surface-subtle p-0.5">
             {RANGE_PRESETS.map((p) => (
               <button
                 key={p.label}
@@ -93,8 +92,8 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                 onClick={() => applyPreset(p.days)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                   activePreset === p.label
-                    ? "bg-emerald-600 text-white"
-                    : "text-slate-400 hover:text-slate-100"
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "text-muted hover:text-primary"
                 }`}
               >
                 {p.label}
@@ -107,48 +106,48 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
             aria-label="Start date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 tabular-nums"
+            className="themed-input rounded-lg px-2.5 py-1.5 text-xs tabular-nums"
           />
-          <span className="text-xs text-slate-500">to</span>
+          <span className="text-xs text-faint">to</span>
           <input
             type="date"
             aria-label="End date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 tabular-nums"
+            className="themed-input rounded-lg px-2.5 py-1.5 text-xs tabular-nums"
           />
         </div>
       </div>
 
       {/* Export Bar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/60 px-3.5 py-2.5">
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <Download className="h-3.5 w-3.5 text-emerald-400" />
+      <div className="no-print themed-card flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <Download className="h-3.5 w-3.5" style={{ color: "var(--emerald-text)" }} />
           <span>Investor Data Room Exports (CSV &amp; Print)</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a
             href={api.exportUrl("unit-economics", startDate, endDate)}
-            className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 transition"
+            className="accent-emerald-soft rounded-lg border px-3 py-1.5 text-xs font-medium hover:brightness-95 transition"
           >
             Unit Economics CSV
           </a>
           <a
             href={api.exportUrl("sessions", startDate, endDate)}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition"
+            className="rounded-lg border border-edge bg-surface-subtle px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary transition"
           >
             Sessions CSV
           </a>
           <a
             href={api.exportUrl("daily-logs", startDate, endDate)}
-            className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition"
+            className="rounded-lg border border-edge bg-surface-subtle px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary transition"
           >
             Daily Logs CSV
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-edge bg-surface-subtle px-3 py-1.5 text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary transition cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
             Print
@@ -157,7 +156,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <div role="alert" className="accent-rose-soft rounded-xl border px-4 py-3 text-sm">
           {error}
         </div>
       )}
@@ -165,18 +164,17 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
       {loading && !data ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-24 animate-pulse rounded-xl border border-slate-800 bg-slate-900/60" />
+            <div key={i} className="themed-card h-24 animate-pulse rounded-xl" />
           ))}
         </div>
       ) : data && k ? (
         <>
-          {/* Empty State Hint */}
           {k.total_sessions === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-6 text-center">
-              <p className="text-sm font-medium text-slate-200">
+            <div className="themed-card rounded-xl border-dashed p-6 text-center">
+              <p className="text-sm font-medium text-primary">
                 No completed sessions in this date range yet.
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted">
                 Check out a session from the Attendant Desk, or load realistic 35-day Nairobi demo data from Settings.
               </p>
             </div>
@@ -270,12 +268,10 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
             <ChartCard
               title="kWh Sold per Day"
               subtitle={`Effective price ${formatKES(k.effective_kes_per_kwh, 1)}/kWh · Total ${formatNumber(k.total_kwh_sold, 1)} kWh`}
-              rightSlot={
-                <Badge tone="sky">Uptime {formatPct(k.grid_uptime_pct, 1)}</Badge>
-              }
+              rightSlot={<Badge tone="sky">Uptime {formatPct(k.grid_uptime_pct, 1)}</Badge>}
             >
               <VerticalBarChart
-                color="#38bdf8"
+                color="var(--chart-sky)"
                 yFormatter={(v) => `${Math.round(v)}`}
                 data={data.daily_series.map((d) => ({
                   label: formatShortDate(d.date),
@@ -296,12 +292,12 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
               subtitle={`Charging Rev ${formatKES(k.charging_revenue_kes)} − KPLC ${formatKES(k.energy_cost_kes)}`}
             >
               <VerticalBarChart
-                color="#10b981"
-                secondaryColor="#f59e0b"
+                color="var(--chart-emerald)"
+                secondaryColor="var(--chart-amber)"
                 yFormatter={formatKESCompact}
                 legend={[
-                  { label: "Charging Revenue (KES)", color: "#10b981" },
-                  { label: "KPLC Cost (KES)", color: "#f59e0b" },
+                  { label: "Charging Revenue (KES)", color: "var(--chart-emerald)" },
+                  { label: "KPLC Cost (KES)", color: "var(--chart-amber)" },
                 ]}
                 data={data.daily_series.map((d) => ({
                   label: formatShortDate(d.date),
@@ -325,7 +321,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
               subtitle="Identifies peak wait-time congestion & mini-economy monetization windows."
             >
               <VerticalBarChart
-                color="#f59e0b"
+                color="var(--chart-amber)"
                 yFormatter={(v) => `${Math.round(v)}m`}
                 maxLabels={12}
                 data={data.dwell_by_hour.map((h) => ({
@@ -346,7 +342,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
               subtitle={`Target ramp across ${data.station.num_bays} chargers · Avg ${formatNumber(k.sessions_per_day, 1)}/day`}
             >
               <VerticalBarChart
-                color="#10b981"
+                color="var(--chart-emerald)"
                 yFormatter={(v) => `${Math.round(v)}`}
                 data={data.daily_series.map((d) => ({
                   label: formatShortDate(d.date),
@@ -375,7 +371,12 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                   valueText: formatPct(s.attach_rate_pct, 1),
                   subText: `(${s.count})`,
                   pct: s.attach_rate_pct,
-                  color: ["#38bdf8", "#f59e0b", "#10b981", "#94a3b8"][idx % 4],
+                  color: [
+                    "var(--chart-sky)",
+                    "var(--chart-amber)",
+                    "var(--chart-emerald)",
+                    "var(--chart-slate)",
+                  ][idx % 4],
                 }))}
               />
             </ChartCard>
@@ -393,7 +394,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                     valueText: formatKES(b.revenue_kes),
                     subText: `(${formatUSD(b.revenue_usd)} · ${b.sessions} sess)`,
                     pct: (b.revenue_kes / maxRev) * 100,
-                    color: "#10b981",
+                    color: "var(--chart-emerald)",
                   };
                 })}
               />
@@ -411,20 +412,18 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                   valueText: formatKES(item.amount_kes),
                   subText: `(${item.share_pct.toFixed(0)}%)`,
                   pct: item.share_pct,
-                  color: "#f43f5e",
+                  color: "var(--chart-rose)",
                 }))}
               />
             </ChartCard>
           </div>
 
           {/* Monthly Station P&L Table */}
-          <section className="print-card overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+          <section className="themed-card print-card overflow-hidden rounded-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge px-4 py-3">
               <div>
-                <h2 className="print-text-dark text-sm font-semibold text-slate-100">
-                  Monthly Station P&amp;L
-                </h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-sm font-semibold text-primary">Monthly Station P&amp;L</h2>
+                <p className="text-xs text-muted">
                   Charging Revenue + Micro-Tenant Rent − KPLC Energy Cost − Operating Expenses
                 </p>
               </div>
@@ -434,7 +433,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Month</th>
                     <th className="px-3 py-2.5 font-medium text-right">Sessions</th>
@@ -448,40 +447,53 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                     <th className="px-4 py-2.5 font-medium text-right">Margin</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 tabular-nums">
+                <tbody className="divide-y divide-edge-subtle tabular-nums">
                   {data.monthly_pnl.map((row) => (
-                    <tr key={row.month} className="hover:bg-slate-800/40">
-                      <td className="px-4 py-3 font-semibold text-slate-100 whitespace-nowrap">
+                    <tr key={row.month} className="hover:bg-surface-hover">
+                      <td className="px-4 py-3 font-semibold text-primary whitespace-nowrap">
                         {formatMonthLabel(row.month)}
                       </td>
-                      <td className="px-3 py-3 text-right text-slate-300">{row.sessions}</td>
-                      <td className="px-3 py-3 text-right text-sky-300">
+                      <td className="px-3 py-3 text-right text-secondary">{row.sessions}</td>
+                      <td className="px-3 py-3 text-right" style={{ color: "var(--sky-text)" }}>
                         {formatNumber(row.kwh_sold, 1)}
                       </td>
-                      <td className="px-3 py-3 text-right text-slate-200 whitespace-nowrap">
+                      <td className="px-3 py-3 text-right text-primary whitespace-nowrap">
                         {formatKES(row.charging_revenue_kes)}
                       </td>
-                      <td className="px-3 py-3 text-right text-emerald-300 whitespace-nowrap">
+                      <td
+                        className="px-3 py-3 text-right whitespace-nowrap"
+                        style={{ color: "var(--emerald-text)" }}
+                      >
                         {formatKES(row.tenant_rent_kes)}
                       </td>
-                      <td className="px-3 py-3 text-right text-amber-300 whitespace-nowrap">
+                      <td
+                        className="px-3 py-3 text-right whitespace-nowrap"
+                        style={{ color: "var(--amber-text)" }}
+                      >
                         -{formatKES(row.kplc_cost_kes)}
                       </td>
-                      <td className="px-3 py-3 text-right text-sky-200 font-medium whitespace-nowrap">
+                      <td className="px-3 py-3 text-right font-medium text-primary whitespace-nowrap">
                         {formatKES(row.energy_margin_kes)}
                       </td>
-                      <td className="px-3 py-3 text-right text-rose-300 whitespace-nowrap">
+                      <td
+                        className="px-3 py-3 text-right whitespace-nowrap"
+                        style={{ color: "var(--rose-text)" }}
+                      >
                         -{formatKES(row.operating_expenses_kes)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <span
-                          className={`font-semibold ${
-                            row.net_operating_income_kes >= 0 ? "text-emerald-300" : "text-rose-300"
-                          }`}
+                          className="font-semibold"
+                          style={{
+                            color:
+                              row.net_operating_income_kes >= 0
+                                ? "var(--emerald-text)"
+                                : "var(--rose-text)",
+                          }}
                         >
                           {formatKES(row.net_operating_income_kes)}
                         </span>
-                        <span className="ml-1.5 text-[11px] text-slate-400">
+                        <span className="ml-1.5 text-[11px] text-muted">
                           ({formatUSD(row.net_operating_income_usd)})
                         </span>
                       </td>
@@ -497,7 +509,6 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
             </div>
           </section>
 
-          {/* Footnote on Bike Mix & Tenant Split */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <ChartCard title="Micro-Tenant Rent Mix" subtitle="Daily & weekly stall collections">
               <HorizontalBarList
@@ -508,7 +519,12 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                   valueText: formatKES(t.amount_kes),
                   subText: `(${formatUSD(t.amount_usd)} · ${t.share_pct.toFixed(0)}%)`,
                   pct: t.share_pct,
-                  color: ["#10b981", "#38bdf8", "#f59e0b", "#94a3b8"][idx % 4],
+                  color: [
+                    "var(--chart-emerald)",
+                    "var(--chart-sky)",
+                    "var(--chart-amber)",
+                    "var(--chart-slate)",
+                  ][idx % 4],
                 }))}
               />
             </ChartCard>
@@ -522,7 +538,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
                   valueText: `${count} sessions`,
                   subText: `(${k.total_sessions ? ((count / k.total_sessions) * 100).toFixed(0) : 0}%)`,
                   pct: k.total_sessions ? (count / k.total_sessions) * 100 : 0,
-                  color: "#38bdf8",
+                  color: "var(--chart-sky)",
                 }))}
               />
             </ChartCard>

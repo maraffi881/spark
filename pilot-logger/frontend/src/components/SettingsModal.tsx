@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { StationSettings } from "../types";
 import { Modal } from "./Modal";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export function SettingsModal({
   open,
@@ -89,29 +90,42 @@ export function SettingsModal({
   }
 
   const inputCls =
-    "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none";
+    "themed-input mt-1 w-full rounded-lg px-3 py-2 text-sm tabular-nums";
 
   return (
     <Modal
       open={open}
       title="Station Parameters"
-      subtitle="Used for bay layout, quick-fill pricing, and investor USD / energy margin math."
+      subtitle="Used for appearance, bay layout, quick-fill pricing, and investor USD / energy margin math."
       onClose={onClose}
     >
       <form onSubmit={handleSave} className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
         {notice && (
-          <div role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+          <div role="status" className="accent-emerald-soft rounded-lg border px-3 py-2 text-xs">
             {notice}
           </div>
         )}
 
+        {/* Appearance selector */}
+        <div className="rounded-xl border border-edge bg-surface-subtle/60 p-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <p className="text-xs font-medium text-primary">Appearance</p>
+              <p className="text-[11px] text-muted">Auto follows your device&apos;s day/night setting.</p>
+            </div>
+            <div className="w-full sm:w-auto min-w-[210px]">
+              <ThemeSwitcher showLabels />
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="block sm:col-span-2 text-xs text-slate-300">
+          <label className="block sm:col-span-2 text-xs text-secondary">
             Station Name
             <input
               type="text"
@@ -121,7 +135,7 @@ export function SettingsModal({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Station Code
             <input
               type="text"
@@ -134,7 +148,7 @@ export function SettingsModal({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Charger Bays
             <input
               type="number"
@@ -146,7 +160,7 @@ export function SettingsModal({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             FX (KES / USD)
             <input
               type="number"
@@ -158,7 +172,7 @@ export function SettingsModal({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             KPLC Tariff
             <input
               type="number"
@@ -170,7 +184,7 @@ export function SettingsModal({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Charge Rate / kWh
             <input
               type="number"
@@ -184,12 +198,12 @@ export function SettingsModal({
           </label>
         </div>
 
-        <div className="border-t border-slate-800 pt-3">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400 mb-2">
+        <div className="border-t border-edge pt-3">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted mb-2">
             Default Daily Tenant Rents (KES)
           </p>
           <div className="grid grid-cols-3 gap-3">
-            <label className="block text-xs text-slate-300">
+            <label className="block text-xs text-secondary">
               Café
               <input
                 type="number"
@@ -199,7 +213,7 @@ export function SettingsModal({
                 className={inputCls}
               />
             </label>
-            <label className="block text-xs text-slate-300">
+            <label className="block text-xs text-secondary">
               Mechanic
               <input
                 type="number"
@@ -209,7 +223,7 @@ export function SettingsModal({
                 className={inputCls}
               />
             </label>
-            <label className="block text-xs text-slate-300">
+            <label className="block text-xs text-secondary">
               Shower
               <input
                 type="number"
@@ -222,12 +236,12 @@ export function SettingsModal({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-edge pt-4">
           <button
             type="button"
             disabled={seeding}
             onClick={handleSeedDemo}
-            className="rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+            className="rounded-lg border border-edge-strong bg-surface-subtle px-3 py-2 text-xs font-medium text-secondary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
           >
             {seeding ? "Seeding..." : "Load Demo Data (if empty)"}
           </button>
@@ -236,14 +250,14 @@ export function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-3.5 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-100 cursor-pointer"
+              className="rounded-lg px-3.5 py-2 text-xs font-medium text-muted hover:bg-surface-hover hover:text-primary cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Settings"}
             </button>

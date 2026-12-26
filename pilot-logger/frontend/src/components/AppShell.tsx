@@ -1,11 +1,7 @@
-import {
-  BarChart3,
-  ClipboardList,
-  Settings,
-  Zap,
-} from "lucide-react";
+import { BarChart3, ClipboardList, Settings, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import type { StationSettings } from "../types";
+import { ThemeCycleButton, ThemeSwitcher } from "./ThemeSwitcher";
 
 export type AppTab = "desk" | "logs" | "dashboard";
 
@@ -33,24 +29,27 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh flex flex-col bg-[#090d16] text-slate-100">
+    <div className="min-h-dvh flex flex-col bg-canvas text-primary transition-colors duration-150">
       {/* Top Bar */}
-      <header className="no-print sticky top-0 z-30 border-b border-slate-800/90 bg-[#090d16]/95 backdrop-blur-sm">
+      <header
+        className="no-print sticky top-0 z-30 border-b border-edge backdrop-blur-md"
+        style={{ backgroundColor: "var(--header-bg)" }}
+      >
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400">
+            <div className="accent-emerald-soft flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
               <Zap className="h-4 w-4" strokeWidth={2.4} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold tracking-tight text-slate-100">
-                  VoltBay Pilot #1
+                <span className="text-sm font-semibold tracking-tight text-primary">
+                  SPARK Pilot #1
                 </span>
-                <span className="hidden sm:inline-block rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 tabular-nums">
-                  {station?.station_code ?? "VB-KE-NBO-001"}
+                <span className="hidden sm:inline-block rounded border border-edge bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-secondary tabular-nums">
+                  {station?.station_code ?? "SPARK-KE-NBO-001"}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-slate-400">
+              <p className="truncate text-[11px] text-muted">
                 {station?.station_name ?? "Nairobi Vocational School Pilot"}
               </p>
             </div>
@@ -65,16 +64,16 @@ export function AppShell({
                   key={id}
                   type="button"
                   onClick={() => onTabChange(id)}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                     active
-                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                      : "text-slate-400 border border-transparent hover:bg-slate-800/80 hover:text-slate-100"
+                      ? "accent-emerald-soft"
+                      : "text-muted border-transparent hover:bg-surface-hover hover:text-primary"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                   <span>{label}</span>
                   {id === "desk" && activeCount > 0 && (
-                    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums">
+                    <span className="accent-amber-soft rounded-full border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none">
                       {activeCount}
                     </span>
                   )}
@@ -86,12 +85,18 @@ export function AppShell({
           {/* Right Controls */}
           <div className="flex items-center gap-2 shrink-0">
             {station && (
-              <span className="hidden lg:inline-flex items-center rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-400 tabular-nums">
+              <span className="hidden xl:inline-flex items-center rounded-lg border border-edge bg-surface-subtle px-2.5 py-1 text-[11px] text-muted tabular-nums">
                 FX {station.kes_per_usd.toFixed(1)} · KPLC {station.kplc_tariff_kes_per_kwh.toFixed(1)}/kWh
               </span>
             )}
+            <div className="hidden sm:block">
+              <ThemeSwitcher />
+            </div>
+            <div className="sm:hidden">
+              <ThemeCycleButton />
+            </div>
             <span
-              className="hidden sm:inline-block max-w-[140px] truncate text-[11px] text-slate-500"
+              className="hidden lg:inline-block max-w-[120px] truncate text-[11px] text-faint"
               title={`Signed in as ${actor}`}
             >
               {actor}
@@ -100,7 +105,7 @@ export function AppShell({
               type="button"
               onClick={onOpenSettings}
               aria-label="Station settings"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-slate-100 transition-colors cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-edge bg-surface text-secondary hover:bg-surface-hover hover:text-primary transition-colors cursor-pointer"
             >
               <Settings className="h-4 w-4" />
             </button>
@@ -116,7 +121,8 @@ export function AppShell({
       {/* Mobile/Tablet Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-800 bg-[#090d16]/95 backdrop-blur-md pb-safe"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-edge backdrop-blur-md pb-safe"
+        style={{ backgroundColor: "var(--header-bg)" }}
       >
         <div className="grid grid-cols-3 h-14">
           {NAV_ITEMS.map(({ id, shortLabel, icon: Icon }) => {
@@ -126,21 +132,26 @@ export function AppShell({
                 key={id}
                 type="button"
                 onClick={() => onTabChange(id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                  active ? "text-emerald-400" : "text-slate-400 hover:text-slate-200"
-                }`}
+                className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer"
+                style={{ color: active ? "var(--emerald-text)" : "var(--text-muted)" }}
               >
                 <div className="relative">
                   <Icon className="h-5 w-5" />
                   {id === "desk" && activeCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-slate-950 tabular-nums">
+                    <span
+                      className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold text-slate-950 tabular-nums"
+                      style={{ backgroundColor: "var(--amber-solid)" }}
+                    >
                       {activeCount}
                     </span>
                   )}
                 </div>
                 <span>{shortLabel}</span>
                 {active && (
-                  <span className="absolute top-0 inset-x-6 h-0.5 rounded-full bg-emerald-400" />
+                  <span
+                    className="absolute top-0 inset-x-6 h-0.5 rounded-full"
+                    style={{ backgroundColor: "var(--emerald-solid)" }}
+                  />
                 )}
               </button>
             );

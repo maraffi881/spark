@@ -85,10 +85,10 @@ export function DailyLogsPage({ station }: { station: StationSettings | null }) 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-50">
+        <h1 className="text-xl font-semibold tracking-tight text-primary">
           Daily Tenant &amp; Expense Log
         </h1>
-        <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+        <p className="mt-0.5 text-xs sm:text-sm text-muted">
           Record micro-tenant rent, daily KPLC main meter readings &amp; outages, and station operating costs.
         </p>
       </div>
@@ -128,20 +128,20 @@ export function DailyLogsPage({ station }: { station: StationSettings | null }) 
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-medium text-emerald-200"
+          className="accent-emerald-soft flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {toast}
         </div>
       )}
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <div role="alert" className="accent-rose-soft rounded-xl border px-4 py-3 text-sm">
           {error}
         </div>
       )}
 
       {/* Sub-navigation Tabs */}
-      <div className="flex gap-1.5 border-b border-slate-800 pb-2 overflow-x-auto">
+      <div className="flex gap-1.5 border-b border-edge pb-2 overflow-x-auto">
         {(
           [
             ["rent", "Micro-Tenant Rent", Banknote],
@@ -153,10 +153,10 @@ export function DailyLogsPage({ station }: { station: StationSettings | null }) 
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer ${
               tab === id
-                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                : "text-slate-400 border border-transparent hover:bg-slate-800/70 hover:text-slate-100"
+                ? "accent-emerald-soft"
+                : "text-muted border-transparent hover:bg-surface-hover hover:text-primary"
             }`}
           >
             <Icon className="h-4 w-4" />
@@ -166,7 +166,7 @@ export function DailyLogsPage({ station }: { station: StationSettings | null }) 
       </div>
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-xl border border-slate-800 bg-slate-900/60" />
+        <div className="themed-card h-48 animate-pulse rounded-xl" />
       ) : tab === "rent" ? (
         <TenantRentSection
           station={station}
@@ -266,18 +266,17 @@ function TenantRentSection({
     onSaved("Deleted tenant rent log.");
   }
 
-  const inputCls =
-    "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none";
+  const inputCls = "themed-input mt-1 w-full rounded-lg px-3 py-2 text-sm";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/90 p-4 space-y-3.5 h-fit"
+        className="themed-card lg:col-span-2 rounded-xl p-4 space-y-3.5 h-fit"
       >
-        <h2 className="text-sm font-semibold text-slate-100">Log Tenant Rent Collection</h2>
+        <h2 className="text-sm font-semibold text-primary">Log Tenant Rent Collection</h2>
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
@@ -290,8 +289,8 @@ function TenantRentSection({
               onClick={() => pickPreset(p.type, p.defaultName)}
               className={`rounded-lg border py-2 text-xs font-medium transition cursor-pointer ${
                 tenantType === p.type
-                  ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                  : "border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200"
+                  ? "accent-emerald-soft"
+                  : "border-edge-strong bg-surface-input text-muted hover:text-primary"
               }`}
             >
               {p.label}
@@ -300,7 +299,7 @@ function TenantRentSection({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Date
             <input
               type="date"
@@ -310,7 +309,7 @@ function TenantRentSection({
               className={`${inputCls} tabular-nums`}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Period
             <select
               value={periodType}
@@ -324,7 +323,7 @@ function TenantRentSection({
           </label>
         </div>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Tenant Name
           <input
             type="text"
@@ -337,7 +336,7 @@ function TenantRentSection({
         </label>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Amount (KES) *
             <input
               type="number"
@@ -349,7 +348,7 @@ function TenantRentSection({
               className={`${inputCls} tabular-nums`}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             M-Pesa Code
             <input
               type="text"
@@ -361,7 +360,7 @@ function TenantRentSection({
           </label>
         </div>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Notes
           <input
             type="text"
@@ -375,16 +374,16 @@ function TenantRentSection({
         <button
           type="submit"
           disabled={saving}
-          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
         >
           {saving ? "Saving..." : "Record Rent Payment"}
         </button>
       </form>
 
-      <div className="lg:col-span-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 h-fit">
+      <div className="themed-card lg:col-span-3 overflow-hidden rounded-xl h-fit">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
               <tr>
                 <th className="px-3.5 py-2.5 font-medium">Date</th>
                 <th className="px-3.5 py-2.5 font-medium">Tenant</th>
@@ -393,15 +392,15 @@ function TenantRentSection({
                 <th className="px-3.5 py-2.5 font-medium text-right">Del</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-edge-subtle">
               {logs.slice(0, 40).map((r) => (
-                <tr key={r.id} className="hover:bg-slate-800/40">
-                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-slate-300">
+                <tr key={r.id} className="hover:bg-surface-hover">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-secondary">
                     {formatShortDate(r.log_date)}
                   </td>
                   <td className="px-3.5 py-2.5">
-                    <p className="font-medium text-slate-200">{r.tenant_name}</p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="font-medium text-primary">{r.tenant_name}</p>
+                    <p className="text-[10px] text-faint">
                       {r.tenant_type} {r.mpesa_code ? `· ${r.mpesa_code}` : ""}
                     </p>
                   </td>
@@ -410,7 +409,10 @@ function TenantRentSection({
                       {r.period_type}
                     </Badge>
                   </td>
-                  <td className="px-3.5 py-2.5 text-right font-semibold text-emerald-300 whitespace-nowrap tabular-nums">
+                  <td
+                    className="px-3.5 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums"
+                    style={{ color: "var(--emerald-text)" }}
+                  >
                     {formatKES(r.amount_kes)}
                   </td>
                   <td className="px-3.5 py-2.5 text-right">
@@ -418,7 +420,7 @@ function TenantRentSection({
                       type="button"
                       onClick={() => void handleDelete(r.id)}
                       aria-label={`Delete rent log ${r.id}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+                      className="rounded p-1.5 text-faint hover:bg-rose-500/10 hover:text-rose-500 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -427,7 +429,7 @@ function TenantRentSection({
               ))}
               {logs.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                  <td colSpan={5} className="py-8 text-center text-faint">
                     No tenant rent entries logged yet.
                   </td>
                 </tr>
@@ -515,27 +517,26 @@ function GridMeterSection({
     onSaved("Deleted grid meter reading.");
   }
 
-  const inputCls =
-    "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 tabular-nums focus:border-emerald-500 focus:outline-none";
+  const inputCls = "themed-input mt-1 w-full rounded-lg px-3 py-2 text-sm tabular-nums";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/90 p-4 space-y-3.5 h-fit"
+        className="themed-card lg:col-span-2 rounded-xl p-4 space-y-3.5 h-fit"
       >
-        <h2 className="text-sm font-semibold text-slate-100">Daily KPLC Meter &amp; Outage Log</h2>
-        <p className="text-[11px] text-slate-400">
+        <h2 className="text-sm font-semibold text-primary">Daily KPLC Meter &amp; Outage Log</h2>
+        <p className="text-[11px] text-muted">
           Re-submitting the same date updates that day&apos;s meter log automatically.
         </p>
 
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Log Date
           <input
             type="date"
@@ -547,7 +548,7 @@ function GridMeterSection({
         </label>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Opening kWh *
             <input
               type="number"
@@ -559,7 +560,7 @@ function GridMeterSection({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Closing kWh *
             <input
               type="number"
@@ -573,23 +574,28 @@ function GridMeterSection({
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-slate-950 p-2.5 text-center text-xs tabular-nums">
+        <div className="grid grid-cols-2 gap-2 rounded-lg border border-edge bg-surface-subtle p-2.5 text-center text-xs tabular-nums">
           <div>
-            <p className="text-[10px] uppercase text-slate-500">Consumed</p>
-            <p className={`font-semibold ${consumed !== null && consumed < 0 ? "text-rose-400" : "text-sky-300"}`}>
+            <p className="text-[10px] uppercase text-muted">Consumed</p>
+            <p
+              className="font-semibold"
+              style={{
+                color: consumed !== null && consumed < 0 ? "var(--rose-text)" : "var(--sky-text)",
+              }}
+            >
               {consumed !== null ? `${consumed.toFixed(1)} kWh` : "—"}
             </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase text-slate-500">Est. KPLC Cost</p>
-            <p className="font-semibold text-amber-300">
+            <p className="text-[10px] uppercase text-muted">Est. KPLC Cost</p>
+            <p className="font-semibold" style={{ color: "var(--amber-text)" }}>
               {estCost !== null ? formatKES(estCost) : "—"}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Tariff (KES/kWh)
             <input
               type="number"
@@ -600,7 +606,7 @@ function GridMeterSection({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Bill Override (KES)
             <input
               type="number"
@@ -615,7 +621,7 @@ function GridMeterSection({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Outage Minutes
             <input
               type="number"
@@ -626,7 +632,7 @@ function GridMeterSection({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Outage Count
             <input
               type="number"
@@ -639,30 +645,30 @@ function GridMeterSection({
           </label>
         </div>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Outage / Grid Notes
           <input
             type="text"
             value={outageNotes}
             onChange={(e) => setOutageNotes(e.target.value)}
             placeholder="e.g. Feeder trip 14:10–14:45"
-            className={`${inputCls} tabular-nums`}
+            className={inputCls}
           />
         </label>
 
         <button
           type="submit"
           disabled={saving}
-          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Daily KPLC Reading"}
         </button>
       </form>
 
-      <div className="lg:col-span-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 h-fit">
+      <div className="themed-card lg:col-span-3 overflow-hidden rounded-xl h-fit">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
               <tr>
                 <th className="px-3.5 py-2.5 font-medium">Date</th>
                 <th className="px-3.5 py-2.5 font-medium text-right">Meter Range</th>
@@ -672,19 +678,22 @@ function GridMeterSection({
                 <th className="px-3.5 py-2.5 font-medium text-right">Del</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-edge-subtle">
               {logs.slice(0, 40).map((g) => (
-                <tr key={g.id} className="hover:bg-slate-800/40">
-                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-slate-300">
+                <tr key={g.id} className="hover:bg-surface-hover">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-secondary">
                     {formatShortDate(g.log_date)}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right whitespace-nowrap tabular-nums text-slate-400">
+                  <td className="px-3.5 py-2.5 text-right whitespace-nowrap tabular-nums text-muted">
                     {g.opening_meter_kwh.toFixed(1)} → {g.closing_meter_kwh.toFixed(1)}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right font-semibold text-sky-300 tabular-nums">
+                  <td
+                    className="px-3.5 py-2.5 text-right font-semibold tabular-nums"
+                    style={{ color: "var(--sky-text)" }}
+                  >
                     {formatNumber(g.grid_kwh_consumed, 1)}
                   </td>
-                  <td className="px-3.5 py-2.5 text-right font-semibold text-slate-100 whitespace-nowrap tabular-nums">
+                  <td className="px-3.5 py-2.5 text-right font-semibold text-primary whitespace-nowrap tabular-nums">
                     {formatKES(g.kplc_cost_kes)}
                   </td>
                   <td className="px-3.5 py-2.5">
@@ -693,7 +702,7 @@ function GridMeterSection({
                         {g.outage_minutes}m ({g.outage_count})
                       </Badge>
                     ) : (
-                      <span className="text-emerald-400/70">None</span>
+                      <span style={{ color: "var(--emerald-text)" }}>None</span>
                     )}
                   </td>
                   <td className="px-3.5 py-2.5 text-right">
@@ -701,7 +710,7 @@ function GridMeterSection({
                       type="button"
                       onClick={() => void handleDelete(g.id)}
                       aria-label={`Delete grid log ${g.id}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+                      className="rounded p-1.5 text-faint hover:bg-rose-500/10 hover:text-rose-500 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -710,7 +719,7 @@ function GridMeterSection({
               ))}
               {logs.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                  <td colSpan={6} className="py-8 text-center text-faint">
                     No KPLC meter readings logged yet.
                   </td>
                 </tr>
@@ -775,24 +784,23 @@ function OperatingExpenseSection({
   const labelFor = (cat: string) =>
     EXPENSE_CATEGORY_OPTIONS.find((o) => o.value === cat)?.label ?? cat;
 
-  const inputCls =
-    "mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none";
+  const inputCls = "themed-input mt-1 w-full rounded-lg px-3 py-2 text-sm";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
       <form
         onSubmit={handleSubmit}
-        className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/90 p-4 space-y-3.5 h-fit"
+        className="themed-card lg:col-span-2 rounded-xl p-4 space-y-3.5 h-fit"
       >
-        <h2 className="text-sm font-semibold text-slate-100">Log Operating Cost</h2>
+        <h2 className="text-sm font-semibold text-primary">Log Operating Cost</h2>
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Date
             <input
               type="date"
@@ -802,7 +810,7 @@ function OperatingExpenseSection({
               className={`${inputCls} tabular-nums`}
             />
           </label>
-          <label className="block text-xs text-slate-300">
+          <label className="block text-xs text-secondary">
             Amount (KES) *
             <input
               type="number"
@@ -816,7 +824,7 @@ function OperatingExpenseSection({
           </label>
         </div>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Category
           <select
             value={category}
@@ -831,7 +839,7 @@ function OperatingExpenseSection({
           </select>
         </label>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           Description *
           <input
             type="text"
@@ -843,7 +851,7 @@ function OperatingExpenseSection({
           />
         </label>
 
-        <label className="block text-xs text-slate-300">
+        <label className="block text-xs text-secondary">
           M-Pesa / Receipt Ref
           <input
             type="text"
@@ -854,12 +862,12 @@ function OperatingExpenseSection({
           />
         </label>
 
-        <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">
           <input
             type="checkbox"
             checked={recurring}
             onChange={(e) => setRecurring(e.target.checked)}
-            className="h-4 w-4 rounded accent-emerald-500"
+            className="h-4 w-4 rounded accent-emerald-600"
           />
           Recurring monthly cost
         </label>
@@ -867,16 +875,16 @@ function OperatingExpenseSection({
         <button
           type="submit"
           disabled={saving}
-          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
         >
           {saving ? "Saving..." : "Add Operating Expense"}
         </button>
       </form>
 
-      <div className="lg:col-span-3 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 h-fit">
+      <div className="themed-card lg:col-span-3 overflow-hidden rounded-xl h-fit">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
               <tr>
                 <th className="px-3.5 py-2.5 font-medium">Date</th>
                 <th className="px-3.5 py-2.5 font-medium">Item</th>
@@ -885,22 +893,25 @@ function OperatingExpenseSection({
                 <th className="px-3.5 py-2.5 font-medium text-right">Del</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-edge-subtle">
               {logs.slice(0, 40).map((o) => (
-                <tr key={o.id} className="hover:bg-slate-800/40">
-                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-slate-300">
+                <tr key={o.id} className="hover:bg-surface-hover">
+                  <td className="px-3.5 py-2.5 whitespace-nowrap tabular-nums text-secondary">
                     {formatShortDate(o.expense_date)}
                   </td>
                   <td className="px-3.5 py-2.5">
-                    <p className="font-medium text-slate-200">{o.description}</p>
-                    <p className="text-[10px] text-slate-500">{labelFor(o.category)}</p>
+                    <p className="font-medium text-primary">{o.description}</p>
+                    <p className="text-[10px] text-faint">{labelFor(o.category)}</p>
                   </td>
                   <td className="px-3.5 py-2.5 whitespace-nowrap">
                     <Badge tone={o.is_recurring_monthly ? "amber" : "slate"}>
                       {o.is_recurring_monthly ? "Monthly" : "One-off"}
                     </Badge>
                   </td>
-                  <td className="px-3.5 py-2.5 text-right font-semibold text-rose-300 whitespace-nowrap tabular-nums">
+                  <td
+                    className="px-3.5 py-2.5 text-right font-semibold whitespace-nowrap tabular-nums"
+                    style={{ color: "var(--rose-text)" }}
+                  >
                     {formatKES(o.amount_kes)}
                   </td>
                   <td className="px-3.5 py-2.5 text-right">
@@ -908,7 +919,7 @@ function OperatingExpenseSection({
                       type="button"
                       onClick={() => void handleDelete(o.id)}
                       aria-label={`Delete expense ${o.id}`}
-                      className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+                      className="rounded p-1.5 text-faint hover:bg-rose-500/10 hover:text-rose-500 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -917,7 +928,7 @@ function OperatingExpenseSection({
               ))}
               {logs.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                  <td colSpan={5} className="py-8 text-center text-faint">
                     No operating expenses logged yet.
                   </td>
                 </tr>

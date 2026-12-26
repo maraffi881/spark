@@ -133,17 +133,17 @@ export function AttendantDeskPage({
       {/* Header & Quick Action */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-50">
+          <h1 className="text-xl font-semibold tracking-tight text-primary">
             Attendant Check-In / Check-Out
           </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-slate-400">
+          <p className="mt-0.5 text-xs sm:text-sm text-muted">
             Tap an available bay to check in a rider, or tap an active bay to log meter reading, M-Pesa &amp; wait-time services.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCheckInForBay()}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 active:scale-[0.99] transition cursor-pointer shrink-0"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 active:scale-[0.99] transition cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
           New Check-In
@@ -153,7 +153,7 @@ export function AttendantDeskPage({
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-medium text-emerald-200"
+          className="accent-emerald-soft flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {toast}
@@ -163,7 +163,7 @@ export function AttendantDeskPage({
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
+          className="accent-rose-soft flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-sm"
         >
           <span className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -181,17 +181,18 @@ export function AttendantDeskPage({
 
       {/* Live Charging Bays Grid */}
       <section aria-label="Charging bays">
-        <div className="mb-2.5 flex items-center justify-between">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
             Live Charging Bays ({bays.filter((b) => b.is_occupied).length}/{bays.length} occupied)
           </h2>
           {unreconciledCount > 0 && (
             <button
               type="button"
               onClick={() => setStatusFilter("UNRECONCILED")}
-              className="text-xs font-medium text-amber-300 hover:text-amber-200 cursor-pointer"
+              className="text-xs font-medium hover:underline cursor-pointer shrink-0"
+              style={{ color: "var(--amber-text)" }}
             >
-              {unreconciledCount} missing M-Pesa code →
+              {unreconciledCount} missing M-Pesa →
             </button>
           )}
         </div>
@@ -199,7 +200,7 @@ export function AttendantDeskPage({
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-800 bg-slate-900/60" />
+              <div key={i} className="themed-card h-32 animate-pulse rounded-xl" />
             ))}
           </div>
         ) : (
@@ -211,12 +212,17 @@ export function AttendantDeskPage({
                 return (
                   <div
                     key={bay.bay_number}
-                    className="flex flex-col justify-between rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-4"
+                    className="flex flex-col justify-between rounded-xl border p-4"
+                    style={{
+                      backgroundColor: "var(--amber-card-bg)",
+                      borderColor: "var(--amber-card-border)",
+                      boxShadow: "var(--card-shadow)",
+                    }}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-xs font-bold text-amber-300 tabular-nums">
+                          <span className="accent-amber-soft inline-flex h-7 w-7 items-center justify-center rounded-lg border text-xs font-bold tabular-nums">
                             B{bay.bay_number}
                           </span>
                           <Badge tone="amber">
@@ -224,18 +230,18 @@ export function AttendantDeskPage({
                             Charging · {formatDuration(mins)}
                           </Badge>
                         </div>
-                        <span className="text-[11px] text-slate-400 tabular-nums">
+                        <span className="text-[11px] text-muted tabular-nums">
                           {formatEATTime(active.started_at)}
                         </span>
                       </div>
 
-                      <p className="mt-2.5 text-sm font-semibold text-slate-100 truncate">
+                      <p className="mt-2.5 text-sm font-semibold text-primary truncate">
                         {active.rider_name || active.rider_phone}
                       </p>
-                      <p className="text-xs text-slate-400 truncate">
+                      <p className="text-xs text-muted truncate">
                         {active.bike_model} · {active.battery_model}
                       </p>
-                      <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-400 tabular-nums">
+                      <div className="mt-2 flex items-center gap-3 text-[11px] text-muted tabular-nums">
                         <span>Start: {active.initial_meter_kwh.toFixed(2)} kWh</span>
                         {active.start_soc_pct !== null && (
                           <span>SoC: {active.start_soc_pct}%</span>
@@ -260,23 +266,26 @@ export function AttendantDeskPage({
                   key={bay.bay_number}
                   type="button"
                   onClick={() => openCheckInForBay(bay.bay_number)}
-                  className="group flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-left hover:border-emerald-500/50 hover:bg-emerald-500/[0.04] active:scale-[0.99] transition cursor-pointer"
+                  className="themed-card group flex flex-col justify-between rounded-xl p-4 text-left hover:border-emerald-500/60 active:scale-[0.99] transition cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-slate-300 group-hover:bg-emerald-500/20 group-hover:text-emerald-300 tabular-nums">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-edge bg-surface-subtle text-xs font-bold text-secondary group-hover:border-emerald-500/40 tabular-nums transition-colors">
                         B{bay.bay_number}
                       </span>
                       <Badge tone="emerald">Available</Badge>
                     </div>
-                    <p className="mt-3 text-xs text-slate-400 tabular-nums">
+                    <p className="mt-3 text-xs text-muted tabular-nums">
                       Last meter:{" "}
-                      <span className="font-medium text-slate-200">
+                      <span className="font-semibold text-primary">
                         {bay.last_meter_kwh.toFixed(2)} kWh
                       </span>
                     </p>
                   </div>
-                  <p className="mt-4 text-xs font-semibold text-emerald-400 group-hover:text-emerald-300">
+                  <p
+                    className="mt-4 text-xs font-semibold transition-colors"
+                    style={{ color: "var(--emerald-text)" }}
+                  >
                     + Tap to Check In Rider
                   </p>
                 </button>
@@ -304,9 +313,14 @@ export function AttendantDeskPage({
                 onClick={() => setStatusFilter(key)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                   statusFilter === key
-                    ? "bg-slate-100 text-slate-900"
-                    : "border border-slate-800 bg-slate-900 text-slate-400 hover:text-slate-100"
+                    ? ""
+                    : "border border-edge bg-surface text-muted hover:text-primary hover:bg-surface-hover"
                 }`}
+                style={
+                  statusFilter === key
+                    ? { backgroundColor: "var(--chip-active-bg)", color: "var(--chip-active-text)" }
+                    : undefined
+                }
               >
                 {label}
               </button>
@@ -314,27 +328,27 @@ export function AttendantDeskPage({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-faint" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search phone, rider, M-Pesa..."
               aria-label="Search sessions"
-              className="w-full rounded-lg border border-slate-800 bg-slate-900 pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="themed-input w-full rounded-lg pl-9 pr-3 py-2 text-xs"
             />
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80">
+        <div className="themed-card overflow-hidden rounded-xl">
           {filteredSessions.length === 0 ? (
-            <div className="py-10 text-center text-sm text-slate-500">
+            <div className="py-10 text-center text-sm text-faint">
               No sessions match your current filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-edge bg-surface-subtle text-[11px] uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-3.5 py-2.5 font-medium">Bay / Time</th>
                     <th className="px-3.5 py-2.5 font-medium">Rider &amp; Bike</th>
@@ -345,23 +359,23 @@ export function AttendantDeskPage({
                     <th className="px-3.5 py-2.5 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-edge-subtle">
                   {(showAllRows || search.trim() ? filteredSessions : filteredSessions.slice(0, 20)).map((s) => (
-                    <tr key={s.id} className="hover:bg-slate-800/40 transition-colors">
+                    <tr key={s.id} className="hover:bg-surface-hover transition-colors">
                       <td className="px-3.5 py-3 whitespace-nowrap tabular-nums">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-200">Bay {s.bay_number}</span>
+                          <span className="font-semibold text-primary">Bay {s.bay_number}</span>
                           {s.status === "ACTIVE" && <Badge tone="amber">Live</Badge>}
                           {s.status === "CANCELLED" && <Badge tone="slate">Cancelled</Badge>}
                         </div>
-                        <p className="text-[11px] text-slate-500">{formatEATDateTime(s.started_at)}</p>
+                        <p className="text-[11px] text-faint">{formatEATDateTime(s.started_at)}</p>
                       </td>
 
                       <td className="px-3.5 py-3 min-w-[150px]">
-                        <p className="font-medium text-slate-200 truncate">
+                        <p className="font-medium text-primary truncate">
                           {s.rider_name || s.rider_phone}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">
+                        <p className="text-[11px] text-muted truncate">
                           {s.bike_model} · {s.battery_model}
                         </p>
                       </td>
@@ -369,19 +383,19 @@ export function AttendantDeskPage({
                       <td className="px-3.5 py-3 text-right whitespace-nowrap tabular-nums">
                         {s.kwh_delivered !== null ? (
                           <>
-                            <p className="font-semibold text-sky-300">
+                            <p className="font-semibold" style={{ color: "var(--sky-text)" }}>
                               {formatNumber(s.kwh_delivered, 2)} kWh
                             </p>
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-faint">
                               {s.initial_meter_kwh.toFixed(1)}→{s.final_meter_kwh?.toFixed(1)}
                             </p>
                           </>
                         ) : (
-                          <span className="text-slate-500">—</span>
+                          <span className="text-faint">—</span>
                         )}
                       </td>
 
-                      <td className="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-slate-300">
+                      <td className="px-3.5 py-3 text-right whitespace-nowrap tabular-nums text-secondary">
                         {s.dwell_minutes !== null ? formatDuration(s.dwell_minutes) : "—"}
                       </td>
 
@@ -390,10 +404,10 @@ export function AttendantDeskPage({
                           <Badge tone="slate">Pending checkout</Badge>
                         ) : s.payment_status === "PAID" ? (
                           <div>
-                            <p className="font-semibold text-emerald-300">
+                            <p className="font-semibold" style={{ color: "var(--emerald-text)" }}>
                               {formatKES(s.amount_paid_kes)}
                             </p>
-                            <p className="text-[10px] font-mono text-slate-400">{s.mpesa_code}</p>
+                            <p className="text-[10px] font-mono text-muted">{s.mpesa_code}</p>
                           </div>
                         ) : s.payment_status === "WAIVED" ? (
                           <Badge tone="slate">Waived</Badge>
@@ -401,7 +415,7 @@ export function AttendantDeskPage({
                           <div>
                             <Badge tone="rose">Missing M-Pesa</Badge>
                             {s.amount_paid_kes !== null && s.amount_paid_kes > 0 && (
-                              <p className="mt-0.5 text-[10px] text-amber-300">
+                              <p className="mt-0.5 text-[10px]" style={{ color: "var(--amber-text)" }}>
                                 {formatKES(s.amount_paid_kes)} logged
                               </p>
                             )}
@@ -419,7 +433,7 @@ export function AttendantDeskPage({
                             !s.used_bike_repair &&
                             !s.used_shower &&
                             !s.used_phone_charge && (
-                              <span className="text-slate-600">—</span>
+                              <span className="text-faint">—</span>
                             )}
                         </div>
                       </td>
@@ -429,7 +443,7 @@ export function AttendantDeskPage({
                           <button
                             type="button"
                             onClick={() => setCheckoutTarget(s)}
-                            className="rounded-lg bg-amber-500/20 border border-amber-500/40 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+                            className="accent-amber-soft rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold hover:brightness-95 transition cursor-pointer"
                           >
                             Check Out
                           </button>
@@ -437,7 +451,7 @@ export function AttendantDeskPage({
                           <button
                             type="button"
                             onClick={() => setReconcileTarget(s)}
-                            className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                            className="accent-emerald-soft rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold hover:brightness-95 transition cursor-pointer"
                           >
                             Add M-Pesa
                           </button>
@@ -448,11 +462,12 @@ export function AttendantDeskPage({
                 </tbody>
               </table>
               {!search.trim() && filteredSessions.length > 20 && (
-                <div className="border-t border-slate-800 bg-slate-950/40 px-4 py-2.5 text-center">
+                <div className="border-t border-edge bg-surface-subtle/60 px-4 py-2.5 text-center">
                   <button
                     type="button"
                     onClick={() => setShowAllRows((prev) => !prev)}
-                    className="text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                    className="text-xs font-semibold hover:underline cursor-pointer"
+                    style={{ color: "var(--emerald-text)" }}
                   >
                     {showAllRows
                       ? "Show latest 20 sessions"
@@ -606,8 +621,7 @@ function CheckInModal({
     }
   }
 
-  const inputCls =
-    "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none";
+  const inputCls = "themed-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm";
 
   return (
     <Modal
@@ -618,14 +632,13 @@ function CheckInModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
 
-        {/* Bay Picker Buttons */}
         <div>
-          <span className="block text-xs font-medium text-slate-300 mb-1.5">Charging Bay</span>
+          <span className="block text-xs font-medium text-secondary mb-1.5">Charging Bay</span>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
             {bays.map((b) => (
               <button
@@ -635,10 +648,10 @@ function CheckInModal({
                 onClick={() => handleSelectBay(b.bay_number)}
                 className={`h-11 rounded-xl border text-sm font-semibold tabular-nums transition cursor-pointer ${
                   b.is_occupied
-                    ? "border-slate-800 bg-slate-950/60 text-slate-600 cursor-not-allowed line-through"
+                    ? "border-edge bg-surface-subtle text-faint cursor-not-allowed line-through opacity-60"
                     : bayNumber === b.bay_number
-                    ? "border-emerald-500 bg-emerald-500/20 text-emerald-200"
-                    : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
+                    ? "accent-emerald-soft"
+                    : "border-edge-strong bg-surface-input text-secondary hover:border-muted"
                 }`}
               >
                 B{b.bay_number}
@@ -648,7 +661,7 @@ function CheckInModal({
         </div>
 
         <div className="relative">
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Rider Phone *
             <input
               type="tel"
@@ -661,19 +674,17 @@ function CheckInModal({
             />
           </label>
           {suggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-slate-700 bg-slate-950 shadow-xl overflow-hidden">
+            <div className="absolute left-0 right-0 top-full z-20 mt-1 rounded-xl border border-edge-strong bg-surface shadow-xl overflow-hidden">
               {suggestions.map((r) => (
                 <button
                   key={r.rider_phone}
                   type="button"
                   onClick={() => applyRider(r)}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs hover:bg-slate-800 transition cursor-pointer"
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs hover:bg-surface-hover transition cursor-pointer"
                 >
                   <div>
-                    <p className="font-semibold text-slate-100">
-                      {r.rider_name || r.rider_phone}
-                    </p>
-                    <p className="text-slate-400">
+                    <p className="font-semibold text-primary">{r.rider_name || r.rider_phone}</p>
+                    <p className="text-muted">
                       {r.rider_phone} · {r.bike_model} ({r.battery_model})
                     </p>
                   </div>
@@ -685,7 +696,7 @@ function CheckInModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Rider Name
             <input
               type="text"
@@ -695,7 +706,7 @@ function CheckInModal({
               className={inputCls}
             />
           </label>
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Start Time (EAT) *
             <input
               type="datetime-local"
@@ -708,13 +719,9 @@ function CheckInModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Bike Model *
-            <select
-              value={bikeModel}
-              onChange={(e) => setBikeModel(e.target.value)}
-              className={inputCls}
-            >
+            <select value={bikeModel} onChange={(e) => setBikeModel(e.target.value)} className={inputCls}>
               {BIKE_MODELS.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -722,7 +729,7 @@ function CheckInModal({
               ))}
             </select>
           </label>
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Battery Model *
             <select
               value={batteryModel}
@@ -739,7 +746,7 @@ function CheckInModal({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Initial Meter (kWh) *
             <input
               type="number"
@@ -751,7 +758,7 @@ function CheckInModal({
               className={`${inputCls} tabular-nums`}
             />
           </label>
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Starting SoC % (optional)
             <input
               type="number"
@@ -769,7 +776,7 @@ function CheckInModal({
         <button
           type="submit"
           disabled={submitting}
-          className="h-12 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 transition cursor-pointer disabled:opacity-50"
+          className="h-12 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
         >
           {submitting ? "Checking In..." : `Start Charging on Bay ${bayNumber}`}
         </button>
@@ -884,8 +891,7 @@ function CheckOutModal({
     }
   }
 
-  const inputCls =
-    "mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none";
+  const inputCls = "themed-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm";
 
   const services = [
     { label: "Café", checked: usedCafe, set: setUsedCafe, icon: Coffee },
@@ -908,44 +914,48 @@ function CheckOutModal({
       {session && (
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
               {error}
             </div>
           )}
 
-          {/* Live Calculated Summary Strip */}
-          <div className="grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-3 text-center">
+          <div className="grid grid-cols-3 gap-2 rounded-xl border border-edge bg-surface-subtle p-3 text-center">
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-slate-500 flex items-center justify-center gap-1">
-                <Zap className="h-3 w-3 text-sky-400" />
+              <p className="text-[10px] uppercase tracking-wider text-muted flex items-center justify-center gap-1">
+                <Zap className="h-3 w-3" style={{ color: "var(--sky-text)" }} />
                 Delivered
               </p>
               <p
-                className={`mt-0.5 text-sm font-bold tabular-nums ${
-                  kwhPreview !== null && kwhPreview < 0 ? "text-rose-400" : "text-sky-300"
-                }`}
+                className="mt-0.5 text-sm font-bold tabular-nums"
+                style={{
+                  color:
+                    kwhPreview !== null && kwhPreview < 0
+                      ? "var(--rose-text)"
+                      : "var(--sky-text)",
+                }}
               >
                 {kwhPreview !== null ? `${kwhPreview.toFixed(2)} kWh` : "—"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-slate-500 flex items-center justify-center gap-1">
-                <Clock className="h-3 w-3 text-amber-400" />
+              <p className="text-[10px] uppercase tracking-wider text-muted flex items-center justify-center gap-1">
+                <Clock className="h-3 w-3" style={{ color: "var(--amber-text)" }} />
                 Dwell
               </p>
-              <p className="mt-0.5 text-sm font-bold text-amber-300 tabular-nums">
+              <p className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: "var(--amber-text)" }}>
                 {dwellPreview !== null && dwellPreview >= 0
                   ? formatDuration(dwellPreview)
                   : "—"}
               </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-slate-500">Suggested</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted">Suggested</p>
               <button
                 type="button"
                 disabled={suggestedKes === null || waived}
                 onClick={() => suggestedKes !== null && setAmountPaid(String(suggestedKes))}
-                className="mt-0.5 text-sm font-bold text-emerald-300 hover:underline tabular-nums cursor-pointer disabled:no-underline disabled:text-slate-500"
+                className="mt-0.5 text-sm font-bold hover:underline tabular-nums cursor-pointer disabled:no-underline disabled:opacity-50"
+                style={{ color: "var(--emerald-text)" }}
               >
                 {suggestedKes !== null ? formatKES(suggestedKes) : "—"}
               </button>
@@ -953,7 +963,7 @@ function CheckOutModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-secondary">
               End Time (EAT) *
               <input
                 type="datetime-local"
@@ -963,7 +973,7 @@ function CheckOutModal({
                 className={`${inputCls} tabular-nums`}
               />
             </label>
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-secondary">
               Final Meter (kWh) *
               <input
                 type="number"
@@ -980,7 +990,7 @@ function CheckOutModal({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <label className="block col-span-2 sm:col-span-2 text-xs font-medium text-slate-300">
+            <label className="block col-span-2 text-xs font-medium text-secondary">
               M-Pesa Code
               <input
                 type="text"
@@ -991,7 +1001,7 @@ function CheckOutModal({
                 className={`${inputCls} font-mono uppercase disabled:opacity-40`}
               />
             </label>
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-secondary">
               Amount (KES)
               <input
                 type="number"
@@ -1007,7 +1017,7 @@ function CheckOutModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3 items-center">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-medium text-secondary">
               Ending SoC % (opt.)
               <input
                 type="number"
@@ -1019,20 +1029,19 @@ function CheckOutModal({
                 className={`${inputCls} tabular-nums`}
               />
             </label>
-            <label className="mt-5 flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <label className="mt-5 flex items-center gap-2 text-xs text-secondary cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={waived}
                 onChange={(e) => setWaived(e.target.checked)}
-                className="h-4 w-4 rounded accent-emerald-500"
+                className="h-4 w-4 rounded accent-emerald-600"
               />
               Free / Waived test session
             </label>
           </div>
 
-          {/* Mini-economy wait-time service toggles */}
           <div>
-            <p className="mb-2 text-xs font-medium text-slate-300">
+            <p className="mb-2 text-xs font-medium text-secondary">
               Mini-economy services used during wait time
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -1045,18 +1054,18 @@ function CheckOutModal({
                   onClick={() => set(!checked)}
                   className={`flex h-12 items-center gap-2.5 rounded-xl border px-3.5 text-sm font-medium transition cursor-pointer ${
                     checked
-                      ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                      : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600"
+                      ? "accent-emerald-soft"
+                      : "border-edge-strong bg-surface-input text-secondary hover:bg-surface-hover"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${checked ? "text-emerald-400" : "text-slate-500"}`} />
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span>{label}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <label className="block text-xs font-medium text-slate-300">
+          <label className="block text-xs font-medium text-secondary">
             Notes (optional)
             <input
               type="text"
@@ -1072,14 +1081,14 @@ function CheckOutModal({
               type="button"
               disabled={submitting}
               onClick={handleCancel}
-              className="h-12 rounded-xl border border-slate-700 px-3.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+              className="accent-rose-soft h-12 rounded-xl border px-3.5 text-xs font-semibold hover:brightness-95 cursor-pointer"
             >
               Cancel Bay
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="h-12 flex-1 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 transition cursor-pointer disabled:opacity-50"
+              className="h-12 flex-1 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
             >
               {submitting ? "Completing..." : "Complete Check-Out"}
             </button>
@@ -1148,11 +1157,11 @@ function ReconcileModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div role="alert" className="accent-rose-soft rounded-lg border px-3 py-2 text-xs">
             {error}
           </div>
         )}
-        <label className="block text-xs font-medium text-slate-300">
+        <label className="block text-xs font-medium text-secondary">
           M-Pesa Transaction Code
           <input
             type="text"
@@ -1160,10 +1169,10 @@ function ReconcileModal({
             value={mpesaCode}
             onChange={(e) => setMpesaCode(e.target.value.toUpperCase())}
             placeholder="SLK9X4M2QP"
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-mono uppercase text-slate-100 focus:border-emerald-500 focus:outline-none disabled:opacity-40"
+            className="themed-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase disabled:opacity-40"
           />
         </label>
-        <label className="block text-xs font-medium text-slate-300">
+        <label className="block text-xs font-medium text-secondary">
           Amount Paid (KES)
           <input
             type="number"
@@ -1172,22 +1181,22 @@ function ReconcileModal({
             disabled={waived}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm tabular-nums text-slate-100 focus:border-emerald-500 focus:outline-none disabled:opacity-40"
+            className="themed-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-sm tabular-nums disabled:opacity-40"
           />
         </label>
-        <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-secondary cursor-pointer">
           <input
             type="checkbox"
             checked={waived}
             onChange={(e) => setWaived(e.target.checked)}
-            className="h-4 w-4 rounded accent-emerald-500"
+            className="h-4 w-4 rounded accent-emerald-600"
           />
           Mark as waived / comped session
         </label>
         <button
           type="submit"
           disabled={saving}
-          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 cursor-pointer disabled:opacity-50"
+          className="h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Reconciliation"}
         </button>
