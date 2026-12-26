@@ -1,0 +1,8 @@
+# Optional Caddy reverse proxy when running behind Tailscale Serve on 127.0.0.1:8088
+:8088 {
+  encode zstd gzip
+  reverse_proxy pilot-logger:8001 {
+    header_up Tailscale-User-Login {header.Tailscale-User-Login}
+    header_up X-Forwarded-Proto https
+  }
+}

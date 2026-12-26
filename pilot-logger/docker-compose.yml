@@ -1,0 +1,43 @@
+services:
+  pilot-logger:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spark-pilot-logger
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/pilot_logger.db}
+      AUTH_MODE: ${AUTH_MODE:-tailscale}
+      TAILSCALE_ALLOWED_USERS: ${TAILSCALE_ALLOWED_USERS:-}
+      AUTO_SEED_DEMO_DATA: ${AUTO_SEED_DEMO_DATA:-false}
+    # Bound ONLY to host loopback so only Tailscale Serve can forward requests
+    # and external callers cannot spoof `Tailscale-User-Login`.
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - pilot_data:/data
+
+  # Optional PostgreSQL profile for multi-station / higher concurrency setups:
+  #   DATABASE_URL=postgresql+psycopg://pilot:changeme@postgres:5432/pilot_logger docker compose --profile postgres up -d
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16-alpine
+    container_name: spark-pilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pilot_logger
+      POSTGRES_USER: pilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-strong-password}
+    volumes:
+      - pilot_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pilot -d pilot_logger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pilot_data:
+  pilot_pg:
